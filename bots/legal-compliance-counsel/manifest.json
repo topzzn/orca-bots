@@ -162,7 +162,6 @@
     "optional": [
       "browser",
       "document-tool",
-      "browser",
       "contract-repository"
     ],
     "externalDependencies": []

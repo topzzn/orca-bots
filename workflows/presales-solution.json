@@ -123,7 +123,9 @@
       "required": true,
       "dependsOn": [
         "qualify",
-        "business-case"
+        "business-case",
+        "security-review",
+        "privacy-review"
       ],
       "inputs": [
         "task-brief",
@@ -183,5 +185,8 @@
     "Proposal states scope, assumptions, delivery approach, commercial notes, risks and approvals.",
     "Legal, security and privacy reviews are recorded where applicable.",
     "Human approves the exact external proposal before sending."
+  ],
+  "externalInputs": [
+    "task-brief"
   ]
 }

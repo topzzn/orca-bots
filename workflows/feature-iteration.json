@@ -94,7 +94,9 @@
       "owner": "ux-designer",
       "required": true,
       "dependsOn": [
-        "frame"
+        "frame",
+        "requirements",
+        "research"
       ],
       "inputs": [
         "product-brief",
@@ -129,7 +131,9 @@
       "owner": "architect",
       "required": true,
       "dependsOn": [
-        "frame"
+        "frame",
+        "requirements",
+        "ux"
       ],
       "inputs": [
         "product-brief",
@@ -139,6 +143,61 @@
       "outputs": [
         "architecture-decision-record",
         "technical-design"
+      ]
+    },
+    {
+      "id": "ai-ml",
+      "name": "ML system design",
+      "phase": "design",
+      "owner": "ai-ml-engineer",
+      "required": false,
+      "when": "The feature adds or changes model-driven behavior.",
+      "dependsOn": [
+        "architecture"
+      ],
+      "inputs": [
+        "task-brief",
+        "product-brief",
+        "technical-design"
+      ],
+      "outputs": [
+        "ml-system-design"
+      ]
+    },
+    {
+      "id": "data-pipeline",
+      "name": "Data pipeline design",
+      "phase": "design",
+      "owner": "data-engineer",
+      "required": false,
+      "when": "The feature changes ingestion, transformation, schema or reporting data.",
+      "dependsOn": [
+        "architecture"
+      ],
+      "inputs": [
+        "task-brief",
+        "technical-design"
+      ],
+      "outputs": [
+        "data-pipeline-design"
+      ]
+    },
+    {
+      "id": "infrastructure",
+      "name": "Infrastructure and platform design",
+      "phase": "design",
+      "owner": "infrastructure-engineer",
+      "required": false,
+      "when": "Environments, networking, CI/CD or platform configuration change.",
+      "dependsOn": [
+        "architecture"
+      ],
+      "inputs": [
+        "task-brief",
+        "technical-design"
+      ],
+      "outputs": [
+        "infrastructure-design"
       ]
     },
     {
@@ -160,6 +219,26 @@
       ],
       "outputs": [
         "change-summary"
+      ]
+    },
+    {
+      "id": "performance",
+      "name": "Performance analysis",
+      "phase": "verify",
+      "owner": "performance-engineer",
+      "required": false,
+      "when": "Latency, throughput, scale or capacity risk needs evidence.",
+      "dependsOn": [
+        "implementation",
+        "architecture"
+      ],
+      "inputs": [
+        "task-brief",
+        "technical-design",
+        "change-summary"
+      ],
+      "outputs": [
+        "performance-report"
       ]
     },
     {
@@ -248,7 +327,10 @@
       "required": false,
       "when": "Contract, regulatory or compliance obligations are triggered.",
       "dependsOn": [
-        "frame"
+        "frame",
+        "requirements",
+        "privacy",
+        "security"
       ],
       "inputs": [
         "task-brief",
@@ -277,7 +359,8 @@
       "when": "User-facing UI changes affect accessibility behavior.",
       "dependsOn": [
         "ux",
-        "ui"
+        "ui",
+        "implementation"
       ],
       "inputs": [
         "task-brief",
@@ -303,8 +386,7 @@
       "inputs": [
         "task-brief",
         "technical-design",
-        "change-summary",
-        "release-plan"
+        "change-summary"
       ],
       "outputs": [
         "technical-doc",
@@ -323,7 +405,8 @@
         "security",
         "privacy",
         "delivery-plan",
-        "legal"
+        "legal",
+        "docs"
       ],
       "inputs": [
         "delivery-plan",
@@ -348,5 +431,8 @@
     "All required artifacts are accepted and blocking review/QA defects are resolved.",
     "Applicable security, privacy, accessibility and legal gates are recorded.",
     "Release plan includes rollback and monitoring and has human approval."
+  ],
+  "externalInputs": [
+    "task-brief"
   ]
 }

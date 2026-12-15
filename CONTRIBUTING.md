@@ -21,7 +21,7 @@ npm test
 - **Original content only.** Do not paste third-party prompts, templates,
   code, fonts or data into the repository. Record the source in
   `sources/ledger.json` and explain what pattern you adopted in your own words.
-- **Font of truth.** Edit `bots/<id>/manifest.json` (role contract) and
+- **Single source of truth.** Edit `bots/<id>/manifest.json` (role contract) and
   `bots/<id>/evals.json` (scenarios). Never edit generated `ROLE.md` or
   `SKILL.md`; run `npm run build` to regenerate them. `npm run build:check`
   rejects drift.

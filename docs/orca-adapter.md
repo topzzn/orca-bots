@@ -16,7 +16,7 @@ SOUL.md            Editable identity and working style; Orca reads its first par
 MEMORY.md          Bot memory; Orca manages; never store secrets
 memory/            Longer memory notes
 skills/<name>/SKILL.md   Own skills; real directories required
-.claude/skills, .agents/skills   Orca-managed symlinks created at session launch
+.claude/skills/, .agents/skills/ Orca-managed directories containing symlinks to skills/<name>/ created at session launch
 ```
 
 Important constraints verified from Orca documentation and local source:
@@ -46,8 +46,9 @@ For each bot, from `bots/<id>/manifest.json` and the generated skill:
    `skills/<id>/SKILL.md`.
 2. **`skills/<id>/SKILL.md`**: the same portable skill generated from the
    manifest, as a real directory inside the Orca bot home.
-3. **`.orca-bots-install.json`**: adapter ownership marker recording managed
-   file paths and bot version. It is not used by Orca for bot operation.
+3. **`.orca-bots-install.json`**: adapter ownership marker recording bot id,
+   managed file paths and bot version. It is not used by Orca for bot operation
+   and is restored from the same backup/rollback path as other replaced files.
 
 For each bot, the full role contract stays in this repository (`ROLE.md`,
 `manifest.json` and `evals.json`). The Orca bot can read it from a project or
@@ -100,15 +101,26 @@ node bin/orca-bots.mjs orca seed --bot product-manager \
 Behavior:
 
 - Requires `bot.json` with non-empty `id` and `name`; refuses arbitrary folders.
-- Writes `SOUL.md` and `skills/<id>/SKILL.md` only if changed.
+- Refuses to seed a bot home whose Orca bot name, folder name and prior
+  adapter marker do not match the requested role (for example, seeding
+  `product-manager` into an unrelated `bug-investigation` bot). If you
+  deliberately renamed or repurposed a dedicated bot home, pass
+  `--allow-role-mismatch` after verifying that the target is safe to overwrite.
+- Writes `SOUL.md`, `skills/<id>/SKILL.md` and `.orca-bots-install.json` only if
+  changed.
 - If a target file exists and differs, without `--force` the command reports a
-  conflict and writes nothing for that file; with `--force`, the previous file
-  is copied to `~/.orca/orca-bots-backups/<bot-id>/<timestamp>/<relative-path>`
-  before replacement.
+  conflict and writes nothing; with `--force`, every replaced file (including
+  the adapter marker) is first copied to
+  `~/.orca/orca-bots-backups/<orca-bot-id>/<timestamp>/<relative-path>`, where
+  `<orca-bot-id>` is the UUID from the target's `bot.json` (for example
+  `a42d7737-81d0-4da9-b7f1-998574020c89`), not the role id. Backups finish
+  before writes begin; if a write fails, files created by this run are removed
+  and replaced files are restored from backup.
 - Never modifies `bot.json`, `AGENTS.md`, `CLAUDE.md`, `MEMORY.md`, `memory/`,
   `import/` or existing symlinks. It does not delete user skills.
-- Re-running with unchanged content is a no-op. If a skill path is a symlink or
-  non-directory, it fails with a clear error instead of overwriting.
+- Re-running with unchanged content is a no-op. If `skills/` is a symlink or
+  non-directory, or a skill path is a symlink or non-directory, it fails with a
+  clear error instead of overwriting.
 
 ### 4. Verify
 

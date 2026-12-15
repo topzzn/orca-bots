@@ -91,7 +91,7 @@ Read-only and local-write permissions never override the shared permission proto
 ## Tools and external dependencies
 
 - **Required:** file-tools
-- **Optional:** browser, document-tool, browser, contract-repository
+- **Optional:** browser, document-tool, contract-repository
 - **Optional external dependencies:** none
 
 ## Model profile

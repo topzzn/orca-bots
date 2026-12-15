@@ -156,9 +156,8 @@
         "threat-model"
       ],
       "inputs": [
-        "product-brief",
-        "security-assessment",
-        "requirements-spec"
+        "task-brief",
+        "security-assessment"
       ],
       "outputs": [
         "delivery-plan"
@@ -202,7 +201,6 @@
       ],
       "inputs": [
         "change-summary",
-        "test-report",
         "security-assessment"
       ],
       "outputs": [
@@ -214,5 +212,9 @@
     "Scope and authorization boundaries are recorded.",
     "Findings have evidence, severity, exploitability and remediation or risk decision.",
     "Human-only risk acceptance and legal decisions are recorded where triggered."
+  ],
+  "externalInputs": [
+    "task-brief",
+    "change-summary"
   ]
 }

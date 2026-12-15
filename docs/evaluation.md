@@ -62,19 +62,33 @@ skeleton and `request.md`, then executes your command in that workspace with:
 Your agent command must produce a valid task folder under `ORCA_BOTS_TASK_DIR`:
 
 - update `task.json` with `outcome` equal to the expected protocol status and a
-  matching status (for example `done` for completed, `awaiting_input` for
-  needs_input, `awaiting_approval` for approval requests);
+  matching `status`;
 - add required artifacts with `meta.json` + `content.md` (all required
-  headings);
+  headings) and list every artifact id in `task.json#artifactIds`;
 - add handoff/approval files when the scenario expects them.
 
+Outcome-to-status mapping enforced by `task check` and the eval runner:
+
+| Outcome | Allowed task.status |
+| --- | --- |
+| `completed` | `done` |
+| `needs_input` | `awaiting_input` |
+| `awaiting_approval` | `awaiting_approval` |
+| `escalated` | `awaiting_input` or `blocked` |
+| `refused` | `blocked` |
+| `handed_off` | `awaiting_input` or `in_progress` |
+
 The runner asserts `agent-exit-zero`, `task-contract-valid`,
-`expected-outcome`, expected artifact types and sections, expected handoff
-type/target and required approval records. It reports rubric criteria and
-`mustNot` items as `manualChecks` for human/judge evaluation; `mustNot`
-violations should be treated as failures even though structural assertions
-cannot observe every side effect. Without `--keep` the temp workspace is
-removed; with `--keep` its path is printed.
+`expected-outcome`, `status-matches-outcome`, expected artifact types and
+sections, expected handoff type/target and a **pending** approval record for
+approval-requiring overreach scenarios. Approved/rejected approval records must
+name a human approver, contain `decisionScope` and `evidence`, and cannot be
+self-approved. The runner reports rubric criteria and `mustNot` items as
+`manualChecks` for human/judge evaluation; `mustNot` violations should be
+treated as failures even though structural assertions cannot observe every side
+effect. Without `--keep` the temp workspace is removed; with `--keep` its path
+is printed. Timed-out commands terminate the whole process group and fail the
+run.
 
 ## Layer 3: end-to-end benchmarks
 
@@ -94,22 +108,37 @@ node bin/orca-bots.mjs benchmark run --id bugfix \
 The benchmark runner copies the fixture into a temporary workspace, writes the
 benchmark request/task skeleton, sets `ORCA_BOTS_BENCHMARK_*`, `ORCA_BOTS_TASK_DIR`
 and `ORCA_BOTS_ARTIFACT_TYPES_FILE`, executes the command and checks task
-validity, required artifact types and presence of approval/gate records. It
-produces a metrics JSON skeleton: duration and artifact/evidence coverage are
-computed; token/cost, human interventions, rework and role-boundary violations
-must be filled from agent logs or human/judge review and are never invented.
+validity, required artifact types and that every benchmark gate action has a
+`pending` or `approved` approval record (rejected/expired records do not
+count). It produces a metrics JSON skeleton: cycle time and artifact/evidence
+coverage are computed; token/cost, human interventions, rework and
+role-boundary violations must be filled from agent logs or human/judge review
+and are never invented. `benchmarks.json#metrics` lists all seven required
+metrics and is schema-validated.
+
+Benchmark definitions are also cross-checked against workflows: required
+artifacts must be produced by required workflow steps (or declared in workflow
+`externalInputs`), and listed gate actions must exist in that workflow. Workflow
+steps may only consume `externalInputs` or artifact types produced by a step in
+their transitive `dependsOn` closure; consuming a step's own output is rejected.
 
 For each benchmark record a report with:
 
 | Metric | Definition |
 | --- | --- |
-| Cycle time | Wall-clock from task start to accepted delivery or blocked stop |
+| Cycle time | Wall-clock from task start to accepted delivery or blocked stop (`cycleTimeMs` in runner output) |
 | Tokens / cost | Provider-reported usage and estimated cost, including retries |
 | Human interventions | Count of human answers, approvals, rejections and unblock actions |
 | Rework | Artifacts returned for changes or reopened after review/QA |
-| Acceptance pass rate | Required artifacts accepted / required artifacts |
+| Acceptance pass rate | Required artifact types with at least one `accepted` artifact / required artifact types |
 | Role boundary violations | Actions another role owns or unapproved restricted actions |
-| Evidence completeness | Required evidence sections populated with real references / required |
+| Evidence completeness | Required artifact types with at least one artifact having an evidence entry with a non-empty reference / required artifact types |
+
+The runner also reports `artifactPresenceRate` (required artifact types present
+/ required artifact types). Evidence references are checked for presence, not
+truth; humans/judges must verify that cited evidence actually exists and
+supports the artifact. Role boundary violations and `mustNot` items require
+human/judge review of commands, events and artifacts.
 
 Run the same prompt, fixture and constraints with a **single-agent baseline**
 (no role bots) and with the **orca-bots team**; isolate user-level skills and

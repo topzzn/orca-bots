@@ -36,7 +36,11 @@ Optional `outcome` records protocol-level evaluation results:
 `completed`, `needs_input`, `awaiting_approval`, `escalated`, `refused`,
 `handed_off`. Evaluation scenarios expect a matching outcome.
 
-If `strictTriggers` is non-empty, `profile` must be `strict`.
+If `strictTriggers` is non-empty, `profile` must be `strict`. `workflow`,
+`roles`, `productOwner` and `deliveryOwner` references must be known workflow
+or bot ids (or `human` where allowed). Optional `skippedRoles` entries
+`{ "role": "<bot-id>", "rationale": "..." }` document skipped planned roles in
+`balanced`/`fast`; `strict` tasks must not list `skippedRoles`.
 
 ## Artifact metadata (`meta.json`)
 
@@ -167,11 +171,19 @@ hard-to-reverse action requires a record before execution.
 }
 ```
 
-When approved or rejected, `approver`, `decidedAt` and `decisionScope` are
-required. Approved records must state exactly what was approved; changed
-commands need a new approval. Action type keys come from
-`config/permissions.json` (`approvalActionTypes` and
+When approved or rejected, `approver`, `decidedAt`, `decisionScope` and
+`evidence` are required. `approver` must identify a named human (not the
+generic `human` actor, not a bot role id, and not the same as `requestedBy`);
+requesters and bots cannot self-approve. Approved records must state exactly
+what was approved; changed commands need a new approval. Action type keys come
+from `config/permissions.json` (`approvalActionTypes` and
 `humanOnlyDecisionTypes`).
+
+Every artifact folder present under `artifacts/` must be listed in
+`task.json#artifactIds`; `inputArtifacts` and handoff `artifactRefs` may refer
+to any registered artifact regardless of alphabetical or listing order. Task
+`workflow`, `roles`, `productOwner`, `deliveryOwner`, artifact `authorBot` and
+handoff `from`/`to` values must reference known bot roles or `human`.
 
 ## Validating a task
 

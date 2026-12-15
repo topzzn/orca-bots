@@ -81,7 +81,7 @@ sed -n '1,120p' bots/product-manager/ROLE.md
 sed -n '1,120p' bots/product-manager/skills/product-manager/SKILL.md
 ```
 
-便携用法：把 `bots/<id>/skills/<id>/SKILL.md` 复制或链接到你的 Agent skills 目录。每个技能目录都带 YAML `name` 和 `description` frontmatter，符合 Agent Skills 风格宿主的约定。角色契约在 `bots/<id>/manifest.json`，工作区协议见 [产物与交接协议](docs/artifacts-and-handoffs.md)。
+便携用法：把整个 `bots/<id>/skills/<id>/` 目录（保持目录名 `<id>`）复制到你的 Agent skills 目录。目录中的 `SKILL.md` 带 YAML `name` 和 `description` frontmatter，符合 Agent Skills 风格宿主的约定。角色契约在 `bots/<id>/manifest.json`，工作区协议见 [产物与交接协议](docs/artifacts-and-handoffs.md)。
 
 ### Orca 原生 bots
 
@@ -130,9 +130,11 @@ npm run validate
 node bin/orca-bots.mjs task check examples/sample-task
 node bin/orca-bots.mjs eval run --bot product-manager \
   --case normal-deliverable --command "<你的 agent 命令>"
+node bin/orca-bots.mjs benchmark run --id bugfix \
+  --command "<你的 agent 命令>"
 ```
 
-评测分三层：契约与安装检查、每个 bot 的四类场景评测、端到端流程基准对比。评测器接口、指标口径和如实报告要求见 [评测体系](docs/evaluation.md)。
+评测分三层：契约与安装检查、每个 bot 的四类场景评测、端到端流程基准对比。基准运行器会检查必需产物与审批门禁记录，并生成指标骨架；周期、token／费用、人工介入、返工、接受通过率、职责越界次数和证据完整性共七项指标的口径与如实报告要求见 [评测体系](docs/evaluation.md)。
 
 ## 已知边界
 

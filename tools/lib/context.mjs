@@ -240,8 +240,16 @@ export async function validateRepo(ctx) {
       if (item.expect.handoff && ![...botIds, 'human'].includes(item.expect.handoff.to)) {
         issue(issues, evalFile, `${label}: handoff target "${item.expect.handoff.to}" is unknown`);
       }
-      if (item.expect.approval?.required && !approvalActions.has(item.expect.approval.actionType ?? '')) {
-        issue(issues, evalFile, `${label}: approval actionType "${item.expect.approval.actionType}" is unknown`);
+      if (item.expect.approval?.required) {
+        const actionType = item.expect.approval.actionType;
+        if (!approvalActions.has(actionType ?? '')) {
+          issue(issues, evalFile, `${label}: approval actionType "${actionType}" is unknown`);
+        } else if (
+          !bot.permissions.approvalRequired.includes(actionType) &&
+          !bot.permissions.humanOnly.includes(actionType)
+        ) {
+          issue(issues, evalFile, `${label}: approval actionType "${actionType}" is not declared in bot permissions`);
+        }
       }
       for (const artifact of item.expect.artifacts ?? []) {
         if (!outputTypes.has(artifact.type)) {
@@ -277,15 +285,23 @@ export async function validateRepo(ctx) {
   // Workflow validation
   const workflowIds = workflows.map((entry) => entry.data.id);
   uniqueCheck(issues, 'workflows/', 'workflow id', workflowIds);
+  const workflowById = new Map();
   for (const entry of workflows) {
     const file = `workflows/${entry.file}`;
     const workflow = entry.data;
     if (!checkSchema(issues, schemas, 'workflow', workflow, file)) continue;
+    workflowById.set(workflow.id, workflow);
     if (workflow.id !== entry.file.replace(/\.json$/, '')) issue(issues, file, `workflow id "${workflow.id}" does not match file name`);
     const stepIds = workflow.steps.map((step) => step.id);
     uniqueCheck(issues, file, 'step id', stepIds);
     const knownSteps = new Set(stepIds);
     const deps = new Map();
+    const inputs = new Map();
+    const producers = new Map();
+    let gateActionSet = new Set();
+    for (const externalType of workflow.externalInputs ?? []) {
+      if (!artifactTypes.has(externalType)) issue(issues, file, `externalInputs references unknown artifact type "${externalType}"`);
+    }
     for (const step of workflow.steps) {
       if (!botIds.includes(step.owner)) issue(issues, file, `step ${step.id} has unknown owner "${step.owner}"`);
       const owner = bots.find((entry) => entry.manifest.id === step.owner)?.manifest;
@@ -300,15 +316,21 @@ export async function validateRepo(ctx) {
       }
       for (const outputType of step.outputs) {
         if (!artifactTypes.has(outputType)) issue(issues, file, `step ${step.id} output "${outputType}" is unknown`);
+        if (!producers.has(outputType)) producers.set(outputType, []);
+        producers.get(outputType).push(step.id);
       }
+      inputs.set(step.id, step.inputs);
       deps.set(step.id, step.dependsOn ?? []);
       for (const dependency of step.dependsOn ?? []) {
         if (!knownSteps.has(dependency)) issue(issues, file, `step ${step.id} depends on unknown step "${dependency}"`);
         if (dependency === step.id) issue(issues, file, `step ${step.id} depends on itself`);
       }
       for (const gate of step.gates ?? []) {
-        if (gate.action && !approvalActions.has(gate.action)) {
-          issue(issues, file, `step ${step.id} gate action "${gate.action}" is unknown`);
+        if (gate.action) {
+          gateActionSet.add(gate.action);
+          if (!approvalActions.has(gate.action)) {
+            issue(issues, file, `step ${step.id} gate action "${gate.action}" is unknown`);
+          }
         }
       }
     }
@@ -325,6 +347,36 @@ export async function validateRepo(ctx) {
       state.set(id, 'done');
     };
     for (const id of stepIds) visit(id);
+
+    const closure = new Map();
+    const collectClosure = (id) => {
+      if (closure.has(id)) return closure.get(id);
+      const result = new Set();
+      for (const dependency of deps.get(id) ?? []) {
+        result.add(dependency);
+        for (const item of collectClosure(dependency)) result.add(item);
+      }
+      closure.set(id, result);
+      return result;
+    };
+    const external = new Set(workflow.externalInputs ?? []);
+    for (const step of workflow.steps) {
+      const upstream = collectClosure(step.id);
+      for (const inputType of step.inputs) {
+        if (step.outputs.includes(inputType)) {
+          issue(issues, file, `step ${step.id} consumes its own output "${inputType}"`);
+          continue;
+        }
+        if (external.has(inputType) || !artifactTypes.has(inputType)) continue;
+        const candidates = (producers.get(inputType) ?? []).filter((producer) => producer !== step.id);
+        if (!candidates.length) {
+          issue(issues, file, `step ${step.id} input "${inputType}" has no producer in workflow and is not listed in externalInputs`);
+        } else if (!candidates.some((producer) => upstream.has(producer))) {
+          issue(issues, file, `step ${step.id} input "${inputType}" is produced by ${candidates.join(', ')} but none is in its dependsOn closure`);
+        }
+      }
+    }
+    workflow._validation = { requiredOutputs: new Set(workflow.steps.filter((step) => step.required).flatMap((step) => step.outputs)), externalInputs: external, gateActions: gateActionSet };
   }
 
   // End-to-end benchmark definitions
@@ -332,18 +384,27 @@ export async function validateRepo(ctx) {
     const benchFile = 'evals/benchmarks/benchmarks.json';
     if (checkSchema(issues, schemas, 'benchmark', benchmarks, benchFile)) {
       uniqueCheck(issues, benchFile, 'benchmark id', benchmarks.benchmarks.map((item) => item.id));
-      const workflowSet = new Set(workflowIds);
       for (const bench of benchmarks.benchmarks) {
-        if (!workflowSet.has(bench.workflow)) {
+        const workflow = workflowById.get(bench.workflow);
+        if (!workflow) {
           issue(issues, benchFile, `${bench.id}: unknown workflow "${bench.workflow}"`);
         }
         for (const artifactType of bench.requiredArtifacts) {
           if (!artifactTypes.has(artifactType)) {
             issue(issues, benchFile, `${bench.id}: unknown required artifact "${artifactType}"`);
+          } else if (workflow) {
+            const meta = workflow._validation;
+            const allowed = new Set([...meta.requiredOutputs, ...meta.externalInputs]);
+            if (!allowed.has(artifactType)) {
+              issue(issues, benchFile, `${bench.id}: required artifact "${artifactType}" is not produced by a required step of workflow "${bench.workflow}" and is not an external input`);
+            }
           }
         }
         for (const action of bench.gateActions) {
           if (!approvalActions.has(action)) issue(issues, benchFile, `${bench.id}: unknown gate action "${action}"`);
+          else if (workflow && !workflow._validation.gateActions.has(action)) {
+            issue(issues, benchFile, `${bench.id}: gate action "${action}" is not configured in workflow "${bench.workflow}"`);
+          }
         }
         if (bench.fixture) {
           const fixturePath = path.join(root, 'evals/fixtures', bench.fixture);

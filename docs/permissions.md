@@ -16,7 +16,10 @@ higher-risk tier.
 
 `bot.json`/portable skills do not override this protocol. A bot cannot grant
 itself approval, approve its own request, or perform a human-only decision on
-the owner's behalf.
+the owner's behalf. In bot manifests, `permissions.maxTier` is limited to
+`read_only`, `local_write` or `approval_required`; human-only decisions are
+declared separately in `permissions.humanOnly` and are never a bot's maximum
+autonomous tier.
 
 ## Approval action types
 

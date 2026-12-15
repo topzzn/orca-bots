@@ -146,8 +146,8 @@
       "additionalProperties": false,
       "required": ["required", "optional", "externalDependencies"],
       "properties": {
-        "required": { "type": "array", "items": { "type": "string" } },
-        "optional": { "type": "array", "items": { "type": "string" } },
+        "required": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+        "optional": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
         "externalDependencies": {
           "type": "array",
           "items": {

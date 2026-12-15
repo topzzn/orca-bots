@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile, mkdir, copyFile, lstat } from 'node:fs/promises';
+import { readdir, readFile, writeFile, mkdir, copyFile, lstat, unlink } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { exists } from './fs.mjs';
@@ -56,11 +56,13 @@ export function matchOrcaBots(bots, homes) {
   return { matched, unmatched };
 }
 
-function installMarker(relativeFiles) {
+function installMarker(bot, relativeFiles) {
   return JSON.stringify(
     {
       schemaVersion: '1.0',
       managedBy: 'orca-bots',
+      botId: bot.id,
+      version: bot.version,
       installedAt: new Date().toISOString(),
       files: relativeFiles,
     },
@@ -69,7 +71,7 @@ function installMarker(relativeFiles) {
   );
 }
 
-export async function planOrcaSeed({ bot, artifactTypes, botHome, force = false }) {
+export async function planOrcaSeed({ bot, artifactTypes, botHome, force = false, allowRoleMismatch = false }) {
   const botJsonPath = path.join(botHome, 'bot.json');
   if (!(await exists(botJsonPath))) {
     throw new Error(
@@ -79,6 +81,25 @@ export async function planOrcaSeed({ bot, artifactTypes, botHome, force = false 
   const target = JSON.parse(await readFile(botJsonPath, 'utf8'));
   if (typeof target.id !== 'string' || !target.id || typeof target.name !== 'string' || !target.name) {
     throw new Error(`${botJsonPath} is missing required id or name; refusing to seed an unrecognized folder.`);
+  }
+  const markerRelative = '.orca-bots-install.json';
+  const markerPath = path.join(botHome, markerRelative);
+  const markerCurrent = (await exists(markerPath)) ? await readFile(markerPath, 'utf8') : null;
+  let markerBotId = null;
+  if (markerCurrent) {
+    try {
+      markerBotId = JSON.parse(markerCurrent).botId ?? null;
+    } catch {
+      markerBotId = null;
+    }
+  }
+  const targetNameMatches = target.name.trim().toLowerCase() === bot.name.trim().toLowerCase();
+  const refusedByFolder = path.basename(botHome) === bot.id;
+  const alreadyOwned = markerBotId === bot.id;
+  if (!targetNameMatches && !refusedByFolder && !alreadyOwned && !allowRoleMismatch) {
+    throw new Error(
+      `Target bot home "${botHome}" (name "${target.name}") does not match role "${bot.id}" (${bot.name}). Refusing to overwrite another bot's SOUL.md or skills; pass --allow-role-mismatch only if you are certain this bot is dedicated to role ${bot.id}.`,
+    );
   }
   const desired = new Map([
     ['SOUL.md', renderOrcaSoul(bot)],
@@ -118,11 +139,8 @@ export async function planOrcaSeed({ bot, artifactTypes, botHome, force = false 
       files.push({ relative: `skills/${bot.id}`, action: 'conflict', reason: 'skills/<id> exists but is not a real directory' });
     }
   }
-  const markerRelative = '.orca-bots-install.json';
   const markerFiles = Object.fromEntries([...desired.keys()].map((relative) => [relative, bot.version]));
-  const markerContent = installMarker(markerFiles);
-  const markerPath = path.join(botHome, markerRelative);
-  const markerCurrent = (await exists(markerPath)) ? await readFile(markerPath, 'utf8') : null;
+  const markerContent = installMarker(bot, markerFiles);
   if (markerCurrent !== markerContent) {
     // Ignore timestamp differences when planning.
     let same = false;
@@ -130,12 +148,24 @@ export async function planOrcaSeed({ bot, artifactTypes, botHome, force = false 
       try {
         const a = JSON.parse(markerCurrent);
         const b = JSON.parse(markerContent);
-        same = a.managedBy === b.managedBy && JSON.stringify(a.files) === JSON.stringify(b.files);
+        same =
+          a.managedBy === b.managedBy &&
+          a.botId === b.botId &&
+          a.version === b.version &&
+          JSON.stringify(a.files) === JSON.stringify(b.files);
       } catch {
         same = false;
       }
     }
-    if (!same) files.push({ relative: markerRelative, action: markerCurrent === null ? 'create' : 'replace', targetPath: markerPath, content: markerContent });
+    if (!same) {
+      files.push({
+        relative: markerRelative,
+        action: markerCurrent === null ? 'create' : 'replace',
+        targetPath: markerPath,
+        content: markerContent,
+        previous: markerCurrent ?? undefined,
+      });
+    }
   }
   return {
     bot: bot.id,
@@ -153,32 +183,53 @@ export async function seedOrcaBot({
   botHome,
   force = false,
   dryRun = false,
+  allowRoleMismatch = false,
   backupRoot = path.join(os.homedir(), '.orca', 'orca-bots-backups'),
 }) {
-  const plan = await planOrcaSeed({ bot, artifactTypes, botHome, force });
+  const plan = await planOrcaSeed({ bot, artifactTypes, botHome, force, allowRoleMismatch });
   if (plan.hasConflicts) {
     const conflicts = plan.files.filter((file) => file.action === 'conflict').map((file) => `${file.relative}: ${file.reason ?? 'conflict'}`);
     throw new Error(`Seed conflicts in ${botHome}:\n${conflicts.join('\n')}`);
   }
   if (dryRun) return { ...plan, dryRun: true, backups: [] };
-  const backups = [];
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
   // target.id comes from Orca's bot.json; sanitize it before using as a path segment.
   const backupBotDir = plan.target.id.replace(/[^A-Za-z0-9._-]+/g, '-');
-  for (const file of plan.allFiles) {
-    if (file.action === 'conflict' || file.action === 'unchanged') continue;
+  const backupsByTarget = new Map();
+  const changed = plan.allFiles.filter((file) => ['create', 'replace'].includes(file.action) && file.content !== undefined);
+
+  // Phase 1: back up every replaced file before changing anything.
+  for (const file of changed) {
     if (file.action === 'replace' && file.previous !== undefined) {
       const backupPath = path.join(backupRoot, backupBotDir, timestamp, file.relative);
       await mkdir(path.dirname(backupPath), { recursive: true });
       await copyFile(file.targetPath, backupPath);
-      backups.push(backupPath);
-    }
-    if (file.content !== undefined) {
-      await mkdir(path.dirname(file.targetPath), { recursive: true });
-      await writeFile(file.targetPath, file.content);
+      backupsByTarget.set(file.targetPath, backupPath);
     }
   }
-  return { ...plan, dryRun: false, backups };
+
+  // Phase 2: write managed files; on failure restore backups and remove files
+  // created by this run.
+  const written = [];
+  try {
+    for (const file of changed) {
+      await mkdir(path.dirname(file.targetPath), { recursive: true });
+      await writeFile(file.targetPath, file.content);
+      written.push(file);
+    }
+  } catch (error) {
+    for (const file of written.reverse()) {
+      const backupPath = backupsByTarget.get(file.targetPath);
+      try {
+        if (backupPath) await copyFile(backupPath, file.targetPath);
+        else await unlink(file.targetPath);
+      } catch {
+        // Best-effort rollback; the original error is still reported.
+      }
+    }
+    throw error;
+  }
+  return { ...plan, dryRun: false, backups: [...backupsByTarget.values()] };
 }
 
 export function unmatchedHints(bots, agent = 'opencode') {

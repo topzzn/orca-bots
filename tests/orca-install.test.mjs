@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, stat, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, stat, readdir, rm, symlink } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -134,6 +134,68 @@ test('seed refuses folders without bot.json and does not create files', async ()
       /has no bot\.json/,
     );
     assert.deepEqual(await readdir(temp), []);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('seed refuses a bot home whose name/folder does not match the requested role unless explicitly allowed', async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), 'orca-bots-install-test-'));
+  try {
+    const ctx = await loadRepo(root);
+    const bot = ctx.bots.find((entry) => entry.manifest.id === 'product-manager').manifest;
+    const botHome = await makeFakeOrcaBotHome(path.join(temp, 'bots'), 'bug-investigation', 'Bug Investigation');
+    await assert.rejects(
+      planOrcaSeed({ bot, artifactTypes: ctx.config.artifactTypes, botHome, force: true }),
+      /does not match role "product-manager"/,
+    );
+    const allowed = await planOrcaSeed({
+      bot,
+      artifactTypes: ctx.config.artifactTypes,
+      botHome,
+      force: true,
+      allowRoleMismatch: true,
+    });
+    assert.equal(allowed.hasConflicts, false);
+    assert.equal(await readFile(path.join(botHome, 'AGENTS.md'), 'utf8'), 'ORCA OWNED AGENTS\n');
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('seed rejects symlinked skill directories and backs up the adapter marker on version change', async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), 'orca-bots-install-test-'));
+  try {
+    const ctx = await loadRepo(root);
+    const bot = ctx.bots.find((entry) => entry.manifest.id === 'product-manager').manifest;
+    const botHome = await makeFakeOrcaBotHome(path.join(temp, 'bots'), 'product-manager');
+    const backupRoot = path.join(temp, 'backups');
+    const realSkill = path.join(temp, 'external-skill');
+    await mkdir(realSkill, { recursive: true });
+    await writeFile(path.join(realSkill, 'SKILL.md'), '---\nname: product-manager\ndescription: external\n---\n# x\n');
+    await mkdir(path.join(botHome, 'skills'), { recursive: true });
+    await symlink(realSkill, path.join(botHome, 'skills', 'product-manager'));
+    const conflicted = await planOrcaSeed({ bot, artifactTypes: ctx.config.artifactTypes, botHome, force: true });
+    assert.equal(conflicted.hasConflicts, true);
+    assert.ok(conflicted.files.some((file) => file.relative === 'skills/product-manager' && file.action === 'conflict'));
+    await assert.rejects(seedOrcaBot({ bot, artifactTypes: ctx.config.artifactTypes, botHome, force: true, backupRoot }), /Seed conflicts/);
+
+    // Use a clean bot home for marker backup behavior.
+    const cleanHome = await makeFakeOrcaBotHome(path.join(temp, 'clean-bots'), 'product-manager');
+    await seedOrcaBot({ bot, artifactTypes: ctx.config.artifactTypes, botHome: cleanHome, force: false, backupRoot });
+    const updatedBot = { ...bot, version: '1.0.1' };
+    const updated = await seedOrcaBot({
+      bot: updatedBot,
+      artifactTypes: ctx.config.artifactTypes,
+      botHome: cleanHome,
+      force: true,
+      backupRoot,
+    });
+    assert.ok(updated.backups.some((item) => item.endsWith(`${path.sep}SOUL.md`)));
+    assert.ok(updated.backups.some((item) => item.endsWith(`${path.sep}.orca-bots-install.json`)));
+    const marker = JSON.parse(await readFile(path.join(cleanHome, '.orca-bots-install.json'), 'utf8'));
+    assert.equal(marker.version, '1.0.1');
+    assert.equal(marker.botId, 'product-manager');
   } finally {
     await rm(temp, { recursive: true, force: true });
   }

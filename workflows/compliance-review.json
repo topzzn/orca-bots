@@ -37,7 +37,8 @@
       ],
       "outputs": [
         "business-case",
-        "stakeholder-analysis"
+        "stakeholder-analysis",
+        "requirements-spec"
       ]
     },
     {
@@ -47,7 +48,8 @@
       "owner": "architect",
       "required": true,
       "dependsOn": [
-        "scope"
+        "scope",
+        "business"
       ],
       "inputs": [
         "product-brief",
@@ -74,6 +76,24 @@
       ],
       "outputs": [
         "privacy-assessment"
+      ]
+    },
+    {
+      "id": "security-review",
+      "name": "Security review",
+      "phase": "verify",
+      "owner": "security-engineer",
+      "required": false,
+      "when": "The scope involves security controls, access or sensitive data.",
+      "dependsOn": [
+        "data-flows"
+      ],
+      "inputs": [
+        "task-brief",
+        "technical-design"
+      ],
+      "outputs": [
+        "security-assessment"
       ]
     },
     {
@@ -156,8 +176,8 @@
         "implementation"
       ],
       "inputs": [
-        "change-summary",
-        "test-report"
+        "task-brief",
+        "change-summary"
       ],
       "outputs": [
         "test-report"
@@ -171,7 +191,9 @@
       "required": true,
       "dependsOn": [
         "remediation-plan",
-        "legal"
+        "legal",
+        "verify",
+        "security-review"
       ],
       "inputs": [
         "delivery-plan",
@@ -195,5 +217,8 @@
     "Scope, business context, data flows, privacy and legal memos are documented.",
     "Human legal sign-off is recorded for legal conclusions and required changes.",
     "Remediation plan and go-live approval exist."
+  ],
+  "externalInputs": [
+    "task-brief"
   ]
 }

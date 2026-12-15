@@ -92,7 +92,7 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 ## Permissions
 
 - **Maximum tier:** `read_only`
-- **Requires approval:** external-message, dependency-install-or-upgrade
+- **Requires approval:** external-message, dependency-install-or-upgrade, publish-release
 - **Human-only decisions:** acceptance-dispute, legal-signoff
 
 Read-only and local-write permissions never override the shared permission protocol: shared, external and hard-to-reverse actions always need recorded approval, and listed human-only decisions always stay with a named human.

@@ -53,8 +53,8 @@ Usage:
   orca-bots eval run --bot <id> --case <case-id> --command "<agent command>" [--keep] [--report <file>] [--timeout-ms <ms>]
   orca-bots benchmark run --id <benchmark-id> --command "<agent command>" [--keep] [--report <file>] [--timeout-ms <ms>]
   orca-bots orca scan [--home <bots-dir>]
-  orca-bots orca plan [--home <bots-dir>] [--bot <id>]... [--agent <agent-id>] [--json]
-  orca-bots orca seed --bot <id> --bot-home <existing-orca-bot-home> [--force] [--dry-run] [--backup-root <dir>] [--json]
+  orca-bots orca plan [--home <bots-dir>] [--bot <id>]... [--agent <agent-id>] [--force] [--allow-role-mismatch] [--json]
+  orca-bots orca seed --bot <id> --bot-home <existing-orca-bot-home> [--force] [--dry-run] [--allow-role-mismatch] [--backup-root <dir>] [--json]
 
 Notes:
   Orca native bots are created by the owner inside Orca. 'orca seed' only updates an existing Orca bot home and never edits bot.json, AGENTS.md or CLAUDE.md.
@@ -173,7 +173,15 @@ async function main() {
       const { matched, unmatched } = matchOrcaBots(bots, homes);
       const matchedPlans = [];
       for (const item of matched) {
-        matchedPlans.push(await planOrcaSeed({ bot: item.bot, artifactTypes: ctx.config.artifactTypes, botHome: item.home.botHome, force: Boolean(flags.force) }));
+        matchedPlans.push(
+          await planOrcaSeed({
+            bot: item.bot,
+            artifactTypes: ctx.config.artifactTypes,
+            botHome: item.home.botHome,
+            force: Boolean(flags.force),
+            allowRoleMismatch: Boolean(flags['allow-role-mismatch']),
+          }),
+        );
       }
       const result = {
         home,
@@ -221,6 +229,7 @@ async function main() {
         botHome: path.resolve(botHome),
         force: Boolean(flags.force),
         dryRun: Boolean(flags['dry-run']),
+        allowRoleMismatch: Boolean(flags['allow-role-mismatch']),
         backupRoot: flags['backup-root'] ? path.resolve(flags['backup-root']) : undefined,
       });
       const summary = {

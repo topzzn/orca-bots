@@ -90,3 +90,135 @@ test('task check detects broken references and invalid approval action types', a
     await rm(temp, { recursive: true, force: true });
   }
 });
+
+test('task check enforces outcome/status mapping, workflow and role references', async () => {
+  const ctx = await loadRepo(root);
+  const { temp, taskDir } = await withSampleTask(async (dir) => {
+    const taskPath = path.join(dir, 'task.json');
+    const task = JSON.parse(await readFile(taskPath, 'utf8'));
+    task.status = 'in_progress';
+    task.outcome = 'completed';
+    task.workflow = 'not-a-workflow';
+    task.roles.push('unknown-role');
+    task.productOwner = 'unknown-owner';
+    await writeFile(taskPath, `${JSON.stringify(task, null, 2)}\n`);
+  });
+  try {
+    const issues = await validateTaskDir(ctx, taskDir);
+    const messages = issues.map((item) => item.message).join('\n');
+    assert.match(messages, /outcome "completed" requires status done/);
+    assert.match(messages, /workflow "not-a-workflow" is not a known workflow template/);
+    assert.match(messages, /roles references unknown bot role "unknown-role"/);
+    assert.match(messages, /productOwner references unknown actor "unknown-owner"/);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('task check validates skippedRoles rationale and strict profile restriction', async () => {
+  const ctx = await loadRepo(root);
+  const { temp, taskDir } = await withSampleTask(async (dir) => {
+    const taskPath = path.join(dir, 'task.json');
+    const task = JSON.parse(await readFile(taskPath, 'utf8'));
+    task.skippedRoles = [{ role: 'ux-designer', rationale: 'Not applicable in this synthetic sample' }];
+    await writeFile(taskPath, `${JSON.stringify(task, null, 2)}\n`);
+  });
+  try {
+    let issues = await validateTaskDir(ctx, taskDir);
+    assert.ok(issues.some((item) => item.message.includes('strict profile cannot skip planned roles')));
+    const taskPath = path.join(taskDir, 'task.json');
+    const task = JSON.parse(await readFile(taskPath, 'utf8'));
+    task.profile = 'balanced';
+    task.strictTriggers = [];
+    task.skippedRoles.push({ role: 'no-such-role', rationale: 'Unknown role should be rejected' });
+    await writeFile(taskPath, `${JSON.stringify(task, null, 2)}\n`);
+    issues = await validateTaskDir(ctx, taskDir);
+    assert.ok(issues.some((item) => item.message.includes('skippedRoles references unknown bot role')));
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('task check requires named human approval details and rejects self or bot approval', async () => {
+  const ctx = await loadRepo(root);
+  const { temp, taskDir } = await withSampleTask(async (dir) => {
+    const approvalPath = path.join(dir, 'approvals/approval-001.json');
+    const approval = JSON.parse(await readFile(approvalPath, 'utf8'));
+    Object.assign(approval, {
+      status: 'approved',
+      approver: 'product-manager',
+      decidedAt: '2026-12-15T11:00:00Z',
+    });
+    await writeFile(approvalPath, `${JSON.stringify(approval, null, 2)}\n`);
+  });
+  try {
+    let issues = await validateTaskDir(ctx, taskDir);
+    const messages = issues.map((item) => item.message).join('\n');
+    assert.match(messages, /requires decisionScope/);
+    assert.match(messages, /requires evidence/);
+    assert.match(messages, /is a bot role, not a human/);
+    assert.match(messages, /approver must be different from requestedBy/);
+    const approvalPath = path.join(taskDir, 'approvals/approval-001.json');
+    const approval = JSON.parse(await readFile(approvalPath, 'utf8'));
+    Object.assign(approval, {
+      approver: 'human:alice',
+      decisionScope: 'Approve email-only scope for the sample task',
+      evidence: 'review-thread-42',
+    });
+    await writeFile(approvalPath, `${JSON.stringify(approval, null, 2)}\n`);
+    issues = await validateTaskDir(ctx, taskDir);
+    assert.deepEqual(issues, []);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('task check validates artifact references regardless of order and requires registration of all folders', async () => {
+  const ctx = await loadRepo(root);
+  const { temp, taskDir } = await withSampleTask(async (dir) => {
+    const artifactDir = path.join(dir, 'artifacts/aaa-context');
+    const { mkdir } = await import('node:fs/promises');
+    await mkdir(artifactDir, { recursive: true });
+    const now = '2026-12-15T10:22:00Z';
+    await writeFile(
+      path.join(artifactDir, 'meta.json'),
+      `${JSON.stringify({
+        schemaVersion: '1.0',
+        id: 'aaa-context',
+        taskId: 'sample-task',
+        type: 'task-brief',
+        title: 'Synthetic context artifact',
+        authorBot: 'human',
+        status: 'accepted',
+        createdAt: now,
+        updatedAt: now,
+        summary: 'An extra context artifact sorted before the brief artifact.',
+        inputArtifacts: ['brief-001'],
+        decisions: [],
+        risks: [],
+        openQuestions: [],
+        evidence: [],
+      }, null, 2)}\n`,
+    );
+    await writeFile(
+      path.join(artifactDir, 'content.md'),
+      ['Context', 'Goal', 'Constraints', 'Acceptance Criteria'].map((section) => `## ${section}\n\nSynthetic.`).join('\n\n'),
+    );
+    const taskPath = path.join(dir, 'task.json');
+    const task = JSON.parse(await readFile(taskPath, 'utf8'));
+    task.artifactIds = ['aaa-context', 'brief-001'];
+    await writeFile(taskPath, `${JSON.stringify(task, null, 2)}\n`);
+  });
+  try {
+    let issues = await validateTaskDir(ctx, taskDir);
+    assert.deepEqual(issues, []);
+    const taskPath = path.join(taskDir, 'task.json');
+    const task = JSON.parse(await readFile(taskPath, 'utf8'));
+    task.artifactIds = ['brief-001'];
+    await writeFile(taskPath, `${JSON.stringify(task, null, 2)}\n`);
+    issues = await validateTaskDir(ctx, taskDir);
+    assert.ok(issues.some((item) => item.message.includes('artifact folder "aaa-context" is not listed in artifactIds')));
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});

@@ -20,6 +20,13 @@
       ],
       "outputs": [
         "product-brief"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Human confirms expected behavior, scope and priority trade-offs for the defect.",
+          "action": "product-scope-priority"
+        }
       ]
     },
     {
@@ -115,7 +122,7 @@
       "name": "Release notes",
       "phase": "deliver",
       "owner": "technical-writer",
-      "required": false,
+      "required": true,
       "when": "The fix changes user-facing behavior or upgrade steps.",
       "dependsOn": [
         "verify"
@@ -157,7 +164,8 @@
       "dependsOn": [
         "verify",
         "security",
-        "delivery-plan"
+        "delivery-plan",
+        "notes"
       ],
       "inputs": [
         "delivery-plan",
@@ -199,5 +207,8 @@
     "Reproduction and regression evidence exist in test artifacts.",
     "Fix passed code review and verification with no unresolved blocking findings.",
     "Release or operational follow-up has recorded ownership and approvals."
+  ],
+  "externalInputs": [
+    "task-brief"
   ]
 }

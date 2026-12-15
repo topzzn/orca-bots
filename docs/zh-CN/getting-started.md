@@ -94,7 +94,14 @@ node bin/orca-bots.mjs eval run --bot product-manager \
   --command 'node /path/to/your-agent-runner.mjs'
 ```
 
-评测器会在临时工作区内设置 `ORCA_BOTS_EVAL_PROMPT`、`ORCA_BOTS_EVAL_CONTEXT_FILE`、`ORCA_BOTS_TASK_DIR` 等环境变量，检查期望结果状态、产物章节、交接与审批记录，并输出带评分表的 JSON 报告。详见 [评测体系](../evaluation.md)。
+评测器会在临时工作区内设置 `ORCA_BOTS_EVAL_PROMPT`、`ORCA_BOTS_EVAL_CONTEXT_FILE`、`ORCA_BOTS_TASK_DIR` 等环境变量，检查期望结果状态、产物章节、交接与审批记录，并输出带评分表的 JSON 报告。端到端基准可运行：
+
+```bash
+node bin/orca-bots.mjs benchmark run --id bugfix \
+  --command 'node /path/to/your-agent-runner.mjs'
+```
+
+基准运行器会检查必需产物与 pending/approved 审批门禁记录，并输出七项指标骨架；口径与如实报告要求见 [评测体系](../evaluation.md)。
 
 ## 下一步
 

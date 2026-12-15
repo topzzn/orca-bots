@@ -126,7 +126,9 @@
       "required": true,
       "dependsOn": [
         "command",
-        "reliability-followup"
+        "reliability-followup",
+        "security-triage",
+        "legal-triage"
       ],
       "inputs": [
         "task-brief",
@@ -160,7 +162,10 @@
   ],
   "completionCriteria": [
     "Incident impact, timeline, mitigation and current status are documented.",
-    "Required security, privacy, legal and human approvals are recorded.",
+    "Applicable security, privacy, legal and human approvals are recorded where triggered.",
     "Postmortem actions have owners and verification criteria."
+  ],
+  "externalInputs": [
+    "task-brief"
   ]
 }

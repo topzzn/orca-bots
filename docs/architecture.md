@@ -35,7 +35,7 @@ flowchart TB
     subgraph Tools["Repository tooling"]
       B[build.mjs<br/>generate + drift check]
       VA[validate.mjs<br/>schemas + cross-references + links]
-      CLI[orca-bots CLI<br/>task check + eval run + orca seed]
+      CLI[orca-bots CLI<br/>task check + eval/benchmark run + orca seed]
     end
 
     subgraph Runtime["Runtime adapters"]

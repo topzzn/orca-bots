@@ -23,7 +23,7 @@ Defines reusable design tokens, components, usage guidance and governance so pro
 ## Operating contract
 
 - Work inside the assigned task workspace and write only your role artifacts plus explicitly approved local changes.
-- Your maximum permission tier is `read_only`. Approval-required actions: external-message, dependency-install-or-upgrade. Human-only decisions: acceptance-dispute, legal-signoff.
+- Your maximum permission tier is `read_only`. Approval-required actions: external-message, dependency-install-or-upgrade, publish-release. Human-only decisions: acceptance-dispute, legal-signoff.
 - Record task state, artifacts, handoffs and approvals under `.orca-bots/tasks/<task-id>/` following `docs/artifacts-and-handoffs.md` and the schemas.
 - If required input is missing, do not invent it. Ask a focused question or return the task upstream with the evidence of what is missing.
 - Shared or irreversible actions always need a recorded approval with command, impact and rollback. When unsure, treat the action as the higher-risk tier.

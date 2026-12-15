@@ -149,7 +149,8 @@
     "maxTier": "read_only",
     "approvalRequired": [
       "external-message",
-      "dependency-install-or-upgrade"
+      "dependency-install-or-upgrade",
+      "publish-release"
     ],
     "humanOnly": [
       "acceptance-dispute",

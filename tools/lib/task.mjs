@@ -3,6 +3,15 @@ import path from 'node:path';
 import { validate, formatErrors } from './schema.mjs';
 import { exists, listDirs, listFiles, readJson } from './fs.mjs';
 
+export const OUTCOME_STATUS_MAP = {
+  completed: ['done'],
+  needs_input: ['awaiting_input'],
+  awaiting_approval: ['awaiting_approval'],
+  escalated: ['awaiting_input', 'blocked'],
+  refused: ['blocked'],
+  handed_off: ['awaiting_input', 'in_progress'],
+};
+
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -74,14 +83,47 @@ export async function validateTaskDir(ctx, taskDir) {
     ...Object.keys(config.permissions.approvalActionTypes),
     ...Object.keys(config.permissions.humanOnlyDecisionTypes),
   ]);
+  const botIds = new Set(ctx.bots.map((entry) => entry.manifest.id));
+  const actors = new Set([...botIds, 'human']);
+  const workflowIds = new Set(ctx.workflows.map((entry) => entry.data.id));
+  const checkActor = (file, label, value) => {
+    if (!actors.has(value)) add(file, `${label} references unknown actor "${value}"`);
+  };
 
   if (task.strictTriggers?.length && task.profile !== 'strict') {
     add('task.json', `strictTriggers (${task.strictTriggers.join(', ')}) force profile strict, got ${task.profile}`);
   }
+  if (task.workflow && !workflowIds.has(task.workflow)) {
+    add('task.json', `workflow "${task.workflow}" is not a known workflow template`);
+  }
+  for (const role of task.roles) {
+    if (!botIds.has(role)) add('task.json', `roles references unknown bot role "${role}"`);
+  }
+  for (const field of ['productOwner', 'deliveryOwner']) {
+    if (task[field] !== undefined) checkActor('task.json', field, task[field]);
+  }
+  if (task.outcome && !OUTCOME_STATUS_MAP[task.outcome].includes(task.status)) {
+    add(
+      'task.json',
+      `outcome "${task.outcome}" requires status ${OUTCOME_STATUS_MAP[task.outcome].join(' or ')}, got "${task.status}"`,
+    );
+  }
+  if (task.skippedRoles?.length) {
+    if (task.profile === 'strict') {
+      add('task.json', 'strict profile cannot skip planned roles; record skippedRoles only in balanced or fast with rationale');
+    }
+    const skipped = new Set();
+    for (const item of task.skippedRoles) {
+      if (skipped.has(item.role)) add('task.json', `skippedRoles lists "${item.role}" more than once`);
+      skipped.add(item.role);
+      if (!botIds.has(item.role)) add('task.json', `skippedRoles references unknown bot role "${item.role}"`);
+    }
+  }
 
-  const artifactIds = new Set();
+  // Pass 1: validate artifact metadata/content and gather every artifact id.
+  const allArtifactIds = new Set(artifactMap.keys());
+  const validArtifacts = [];
   for (const [id, record] of artifactMap) {
-    artifactIds.add(id);
     if (!record.meta) {
       add(`artifacts/${id}`, 'meta.json is missing');
       continue;
@@ -93,6 +135,7 @@ export async function validateTaskDir(ctx, taskDir) {
     }
     if (record.meta.id !== id) add(`artifacts/${id}/meta.json`, `id "${record.meta.id}" should match folder "${id}"`);
     if (record.meta.taskId !== task.id) add(`artifacts/${id}/meta.json`, `taskId "${record.meta.taskId}" does not match task "${task.id}"`);
+    checkActor(`artifacts/${id}/meta.json`, 'authorBot', record.meta.authorBot);
     const type = artifactTypes.get(record.meta.type);
     if (!type) {
       add(`artifacts/${id}/meta.json`, `unknown artifact type "${record.meta.type}"`);
@@ -104,14 +147,21 @@ export async function validateTaskDir(ctx, taskDir) {
       if (missing.length) add(`artifacts/${id}/content.md`, `missing required sections: ${missing.join(', ')}`);
       if (!record.content.trim()) add(`artifacts/${id}/content.md`, 'content is empty');
     }
-    for (const ref of record.meta.inputArtifacts ?? []) {
-      if (!task.artifactIds.includes(ref) && !artifactIds.has(ref)) {
-        add(`artifacts/${id}/meta.json`, `inputArtifacts references unknown artifact "${ref}"`);
-      }
-    }
+    validArtifacts.push(record);
   }
   for (const id of task.artifactIds) {
     if (!artifactMap.has(id)) add('task.json', `artifactIds references missing artifact folder "${id}"`);
+  }
+  for (const id of artifactMap.keys()) {
+    if (!task.artifactIds.includes(id)) add('task.json', `artifact folder "${id}" is not listed in artifactIds`);
+  }
+  // Pass 2: validate references now that all artifact ids are known regardless of order.
+  for (const record of validArtifacts) {
+    for (const ref of record.meta.inputArtifacts ?? []) {
+      if (!allArtifactIds.has(ref)) {
+        add(`artifacts/${record.dir}/meta.json`, `inputArtifacts references unknown artifact "${ref}"`);
+      }
+    }
   }
 
   for (const [id, handoff] of handoffMap) {
@@ -122,8 +172,10 @@ export async function validateTaskDir(ctx, taskDir) {
     }
     if (handoff.id !== id) add(`handoffs/${id}.json`, `id "${handoff.id}" should match file name "${id}"`);
     if (handoff.taskId !== task.id) add(`handoffs/${id}.json`, `taskId "${handoff.taskId}" does not match "${task.id}"`);
+    checkActor(`handoffs/${id}.json`, 'from', handoff.from);
+    checkActor(`handoffs/${id}.json`, 'to', handoff.to);
     for (const ref of handoff.artifactRefs) {
-      if (!task.artifactIds.includes(ref)) add(`handoffs/${id}.json`, `artifactRefs references unknown artifact "${ref}"`);
+      if (!allArtifactIds.has(ref)) add(`handoffs/${id}.json`, `artifactRefs references unknown artifact "${ref}"`);
     }
   }
   for (const id of task.handoffIds) {
@@ -139,12 +191,29 @@ export async function validateTaskDir(ctx, taskDir) {
     }
     if (approval.id !== id) add(`approvals/${id}.json`, `id "${approval.id}" should match file name "${id}"`);
     if (approval.taskId !== task.id) add(`approvals/${id}.json`, `taskId "${approval.taskId}" does not match "${task.id}"`);
+    checkActor(`approvals/${id}.json`, 'requestedBy', approval.requestedBy);
     if (!actionTypes.has(approval.actionType)) {
       add(`approvals/${id}.json`, `unknown actionType "${approval.actionType}"`);
     }
     if (approval.status === 'approved' || approval.status === 'rejected') {
       if (!approval.approver) add(`approvals/${id}.json`, `status ${approval.status} requires approver`);
       if (!approval.decidedAt) add(`approvals/${id}.json`, `status ${approval.status} requires decidedAt`);
+      if (!approval.decisionScope || !approval.decisionScope.trim()) {
+        add(`approvals/${id}.json`, `status ${approval.status} requires decisionScope`);
+      }
+      if (!approval.evidence || !approval.evidence.trim()) {
+        add(`approvals/${id}.json`, `status ${approval.status} requires evidence`);
+      }
+      if (approval.approver) {
+        if (approval.approver === 'human') {
+          add(`approvals/${id}.json`, 'approver must identify a named human, not the generic "human" actor');
+        } else if (botIds.has(approval.approver)) {
+          add(`approvals/${id}.json`, `approver "${approval.approver}" is a bot role, not a human`);
+        }
+        if (approval.approver === approval.requestedBy) {
+          add(`approvals/${id}.json`, 'approver must be different from requestedBy; bots and requesters cannot self-approve');
+        }
+      }
     }
     if (approval.status === 'pending') pendingApprovals += 1;
   }
@@ -158,9 +227,6 @@ export async function validateTaskDir(ctx, taskDir) {
       if (record.meta && !['accepted', 'superseded'].includes(record.meta.status)) {
         add(`artifacts/${id}/meta.json`, `task is done but artifact status is "${record.meta.status}"`);
       }
-    }
-    if (task.outcome && task.outcome !== 'completed') {
-      add('task.json', `task status done conflicts with outcome "${task.outcome}"`);
     }
   }
   return issues;

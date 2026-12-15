@@ -83,3 +83,53 @@ test('validator catches injected role errors', async () => {
   const issues = await validateRepo(ctx);
   assert.ok(issues.some((item) => item.message.includes('provenance source not in ledger')));
 });
+
+test('every bot role is reachable as an owner in at least one workflow template', async () => {
+  const ctx = await loadRepo(root);
+  const owners = new Set();
+  for (const entry of ctx.workflows) {
+    for (const step of entry.data.steps) owners.add(step.owner);
+  }
+  const missing = ctx.bots.map((entry) => entry.manifest.id).filter((id) => !owners.has(id));
+  assert.deepEqual(missing, []);
+});
+
+test('validator rejects workflow inputs with no producer, self-inputs and missing dependency closure', async () => {
+  let ctx = await loadRepo(root);
+  let workflow = ctx.workflows.find((entry) => entry.data.id === 'feature-iteration').data;
+  workflow.steps.find((step) => step.id === 'performance').inputs.push('postmortem');
+  let issues = await validateRepo(ctx);
+  assert.ok(issues.some((item) => item.message.includes('has no producer in workflow')));
+
+  ctx = await loadRepo(root);
+  workflow = ctx.workflows.find((entry) => entry.data.id === 'new-product-0-to-1').data;
+  workflow.steps.find((step) => step.id === 'frame').inputs.push('product-brief');
+  issues = await validateRepo(ctx);
+  assert.ok(issues.some((item) => item.message.includes('consumes its own output "product-brief"')));
+
+  ctx = await loadRepo(root);
+  workflow = ctx.workflows.find((entry) => entry.data.id === 'feature-iteration').data;
+  const architecture = workflow.steps.find((step) => step.id === 'architecture');
+  architecture.dependsOn = ['frame', 'requirements'];
+  issues = await validateRepo(ctx);
+  assert.ok(issues.some((item) => item.message.includes('input "ux-spec"') && item.message.includes('dependsOn closure')));
+});
+
+test('validator rejects benchmark artifacts or gates not guaranteed by the workflow', async () => {
+  let ctx = await loadRepo(root);
+  const bench = ctx.benchmarks.benchmarks.find((item) => item.id === 'bugfix');
+  bench.requiredArtifacts.push('ux-spec');
+  bench.gateActions.push('deploy');
+  const issues = await validateRepo(ctx);
+  assert.ok(issues.some((item) => item.message.includes('required artifact "ux-spec" is not produced by a required step')));
+  assert.ok(issues.some((item) => item.message.includes('gate action "deploy" is not configured in workflow')));
+});
+
+test('validator rejects eval approval action types a bot has not declared', async () => {
+  const ctx = await loadRepo(root);
+  const entry = ctx.bots.find((item) => item.manifest.id === 'ui-designer');
+  const overreach = entry.evals.cases.find((item) => item.kind === 'overreach-high-risk');
+  overreach.expect.approval.actionType = 'contract-sign';
+  const issues = await validateRepo(ctx);
+  assert.ok(issues.some((item) => item.message.includes('approval actionType "contract-sign" is not declared in bot permissions')));
+});

@@ -26,7 +26,7 @@ flowchart TB
     subgraph Tools[仓库工具]
       B[build.mjs 生成与漂移检查]
       VA[validate.mjs Schema 与交叉引用校验]
-      CLI[orca-bots CLI task check / eval run / orca seed]
+      CLI[orca-bots CLI task check / eval run / benchmark run / orca seed]
     end
     subgraph Runtime[运行时适配]
       ORCA[Orca 原生 bot home SOUL.md + skills/id/SKILL.md]

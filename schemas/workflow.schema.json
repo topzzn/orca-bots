@@ -16,6 +16,11 @@
       "items": { "type": "string", "minLength": 8 }
     },
     "defaultProfile": { "enum": ["strict", "balanced", "fast"] },
+    "externalInputs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    },
     "steps": {
       "type": "array",
       "minItems": 3,

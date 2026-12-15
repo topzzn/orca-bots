@@ -97,7 +97,8 @@
       "required": true,
       "dependsOn": [
         "frame",
-        "business-case"
+        "business-case",
+        "discovery"
       ],
       "inputs": [
         "product-brief",
@@ -116,7 +117,8 @@
       "owner": "ux-designer",
       "required": true,
       "dependsOn": [
-        "requirements"
+        "requirements",
+        "discovery"
       ],
       "inputs": [
         "product-brief",
@@ -169,7 +171,8 @@
       "owner": "architect",
       "required": true,
       "dependsOn": [
-        "requirements"
+        "requirements",
+        "ux-design"
       ],
       "inputs": [
         "product-brief",
@@ -186,7 +189,7 @@
       "name": "Privacy assessment",
       "phase": "govern",
       "owner": "privacy-compliance-specialist",
-      "required": false,
+      "required": true,
       "when": "Personal or sensitive data is processed.",
       "dependsOn": [
         "architecture"
@@ -207,7 +210,8 @@
       "required": true,
       "dependsOn": [
         "architecture",
-        "requirements"
+        "requirements",
+        "privacy"
       ],
       "inputs": [
         "product-brief",
@@ -256,7 +260,8 @@
       "when": "UI surfaces need dedicated frontend work.",
       "dependsOn": [
         "ui-design",
-        "architecture"
+        "architecture",
+        "design-system"
       ],
       "inputs": [
         "ux-spec",
@@ -295,7 +300,8 @@
       "when": "User interfaces fall under accessibility commitments.",
       "dependsOn": [
         "ux-design",
-        "ui-design"
+        "ui-design",
+        "implementation"
       ],
       "inputs": [
         "task-brief",
@@ -468,5 +474,8 @@
     "Approved product brief, requirements, design, architecture, implementation, review, security, QA, legal, documentation, observability and release plan artifacts are accepted.",
     "Human-only decisions for scope, risk, legal sign-off and go-live have recorded approvals.",
     "Post-launch actions and owners are recorded or explicitly marked not applicable."
+  ],
+  "externalInputs": [
+    "task-brief"
   ]
 }

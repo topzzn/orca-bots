@@ -37,7 +37,7 @@ portable protocol that Orca can run natively.
 | Orchestration | Product manager frames outcomes; delivery manager plans and tracks; artifact-based handoffs; seven workflow templates. |
 | Permissions | Four tiers, approval action types, human-only decisions, strict profile triggers and recorded approvals. |
 | Orca adapter | Plan and seed existing Orca native bot homes with `SOUL.md` and real `skills/<id>/SKILL.md` directories while preserving Orca-owned files. |
-| Evaluation | Per-bot scenario suites with four required kinds, rubric guidance and an external-command runner; end-to-end benchmark definitions. |
+| Evaluation | Per-bot scenario suites with four required kinds, rubric guidance, an external-command runner and executable end-to-end benchmarks. |
 | Tooling | Dependency-free CLI, schema validator, generated role docs, task checker, tests and CI. |
 
 See the [role catalog](docs/roles.md), [architecture](docs/architecture.md) and
@@ -93,10 +93,10 @@ sed -n '1,120p' bots/product-manager/ROLE.md
 sed -n '1,120p' bots/product-manager/skills/product-manager/SKILL.md
 ```
 
-Use the portable skill: copy or link
-`bots/<id>/skills/<id>/SKILL.md` into your agent's skills directory. Each skill
-is a real directory with YAML `name` and `description` frontmatter, compatible
-with Agent Skills style hosts. The role contract lives in
+Use the portable skill: copy the `bots/<id>/skills/<id>/` directory (keeping
+the directory name `<id>`) into your agent's skills directory. Each skill
+directory contains `SKILL.md` with YAML `name` and `description` frontmatter,
+compatible with Agent Skills style hosts. The role contract lives in
 `bots/<id>/manifest.json`; the workspace protocol is documented in
 [docs/artifacts-and-handoffs.md](docs/artifacts-and-handoffs.md).
 

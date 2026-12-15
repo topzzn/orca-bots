@@ -128,9 +128,11 @@ node bin/orca-bots.mjs eval run --bot product-manager \
 
 The runner sets `ORCA_BOTS_EVAL_PROMPT`, `ORCA_BOTS_EVAL_CONTEXT_FILE`,
 `ORCA_BOTS_TASK_DIR` and related environment variables in a temporary
-workspace. It asserts the expected outcome, artifact sections, handoff and
-approval records, then prints JSON with rubric items for manual or judge
-review. See [evaluation.md](evaluation.md).
+workspace. It asserts the expected outcome/status, artifact sections, handoff
+and pending approval records, then prints JSON with rubric items for manual or
+judge review. End-to-end benchmarks run through
+`node bin/orca-bots.mjs benchmark run --id bugfix --command '<agent command>'`.
+See [evaluation.md](evaluation.md).
 
 ## Next steps
 

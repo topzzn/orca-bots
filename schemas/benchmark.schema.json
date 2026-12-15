@@ -4,9 +4,25 @@
   "title": "End-to-End Benchmark Definitions",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "benchmarks"],
+  "required": ["schemaVersion", "metrics", "benchmarks"],
   "properties": {
     "schemaVersion": { "const": "1.0" },
+    "metrics": {
+      "type": "array",
+      "minItems": 7,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "cycle_time",
+          "tokens_cost",
+          "human_interventions",
+          "rework",
+          "acceptance_pass_rate",
+          "role_boundary_violations",
+          "evidence_completeness"
+        ]
+      }
+    },
     "benchmarks": {
       "type": "array",
       "minItems": 6,

@@ -10,8 +10,11 @@ Configuration: `config/profiles.json`.
 | `balanced` | Low-risk feature work with lighter optional docs/reviews | same mandatory checks | focused |
 | `fast` | Low-risk prototypes and internal tools | contract validation, evidence completeness, human approval gates | minimal |
 
-Skipping optional roles in `balanced` or `fast` requires a documented rationale
-in the delivery plan. Mandatory gates and approvals are never removed.
+Skipping planned roles in `balanced` or `fast` requires a documented rationale:
+record `skippedRoles: [{ "role": "<bot-id>", "rationale": "..." }]` in
+`task.json` (the task checker validates known roles and non-empty rationale).
+`strict` tasks must not contain `skippedRoles`. Mandatory gates and approvals
+are never removed.
 
 ## Strict triggers
 

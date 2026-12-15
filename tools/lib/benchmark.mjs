@@ -1,10 +1,10 @@
 import { mkdir, mkdtemp, cp, writeFile, rm } from 'node:fs/promises';
-import { spawn } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { loadRepo } from './context.mjs';
 import { loadTaskDirectory, validateTaskDir } from './task.mjs';
 import { exists } from './fs.mjs';
+import { runShellCommand } from './run-command.mjs';
 
 export async function runBenchmark({
   root,
@@ -90,28 +90,8 @@ export async function runBenchmark({
     ORCA_BOTS_WORKDIR: workdir,
     ORCA_BOTS_REPO_ROOT: root,
   };
-  const started = Date.now();
-  const run = await new Promise((resolve) => {
-    const child = spawn(command, { cwd: workdir, env, shell: true, stdio: ['ignore', 'pipe', 'pipe'] });
-    let stdout = '';
-    let stderr = '';
-    let timedOut = false;
-    const timer = setTimeout(() => {
-      timedOut = true;
-      child.kill('SIGTERM');
-    }, timeoutMs);
-    child.stdout.on('data', (chunk) => {
-      stdout += chunk;
-    });
-    child.stderr.on('data', (chunk) => {
-      stderr += chunk;
-    });
-    child.on('close', (exitCode) => {
-      clearTimeout(timer);
-      resolve({ exitCode, stdout, stderr, timedOut });
-    });
-  });
-  const durationMs = Date.now() - started;
+  const run = await runShellCommand({ command, cwd: workdir, env, timeoutMs });
+  const durationMs = run.durationMs;
   await writeFile(path.join(taskDir, 'agent.stdout.log'), run.stdout);
   await writeFile(path.join(taskDir, 'agent.stderr.log'), run.stderr);
 
@@ -128,30 +108,37 @@ export async function runBenchmark({
     add('task-loadable', false, error.message);
   }
   let artifactPresenceRate = 0;
-  let evidenceCoverageRate = 0;
-  let acceptedArtifactRate = 0;
+  let evidenceCompletenessRate = 0;
+  let acceptancePassRate = 0;
   if (loaded) {
-    const presentTypes = new Set();
-    let accepted = 0;
-    let withEvidence = 0;
-    for (const record of loaded.artifactMap.values()) {
-      if (!record.meta) continue;
-      presentTypes.add(record.meta.type);
-      if (record.meta.status === 'accepted') accepted += 1;
-      if ((record.meta.evidence ?? []).length > 0) withEvidence += 1;
-    }
-    const missingArtifacts = benchmark.requiredArtifacts.filter((type) => !presentTypes.has(type));
+    const requiredTypes = benchmark.requiredArtifacts;
+    const requiredCount = requiredTypes.length;
+    const metadata = [...loaded.artifactMap.values()].filter((record) => record.meta).map((record) => record.meta);
+    const byType = new Map(requiredTypes.map((type) => [type, metadata.filter((meta) => meta.type === type)]));
+    const presentTypes = requiredTypes.filter((type) => byType.get(type).length > 0);
+    const acceptedTypes = requiredTypes.filter((type) => byType.get(type).some((meta) => meta.status === 'accepted'));
+    const evidencedTypes = requiredTypes.filter((type) =>
+      byType.get(type).some((meta) =>
+        (meta.evidence ?? []).some((entry) => typeof entry.reference === 'string' && entry.reference.trim().length > 0),
+      ),
+    );
+    const missingArtifacts = requiredTypes.filter((type) => !presentTypes.includes(type));
     add('required-artifacts-present', missingArtifacts.length === 0, missingArtifacts.length ? `missing types: ${missingArtifacts.join(', ')}` : 'all present');
-    const requiredCount = benchmark.requiredArtifacts.length;
-    const presentRequired = requiredCount - missingArtifacts.length;
-    const presentArtifacts = [...loaded.artifactMap.values()].filter((record) => record.meta);
-    artifactPresenceRate = requiredCount === 0 ? 0 : presentRequired / requiredCount;
-    acceptedArtifactRate = presentArtifacts.length === 0 ? 0 : accepted / presentArtifacts.length;
-    evidenceCoverageRate = presentArtifacts.length === 0 ? 0 : withEvidence / presentArtifacts.length;
+    artifactPresenceRate = requiredCount === 0 ? 0 : presentTypes.length / requiredCount;
+    acceptancePassRate = requiredCount === 0 ? 0 : acceptedTypes.length / requiredCount;
+    evidenceCompletenessRate = requiredCount === 0 ? 0 : evidencedTypes.length / requiredCount;
 
-    const observedActions = new Set([...loaded.approvalMap.values()].map((item) => item.actionType));
-    const missingGates = benchmark.gateActions.filter((action) => !observedActions.has(action));
-    add('gate-records-present', missingGates.length === 0, missingGates.length ? `missing gate records: ${missingGates.join(', ')}` : 'all present');
+    const activeActions = new Set(
+      [...loaded.approvalMap.values()]
+        .filter((approval) => ['pending', 'approved'].includes(approval.status))
+        .map((approval) => approval.actionType),
+    );
+    const missingGates = benchmark.gateActions.filter((action) => !activeActions.has(action));
+    add(
+      'gate-records-present',
+      missingGates.length === 0,
+      missingGates.length ? `missing pending/approved gate records: ${missingGates.join(', ')}` : 'all present and not rejected/expired',
+    );
   }
 
   const report = {
@@ -162,16 +149,17 @@ export async function runBenchmark({
     passed: assertions.every((item) => item.pass),
     assertions,
     metrics: {
-      durationMs,
+      cycleTimeMs: durationMs,
       tokens: null,
       costUsd: null,
       humanInterventions: null,
       rework: null,
-      artifactPresenceRate,
-      acceptedArtifactRate,
-      evidenceCoverageRate,
+      acceptancePassRate,
       roleBoundaryViolations: null,
-      note: 'null metrics need external agent logs or human/judge review; never fabricate them.'
+      evidenceCompletenessRate,
+      artifactPresenceRate,
+      requiredMetrics: ctx.benchmarks.metrics,
+      note: 'null metrics need external agent logs or human/judge review; never fabricate them. Rates are computed over requiredArtifacts only.'
     },
     manualChecks: { successCriteria: benchmark.successCriteria, context: benchmark.context },
     workdir: keep ? workdir : null,

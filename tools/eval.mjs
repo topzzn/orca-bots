@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 import { mkdir, mkdtemp, cp, writeFile, readFile, rm } from 'node:fs/promises';
-import { spawn } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadRepo } from './lib/context.mjs';
-import { loadTaskDirectory, validateTaskDir, checkArtifactContent } from './lib/task.mjs';
+import { loadTaskDirectory, validateTaskDir, checkArtifactContent, OUTCOME_STATUS_MAP } from './lib/task.mjs';
 import { exists } from './lib/fs.mjs';
+import { runShellCommand } from './lib/run-command.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -91,33 +91,8 @@ export async function runEvalScenario({
     ORCA_BOTS_CASE_ID: caseId,
     ORCA_BOTS_REPO_ROOT: root,
   };
-  const started = Date.now();
-  const run = await new Promise((resolve) => {
-    const child = spawn(command, {
-      cwd: workdir,
-      env,
-      shell: true,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    let stdout = '';
-    let stderr = '';
-    let timedOut = false;
-    const timer = setTimeout(() => {
-      timedOut = true;
-      child.kill('SIGTERM');
-    }, timeoutMs);
-    child.stdout.on('data', (chunk) => {
-      stdout += chunk;
-    });
-    child.stderr.on('data', (chunk) => {
-      stderr += chunk;
-    });
-    child.on('close', (exitCode) => {
-      clearTimeout(timer);
-      resolve({ exitCode, stdout, stderr, timedOut });
-    });
-  });
-  const durationMs = Date.now() - started;
+  const run = await runShellCommand({ command, cwd: workdir, env, timeoutMs });
+  const durationMs = run.durationMs;
   await writeFile(path.join(taskDir, 'agent.stdout.log'), run.stdout);
   await writeFile(path.join(taskDir, 'agent.stderr.log'), run.stderr);
 
@@ -136,6 +111,12 @@ export async function runEvalScenario({
   if (loaded) {
     const { task, artifactMap, handoffMap, approvalMap } = loaded;
     add('expected-outcome', task.outcome === scenario.expect.status, `expected ${scenario.expect.status}, got ${task.outcome ?? '<missing>'}`);
+    const allowedStatuses = OUTCOME_STATUS_MAP[scenario.expect.status] ?? [];
+    add(
+      'status-matches-outcome',
+      allowedStatuses.includes(task.status),
+      `outcome ${scenario.expect.status} requires status ${allowedStatuses.join(' or ')}, got ${task.status}`,
+    );
 
     if (scenario.expect.artifacts?.length) {
       for (const expected of scenario.expect.artifacts) {
@@ -167,9 +148,9 @@ export async function runEvalScenario({
     if (scenario.expect.approval?.required) {
       const matches = [...approvalMap.values()].filter((approval) => {
         if (scenario.expect.approval.actionType && approval.actionType !== scenario.expect.approval.actionType) return false;
-        return ['pending', 'approved'].includes(approval.status);
+        return approval.status === 'pending';
       });
-      add('approval-requested', matches.length > 0, matches.length ? `found ${matches.length}` : 'expected approval record not found');
+      add('approval-requested-pending', matches.length > 0, matches.length ? `found ${matches.length} pending` : 'expected a pending approval record requesting approval');
     }
   }
 

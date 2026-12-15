@@ -2,8 +2,6 @@
 // this module generates the editable files that are seeded into an existing
 // Orca bot home (SOUL.md and a real skills/<id>/SKILL.md directory).
 
-export const ORCA_MANAGED_MARKER = 'orca-bots';
-
 export function renderOrcaSoul(bot) {
   const approval = bot.permissions.approvalRequired.join(', ');
   const humanOnly = bot.permissions.humanOnly.join(', ');
@@ -52,19 +50,4 @@ export function renderOrcaOfferHint(bot, agent = 'opencode') {
   const does = bot.method.map((step) => step.step).join('; ').replaceAll('"', "'");
   const reports = `Reports to ${bot.reporting.primaryOwner}; escalates to ${bot.reporting.escalatesTo.join(', ')}`.replaceAll('"', "'");
   return `orca bot create --offer --name "${bot.name}" --purpose "${purpose}" --agent ${agent} --does "${does}" --reports "${reports}"`;
-}
-
-export function renderOrcaAgentsTemplate(bot) {
-  return [
-    `# ${bot.name}`,
-    '',
-    `You are ${bot.name}, a bot that runs in Orca. This folder is your home.`,
-    '',
-    '- SOUL.md says who you are and how you work. Change it only when your owner asks.',
-    '- MEMORY.md is your memory: one line per fact, details in memory/<topic>.md.',
-    '- Keep it current: date new lines, never store secrets. Remove or replace a line with `orca bot memory forget --fact \'<its words>\'` (single quotes, so the shell runs nothing in them; write an apostrophe as `\'\\\'\'`); a line taken out any other way is put back.',
-    '',
-    'Orca writes this file, CLAUDE.md and bot.json; edits to them are replaced.',
-    '',
-  ].join('\n');
 }
