@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orca-bots.dev/schemas/bot.schema.json",
+  "title": "Orca Bot Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "version",
+    "tier",
+    "category",
+    "summary",
+    "mission",
+    "lifecyclePhases",
+    "activation",
+    "reporting",
+    "collaboration",
+    "responsibilities",
+    "boundaries",
+    "inputs",
+    "outputs",
+    "permissions",
+    "tools",
+    "modelProfile",
+    "method",
+    "handoffRules",
+    "escalateWhen",
+    "qualityBar",
+    "failureModes",
+    "provenance"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "tier": { "enum": ["core", "specialist"] },
+    "category": {
+      "enum": ["product-experience", "business-governance", "technology", "quality-risk", "delivery-operations"]
+    },
+    "summary": { "type": "string", "minLength": 20, "maxLength": 240 },
+    "mission": { "type": "string", "minLength": 30, "maxLength": 600 },
+    "lifecyclePhases": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["discover", "define", "design", "build", "verify", "deliver", "operate", "govern"] }
+    },
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["triggers", "notFor"],
+      "properties": {
+        "triggers": { "$ref": "#/$defs/stringList" },
+        "notFor": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "reporting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primaryOwner", "escalatesTo"],
+      "properties": {
+        "primaryOwner": { "type": "string" },
+        "escalatesTo": { "$ref": "#/$defs/roleList" }
+      }
+    },
+    "collaboration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["upstream", "downstream", "consult"],
+      "properties": {
+        "upstream": { "$ref": "#/$defs/roleList" },
+        "downstream": { "$ref": "#/$defs/roleList" },
+        "consult": { "$ref": "#/$defs/roleList" }
+      }
+    },
+    "responsibilities": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["outcome", "output"],
+        "properties": {
+          "outcome": { "type": "string", "minLength": 10 },
+          "output": { "type": "string", "minLength": 3 }
+        }
+      }
+    },
+    "boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owns", "doesNotOwn", "decides", "recommends", "escalates"],
+      "properties": {
+        "owns": { "$ref": "#/$defs/stringList" },
+        "doesNotOwn": { "$ref": "#/$defs/stringList" },
+        "decides": { "$ref": "#/$defs/stringList" },
+        "recommends": { "$ref": "#/$defs/stringList" },
+        "escalates": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "artifactType", "required", "description"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "artifactType": { "type": "string" },
+          "required": { "type": "boolean" },
+          "description": { "type": "string", "minLength": 8 }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "artifactType", "purpose", "acceptance"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "artifactType": { "type": "string" },
+          "purpose": { "type": "string", "minLength": 10 },
+          "acceptance": { "$ref": "#/$defs/stringList" }
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxTier", "approvalRequired", "humanOnly"],
+      "properties": {
+        "maxTier": { "enum": ["read_only", "local_write", "approval_required"] },
+        "approvalRequired": { "$ref": "#/$defs/stringList" },
+        "humanOnly": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "optional", "externalDependencies"],
+      "properties": {
+        "required": { "type": "array", "items": { "type": "string" } },
+        "optional": { "type": "array", "items": { "type": "string" } },
+        "externalDependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "source", "commit", "license", "install", "useFor", "fallback"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "source": { "type": "string", "format": "uri" },
+              "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+              "license": { "type": "string", "minLength": 2 },
+              "install": { "type": "string", "minLength": 5 },
+              "useFor": { "type": "string", "minLength": 10 },
+              "fallback": { "type": "string", "minLength": 10 }
+            }
+          }
+        }
+      }
+    },
+    "modelProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reasoning", "context", "notes"],
+      "properties": {
+        "reasoning": { "enum": ["low", "medium", "high", "xhigh"] },
+        "context": { "enum": ["small", "medium", "large"] },
+        "notes": { "type": "string", "minLength": 10 }
+      }
+    },
+    "method": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "actions", "doneWhen"],
+        "properties": {
+          "step": { "type": "string", "minLength": 3 },
+          "actions": { "$ref": "#/$defs/stringList" },
+          "doneWhen": { "type": "string", "minLength": 8 }
+        }
+      }
+    },
+    "handoffRules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["when", "to", "send"],
+        "properties": {
+          "when": { "type": "string", "minLength": 8 },
+          "to": { "type": "string" },
+          "send": { "type": "string", "minLength": 8 },
+          "withArtifacts": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "escalateWhen": { "$ref": "#/$defs/stringList" },
+    "qualityBar": { "$ref": "#/$defs/stringList" },
+    "failureModes": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["failure", "guardrail"],
+        "properties": {
+          "failure": { "type": "string", "minLength": 8 },
+          "guardrail": { "type": "string", "minLength": 8 }
+        }
+      }
+    },
+    "provenance": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "mechanism"],
+        "properties": {
+          "source": { "type": "string", "minLength": 3 },
+          "mechanism": { "type": "string", "minLength": 10 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "stringList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 3 }
+    },
+    "roleList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    }
+  }
+}

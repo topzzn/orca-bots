@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "handoff-001",
+  "taskId": "sample-task",
+  "from": "product-manager",
+  "to": "ux-designer",
+  "type": "handoff",
+  "subject": "Design invitation flow from accepted product brief",
+  "body": "Use brief-001. Cover create, pending, accepted, expired, revoked, error and permission states. Ask product-manager if the blocking open question affects role changes for existing members.",
+  "artifactRefs": ["brief-001"],
+  "acceptanceCriteria": [
+    "Every invitation state has an interaction path and recovery behavior.",
+    "Accessibility considerations and usability criteria are testable."
+  ],
+  "constraints": [
+    "Email invitations only; no public link sharing in this release.",
+    "Use the existing role model; do not invent new roles."
+  ],
+  "requestedAction": "Produce a ux-spec artifact and hand off to ui-designer and frontend-engineer.",
+  "status": "open",
+  "createdAt": "2026-12-15T10:25:00Z"
+}

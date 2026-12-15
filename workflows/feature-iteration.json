@@ -1,0 +1,352 @@
+{
+  "schemaVersion": "1.0",
+  "id": "feature-iteration",
+  "name": "Feature Iteration",
+  "summary": "Add or change a feature in an existing product with proportional design, delivery and verification gates.",
+  "whenToUse": [
+    "Adding a scoped feature to an existing product or service.",
+    "Changing an existing flow, API or integration with clear product scope."
+  ],
+  "defaultProfile": "strict",
+  "steps": [
+    {
+      "id": "frame",
+      "name": "Define product change",
+      "phase": "define",
+      "owner": "product-manager",
+      "required": true,
+      "inputs": [
+        "task-brief"
+      ],
+      "outputs": [
+        "product-brief"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Human confirms scope and priority when trade-offs are involved.",
+          "action": "product-scope-priority"
+        }
+      ]
+    },
+    {
+      "id": "requirements",
+      "name": "Clarify requirements and business rules",
+      "phase": "define",
+      "owner": "business-analyst",
+      "required": false,
+      "when": "Rules, process changes or stakeholder conflicts need analysis.",
+      "dependsOn": [
+        "frame"
+      ],
+      "inputs": [
+        "task-brief",
+        "product-brief"
+      ],
+      "outputs": [
+        "requirements-spec"
+      ]
+    },
+    {
+      "id": "delivery-plan",
+      "name": "Delivery plan and risk register",
+      "phase": "define",
+      "owner": "delivery-manager",
+      "required": true,
+      "dependsOn": [
+        "frame"
+      ],
+      "inputs": [
+        "product-brief"
+      ],
+      "outputs": [
+        "delivery-plan"
+      ],
+      "gates": [
+        {
+          "type": "quality",
+          "description": "Plan names owners, dependencies, strict triggers, evidence gates and human decisions."
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "name": "Targeted user research",
+      "phase": "verify",
+      "owner": "user-researcher",
+      "required": false,
+      "when": "User assumptions need validation before build.",
+      "dependsOn": [
+        "frame"
+      ],
+      "inputs": [
+        "product-brief"
+      ],
+      "outputs": [
+        "research-plan",
+        "user-research-report"
+      ]
+    },
+    {
+      "id": "ux",
+      "name": "Interaction design",
+      "phase": "design",
+      "owner": "ux-designer",
+      "required": true,
+      "dependsOn": [
+        "frame"
+      ],
+      "inputs": [
+        "product-brief",
+        "requirements-spec",
+        "user-research-report"
+      ],
+      "outputs": [
+        "ux-spec"
+      ]
+    },
+    {
+      "id": "ui",
+      "name": "Visual design",
+      "phase": "design",
+      "owner": "ui-designer",
+      "required": true,
+      "dependsOn": [
+        "ux"
+      ],
+      "inputs": [
+        "product-brief",
+        "ux-spec"
+      ],
+      "outputs": [
+        "ui-spec"
+      ]
+    },
+    {
+      "id": "architecture",
+      "name": "Technical design",
+      "phase": "design",
+      "owner": "architect",
+      "required": true,
+      "dependsOn": [
+        "frame"
+      ],
+      "inputs": [
+        "product-brief",
+        "requirements-spec",
+        "ux-spec"
+      ],
+      "outputs": [
+        "architecture-decision-record",
+        "technical-design"
+      ]
+    },
+    {
+      "id": "implementation",
+      "name": "Implement feature",
+      "phase": "build",
+      "owner": "software-engineer",
+      "required": true,
+      "dependsOn": [
+        "architecture",
+        "ui"
+      ],
+      "inputs": [
+        "task-brief",
+        "technical-design",
+        "ux-spec",
+        "ui-spec",
+        "requirements-spec"
+      ],
+      "outputs": [
+        "change-summary"
+      ]
+    },
+    {
+      "id": "review",
+      "name": "Code review",
+      "phase": "verify",
+      "owner": "code-reviewer",
+      "required": true,
+      "dependsOn": [
+        "implementation"
+      ],
+      "inputs": [
+        "change-summary",
+        "technical-design",
+        "requirements-spec"
+      ],
+      "outputs": [
+        "code-review-report"
+      ]
+    },
+    {
+      "id": "security",
+      "name": "Security review",
+      "phase": "verify",
+      "owner": "security-engineer",
+      "required": false,
+      "when": "Authentication, authorization, data handling or dependencies change.",
+      "dependsOn": [
+        "architecture",
+        "implementation"
+      ],
+      "inputs": [
+        "task-brief",
+        "technical-design",
+        "change-summary"
+      ],
+      "outputs": [
+        "security-assessment"
+      ]
+    },
+    {
+      "id": "privacy",
+      "name": "Privacy review",
+      "phase": "govern",
+      "owner": "privacy-compliance-specialist",
+      "required": false,
+      "when": "Personal data collection or processing changes.",
+      "dependsOn": [
+        "architecture"
+      ],
+      "inputs": [
+        "task-brief",
+        "product-brief",
+        "technical-design"
+      ],
+      "outputs": [
+        "privacy-assessment"
+      ]
+    },
+    {
+      "id": "qa",
+      "name": "Test plan and verification",
+      "phase": "verify",
+      "owner": "qa-engineer",
+      "required": true,
+      "dependsOn": [
+        "implementation",
+        "review"
+      ],
+      "inputs": [
+        "task-brief",
+        "requirements-spec",
+        "technical-design",
+        "change-summary"
+      ],
+      "outputs": [
+        "test-plan",
+        "test-report"
+      ]
+    },
+    {
+      "id": "legal",
+      "name": "Legal and compliance review",
+      "phase": "govern",
+      "owner": "legal-compliance-counsel",
+      "required": false,
+      "when": "Contract, regulatory or compliance obligations are triggered.",
+      "dependsOn": [
+        "frame"
+      ],
+      "inputs": [
+        "task-brief",
+        "product-brief",
+        "requirements-spec",
+        "privacy-assessment",
+        "security-assessment"
+      ],
+      "outputs": [
+        "legal-compliance-memo"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Qualified human counsel signs legal conclusions or commitments.",
+          "action": "legal-signoff"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "name": "Accessibility audit",
+      "phase": "verify",
+      "owner": "accessibility-specialist",
+      "required": false,
+      "when": "User-facing UI changes affect accessibility behavior.",
+      "dependsOn": [
+        "ux",
+        "ui"
+      ],
+      "inputs": [
+        "task-brief",
+        "ux-spec",
+        "ui-spec",
+        "change-summary"
+      ],
+      "outputs": [
+        "accessibility-audit"
+      ]
+    },
+    {
+      "id": "docs",
+      "name": "Update documentation and release notes",
+      "phase": "deliver",
+      "owner": "technical-writer",
+      "required": false,
+      "when": "User-facing behavior, API or upgrade steps change.",
+      "dependsOn": [
+        "implementation",
+        "qa"
+      ],
+      "inputs": [
+        "task-brief",
+        "technical-design",
+        "change-summary",
+        "release-plan"
+      ],
+      "outputs": [
+        "technical-doc",
+        "release-notes"
+      ]
+    },
+    {
+      "id": "release",
+      "name": "Release plan and go-live approval",
+      "phase": "deliver",
+      "owner": "release-manager",
+      "required": true,
+      "dependsOn": [
+        "qa",
+        "review",
+        "security",
+        "privacy",
+        "delivery-plan",
+        "legal"
+      ],
+      "inputs": [
+        "delivery-plan",
+        "test-report",
+        "security-assessment",
+        "legal-compliance-memo",
+        "release-notes"
+      ],
+      "outputs": [
+        "release-plan"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Human authorizes production release after evidence review.",
+          "action": "go-live"
+        }
+      ]
+    }
+  ],
+  "completionCriteria": [
+    "All required artifacts are accepted and blocking review/QA defects are resolved.",
+    "Applicable security, privacy, accessibility and legal gates are recorded.",
+    "Release plan includes rollback and monitoring and has human approval."
+  ]
+}

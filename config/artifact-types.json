@@ -1,0 +1,185 @@
+{
+  "schemaVersion": "1.0",
+  "types": [
+    {
+      "id": "task-brief",
+      "description": "Human-originated request that starts or redirects a task.",
+      "requiredSections": ["Context", "Goal", "Constraints", "Acceptance Criteria"]
+    },
+    {
+      "id": "product-brief",
+      "description": "Product problem framing, target outcomes, scope and success metrics.",
+      "requiredSections": ["Problem", "Users & Segments", "Goals & Non-goals", "Success Metrics", "Scope", "Assumptions", "Open Questions"]
+    },
+    {
+      "id": "stakeholder-analysis",
+      "description": "Stakeholder needs, influence, conflicts and engagement plan.",
+      "requiredSections": ["Stakeholders", "Needs & Influence", "Engagement Plan", "Conflicts", "Open Questions"]
+    },
+    {
+      "id": "requirements-spec",
+      "description": "Traceable functional, non-functional and business-rule requirements.",
+      "requiredSections": ["Functional Requirements", "Non-functional Requirements", "Business Rules", "Process Model", "Traceability", "Assumptions", "Open Questions"]
+    },
+    {
+      "id": "business-case",
+      "description": "Commercial rationale, options, cost-benefit and recommendation.",
+      "requiredSections": ["Business Goals", "Market & Competitive Context", "Cost-Benefit", "Options Analysis", "Risks", "Recommendation"]
+    },
+    {
+      "id": "presales-proposal",
+      "description": "Customer-facing solution proposal with scope, feasibility and commitments.",
+      "requiredSections": ["Customer Problem", "Proposed Solution", "Scope", "Architecture Overview", "Delivery Approach", "Assumptions & Dependencies", "Commercial Notes", "Risks", "Approval Needs"]
+    },
+    {
+      "id": "research-plan",
+      "description": "Plan for user or usability research including ethics and recruiting.",
+      "requiredSections": ["Objectives", "Research Questions", "Methods", "Participants", "Ethics & Consent", "Analysis Plan", "Timeline"]
+    },
+    {
+      "id": "user-research-report",
+      "description": "Synthesized user research findings with evidence and limitations.",
+      "requiredSections": ["Methods", "Key Findings", "Evidence", "Segments & Needs", "Journey Insights", "Recommendations", "Limitations"]
+    },
+    {
+      "id": "usability-report",
+      "description": "Usability test results, severity and prioritized recommendations.",
+      "requiredSections": ["Test Objectives", "Tasks & Participants", "Findings", "Severity", "Evidence", "Recommendations", "Limitations"]
+    },
+    {
+      "id": "ux-spec",
+      "description": "Interaction design specification covering flows, states and usability criteria.",
+      "requiredSections": ["User Flows", "Information Architecture", "Interaction Design", "States & Edge Cases", "Accessibility Considerations", "Usability Criteria", "Prototype Notes", "Open Questions"]
+    },
+    {
+      "id": "ui-spec",
+      "description": "Visual and responsive UI specification with design handoff notes.",
+      "requiredSections": ["Visual Direction", "Layouts & Screens", "States & Responsive Behavior", "Typography & Color Usage", "Assets & Tokens", "Design Handoff Notes"]
+    },
+    {
+      "id": "design-system-spec",
+      "description": "Reusable tokens, components, governance and migration guidance.",
+      "requiredSections": ["Tokens", "Components", "Usage Guidelines", "Accessibility", "Versioning & Governance", "Migration Notes"]
+    },
+    {
+      "id": "design-review",
+      "description": "Structured critique of a product or interface with severity and evidence.",
+      "requiredSections": ["Review Scope", "Heuristic & Accessibility Evaluation", "Issues by Severity", "Evidence", "Recommendations", "Verification Notes"]
+    },
+    {
+      "id": "architecture-decision-record",
+      "description": "Architecture decision with context, alternatives, consequences and risks.",
+      "requiredSections": ["Context", "Decision", "Alternatives", "Consequences", "NFRs", "Risks", "Follow-ups"]
+    },
+    {
+      "id": "technical-design",
+      "description": "Implementation-ready technical design for a feature or system change.",
+      "requiredSections": ["Scope", "Architecture & Components", "Data Model", "Interfaces", "Security & Privacy Considerations", "Observability", "Test Strategy", "Rollout & Migration", "Risks"]
+    },
+    {
+      "id": "change-summary",
+      "description": "Summary of a code or configuration change with verification and rollback.",
+      "requiredSections": ["Summary", "Changes", "Verification", "Risks & Rollback", "Follow-ups"]
+    },
+    {
+      "id": "code-review-report",
+      "description": "Code review findings separated into blocking and non-blocking issues.",
+      "requiredSections": ["Summary", "Blocking Findings", "Non-blocking Suggestions", "Security & Performance Notes", "Test Coverage", "Verdict"]
+    },
+    {
+      "id": "test-plan",
+      "description": "Test scope, strategy, cases, environments and exit criteria.",
+      "requiredSections": ["Scope", "Test Strategy", "Environments", "Test Cases", "Entry & Exit Criteria", "Risks"]
+    },
+    {
+      "id": "test-report",
+      "description": "Executed test results, defects, evidence and verdict.",
+      "requiredSections": ["Executed Tests", "Results", "Defects", "Evidence", "Coverage Gaps", "Verdict"]
+    },
+    {
+      "id": "security-assessment",
+      "description": "Security and threat assessment with findings, evidence and fixes.",
+      "requiredSections": ["Scope & Threat Model", "Findings by Severity", "Evidence", "Exploitability", "Recommended Fixes", "Residual Risk", "Sign-off Needed"]
+    },
+    {
+      "id": "performance-report",
+      "description": "Performance objectives, measurements, bottlenecks and verification plan.",
+      "requiredSections": ["Objectives & SLOs", "Workload Model", "Measurements", "Bottlenecks", "Recommendations", "Verification Plan"]
+    },
+    {
+      "id": "accessibility-audit",
+      "description": "Accessibility audit against named standards with remediation and retest plan.",
+      "requiredSections": ["Scope & Standards", "Automated Results", "Manual Findings", "Severity", "Remediation", "Retest Plan"]
+    },
+    {
+      "id": "privacy-assessment",
+      "description": "Privacy data mapping, risk assessment, controls and retention decisions.",
+      "requiredSections": ["Data Map", "Processing Purposes & Lawful Basis", "Risks", "DPIA Findings", "Controls", "Retention", "Open Issues"]
+    },
+    {
+      "id": "legal-compliance-memo",
+      "description": "Legal and compliance review with obligations, risks and required approvals.",
+      "requiredSections": ["Scope & Jurisdiction", "Applicable Obligations", "Contract & IP Review", "Risks", "Required Changes", "Approval & Sign-off", "Open Questions"]
+    },
+    {
+      "id": "technical-doc",
+      "description": "User or developer documentation with examples and constraints.",
+      "requiredSections": ["Audience", "Overview", "Usage & Reference", "Examples", "Constraints", "Review Notes"]
+    },
+    {
+      "id": "delivery-plan",
+      "description": "Delivery execution plan with milestones, owners, dependencies and change control.",
+      "requiredSections": ["Milestones", "Work Breakdown", "Owners & Roles", "Dependencies", "Risks", "Communication Plan", "Change Control", "Definition of Done"]
+    },
+    {
+      "id": "status-report",
+      "description": "Delivery status snapshot with progress, blockers and decisions needed.",
+      "requiredSections": ["Progress", "Completed Artifacts", "RAG Status", "Blockers", "Decisions Needed", "Next Steps"]
+    },
+    {
+      "id": "release-plan",
+      "description": "Release scope, criteria, rollout, rollback, approvals and monitoring.",
+      "requiredSections": ["Scope", "Release Criteria", "Rollout Plan", "Rollback Plan", "Communications", "Approvals", "Monitoring"]
+    },
+    {
+      "id": "release-notes",
+      "description": "Release notes for users and operators, including breaking changes and migration.",
+      "requiredSections": ["Summary", "User-facing Changes", "Breaking Changes", "Upgrade & Migration", "Known Issues", "Verification"]
+    },
+    {
+      "id": "observability-plan",
+      "description": "SLIs, SLOs, telemetry, alerts, dashboards and runbooks.",
+      "requiredSections": ["SLIs & SLOs", "Metrics", "Logs", "Traces", "Alerts", "Dashboards", "Runbooks"]
+    },
+    {
+      "id": "incident-report",
+      "description": "Active incident log with impact, timeline, mitigation and status.",
+      "requiredSections": ["Summary", "Impact", "Timeline", "Detection", "Mitigation", "Root Cause", "Action Items", "Current Status"]
+    },
+    {
+      "id": "postmortem",
+      "description": "Blameless incident review with contributing factors and action items.",
+      "requiredSections": ["Summary", "Impact", "Timeline", "Root Cause", "Contributing Factors", "What Went Well", "Action Items"]
+    },
+    {
+      "id": "data-analysis-report",
+      "description": "Metric or experiment analysis with data-quality caveats and recommendations.",
+      "requiredSections": ["Questions & Metrics", "Data Sources & Quality", "Findings", "Segments", "Experiment Results", "Recommendations", "Caveats"]
+    },
+    {
+      "id": "ml-system-design",
+      "description": "Machine-learning system design including evaluation, safety and monitoring.",
+      "requiredSections": ["Problem Framing", "Data & Labels", "Model Approach", "Evaluation", "Safety & Bias", "Deployment", "Monitoring"]
+    },
+    {
+      "id": "data-pipeline-design",
+      "description": "Data pipeline design covering sources, schema, quality, orchestration and SLAs.",
+      "requiredSections": ["Sources", "Schema", "Ingestion & Transformation", "Data Quality", "Orchestration", "Security", "SLAs"]
+    },
+    {
+      "id": "infrastructure-design",
+      "description": "Infrastructure or platform design covering topology, IaC, CI/CD, security, cost and recovery.",
+      "requiredSections": ["Environments", "Topology", "IaC", "CI/CD", "Networking", "Security", "Cost", "Recovery"]
+    }
+  ]
+}

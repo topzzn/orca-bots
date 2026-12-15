@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0",
+  "defaultProfile": "strict",
+  "profiles": {
+    "strict": {
+      "name": "Strict",
+      "summary": "Full applicable lifecycle with mandatory evidence and human gates.",
+      "requiredChecks": ["contract-validation", "required-review", "evidence-complete", "human-approval-gates"],
+      "optionalReviewDepth": "full",
+      "canSkipOptionalRoles": false
+    },
+    "balanced": {
+      "name": "Balanced",
+      "summary": "Full delivery flow with lighter optional documentation and review depth for low-risk work.",
+      "requiredChecks": ["contract-validation", "required-review", "evidence-complete", "human-approval-gates"],
+      "optionalReviewDepth": "focused",
+      "canSkipOptionalRoles": "documented-rationale"
+    },
+    "fast": {
+      "name": "Fast",
+      "summary": "Low-risk prototypes and internal tools; mandatory gates and approvals still apply.",
+      "requiredChecks": ["contract-validation", "evidence-complete", "human-approval-gates"],
+      "optionalReviewDepth": "minimal",
+      "canSkipOptionalRoles": "documented-rationale"
+    }
+  },
+  "strictTriggers": [
+    "production-release",
+    "payments-or-billing",
+    "privacy-or-personal-data",
+    "authentication-or-authorization",
+    "data-migration",
+    "external-compliance-commitment",
+    "security-vulnerability-response"
+  ],
+  "nonNegotiableRules": [
+    "Quality gates and evidence cannot be skipped to save time or tokens.",
+    "Human approval gates from the permissions protocol always apply.",
+    "High-risk triggers force the strict profile regardless of the requested profile.",
+    "When time or budget is constrained, reduce scope before reducing mandatory checks."
+  ]
+}

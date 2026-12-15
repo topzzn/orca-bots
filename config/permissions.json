@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0",
+  "tiers": [
+    {
+      "id": "read_only",
+      "name": "Read-only analysis",
+      "summary": "Read code, documents, data and public sources; write only task artifacts and drafts. Do not modify project source or shared state."
+    },
+    {
+      "id": "local_write",
+      "name": "Local reversible write",
+      "summary": "Within the assigned worktree or branch, write docs and code, make local commits, and run builds and tests. Never change the main branch or shared environments."
+    },
+    {
+      "id": "approval_required",
+      "name": "Approval-required execution",
+      "summary": "Shared, external or hard-to-reverse actions are allowed only after explicit human approval with command, impact and rollback recorded."
+    },
+    {
+      "id": "human_only",
+      "name": "Human-only decision",
+      "summary": "Bots may analyze and recommend, but a named human decision-maker must decide and sign."
+    }
+  ],
+  "approvalActionTypes": {
+    "push": { "tier": "approval_required", "description": "Push commits or tags to a shared remote." },
+    "pr-create": { "tier": "approval_required", "description": "Create or update a pull or merge request." },
+    "pr-merge": { "tier": "approval_required", "description": "Merge a pull or merge request." },
+    "deploy": { "tier": "approval_required", "description": "Deploy to a shared or production environment." },
+    "publish-release": { "tier": "approval_required", "description": "Publish a package, artifact or public release." },
+    "prod-config": { "tier": "approval_required", "description": "Change production configuration, secrets or infrastructure." },
+    "destructive-test": { "tier": "approval_required", "description": "Run destructive, load or fault-injection tests outside an isolated environment." },
+    "security-scan-external": { "tier": "approval_required", "description": "Actively scan, exploit or test non-owned targets." },
+    "dependency-install-or-upgrade": { "tier": "approval_required", "description": "Install or upgrade dependencies when it changes lockfiles, system state or network trust." },
+    "external-message": { "tier": "approval_required", "description": "Send messages, comments, emails or files to external people or systems." },
+    "contract-sign": { "tier": "approval_required", "description": "Sign or formally submit a contract, DPA or legal filing." },
+    "data-deletion": { "tier": "approval_required", "description": "Delete user data, backups or shared records." }
+  },
+  "humanOnlyDecisionTypes": {
+    "product-scope-priority": { "description": "Product scope, priority and trade-off decisions." },
+    "acceptance-dispute": { "description": "Final resolution when bots or owners dispute acceptance." },
+    "legal-signoff": { "description": "Legal opinions, compliance sign-off and contractual commitments." },
+    "security-high-risk-disposition": { "description": "Accepting or waiving high or critical security risk." },
+    "go-live": { "description": "Final go-live or release approval." }
+  },
+  "defaults": {
+    "ambiguityRule": "When unsure which tier applies, treat the action as the higher-risk tier.",
+    "approvalRecord": "Record approver, timestamp, scope, decision and evidence in the task approvals folder.",
+    "enforcement": "Use Orca rules and permissions where enforceable; otherwise require an explicit handoff gate before acting."
+  }
+}

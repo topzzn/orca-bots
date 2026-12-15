@@ -1,0 +1,170 @@
+# Orca Native Bot Adapter
+
+orca-bots is portable at its core and provides a first-class adapter for native
+Orca bots. The adapter behavior was studied against local **Orca CLI 1.4.304**
+and verified by seeding tests on temporary bot homes.
+
+## Native Orca bot facts
+
+A native Orca bot home under `~/.orca/bots/<folder>/` typically contains:
+
+```text
+bot.json           Orca-owned manifest (id, name, agent, avatar*, members)
+AGENTS.md          Orca-written and replaced; do not edit
+CLAUDE.md          Orca-written, contains @AGENTS.md
+SOUL.md            Editable identity and working style; Orca reads its first paragraph as description
+MEMORY.md          Bot memory; Orca manages; never store secrets
+memory/            Longer memory notes
+skills/<name>/SKILL.md   Own skills; real directories required
+.claude/skills, .agents/skills   Orca-managed symlinks created at session launch
+```
+
+Important constraints verified from Orca documentation and local source:
+
+- **Only the owner creates a bot** in Orca (GUI or accepting an offer card).
+  The CLI cannot register a new bot from a folder. Copying a folder into
+  `~/.orca/bots` does not register it in Orca's profile store and does not make
+  it reachable with `orca bot list`.
+- `bot.json`, `AGENTS.md` and `CLAUDE.md` are written/replaced by Orca. The
+  adapter never modifies them.
+- A bot's own skills must be real directories under `skills/<name>/` containing
+  `SKILL.md` with non-empty `name` and `description` YAML frontmatter. Orca
+  links them into `.claude/skills` and `.agents/skills` on session launch;
+  symlinked skill directories are not recognized as own skills. The adapter
+  writes real directories and does not create those symlinks.
+- Orca's full bot registry lives in its profile store (including folder
+  workspaces), not by directory scanning. The adapter never edits the profile
+  database or fakes registration.
+
+## What the adapter generates
+
+For each bot, from `bots/<id>/manifest.json` and the generated skill:
+
+1. **`SOUL.md`**: concise identity (summary as first paragraph so `orca bot
+   list` shows a useful specialty), watches/does/reports, boundaries, permission
+   summary and Orca runtime coordination notes. It tells the bot to load
+   `skills/<id>/SKILL.md`.
+2. **`skills/<id>/SKILL.md`**: the same portable skill generated from the
+   manifest, as a real directory inside the Orca bot home.
+3. **`.orca-bots-install.json`**: adapter ownership marker recording managed
+   file paths and bot version. It is not used by Orca for bot operation.
+
+For each bot, the full role contract stays in this repository (`ROLE.md`,
+`manifest.json` and `evals.json`). The Orca bot can read it from a project or
+the repository checkout if deeper detail is needed.
+
+## Installation workflow
+
+### 1. Plan and match
+
+```bash
+node bin/orca-bots.mjs orca plan
+```
+
+`orca plan` scans `~/.orca/bots` for folders containing `bot.json` and matches
+by exact manifest role name (or folder equal to the bot id). It prints planned
+file changes, conflicts and seed commands. For unmatched roles it prints an
+`orca bot create --offer ...` command that can be run from an existing Orca bot
+chat to ask the owner to create that bot; the owner can also create bots
+directly in Orca's GUI. Creation always requires owner acceptance.
+
+### 2. Create any missing bot in Orca
+
+Use Orca's GUI or run the printed offer command from inside an existing bot
+chat. Orca creates the bot home and registers its folder workspace. You can
+create only the roles you need; the core minimum for composed delivery is
+product manager, delivery manager, and the specialists for your workflow.
+
+To list offer commands for all unmatched roles:
+
+```bash
+node bin/orca-bots.mjs orca plan --json | jq -r '.unmatched[].offerHint'
+```
+
+Paste one command at a time into an existing Orca bot chat and accept the
+resulting card in Orca. This is an Orca owner-only creation flow; orca-bots
+cannot accept the card for you.
+
+### 3. Seed an existing bot home
+
+```bash
+# Preview only
+node bin/orca-bots.mjs orca seed --bot product-manager \
+  --bot-home ~/.orca/bots/product-manager --dry-run
+
+# Write files (replace a differing SOUL.md/skill after backup)
+node bin/orca-bots.mjs orca seed --bot product-manager \
+  --bot-home ~/.orca/bots/product-manager --force
+```
+
+Behavior:
+
+- Requires `bot.json` with non-empty `id` and `name`; refuses arbitrary folders.
+- Writes `SOUL.md` and `skills/<id>/SKILL.md` only if changed.
+- If a target file exists and differs, without `--force` the command reports a
+  conflict and writes nothing for that file; with `--force`, the previous file
+  is copied to `~/.orca/orca-bots-backups/<bot-id>/<timestamp>/<relative-path>`
+  before replacement.
+- Never modifies `bot.json`, `AGENTS.md`, `CLAUDE.md`, `MEMORY.md`, `memory/`,
+  `import/` or existing symlinks. It does not delete user skills.
+- Re-running with unchanged content is a no-op. If a skill path is a symlink or
+  non-directory, it fails with a clear error instead of overwriting.
+
+### 4. Verify
+
+```bash
+orca bot list
+```
+
+Because Orca reads the first non-heading paragraph of `SOUL.md` live, the bot
+description should update without restart. Actual skill loading by an agent
+happens when a chat session starts; verify by opening the bot chat and checking
+that `skills/<id>/SKILL.md` is linked by Orca and read by the agent. This last
+session-loading check is manual; CI tests cover file layout, frontmatter,
+conflict/backup behavior and preservation of Orca-owned files.
+
+## Runtime coordination in Orca
+
+Native bots run in their own home folder and coordinate through Orca's
+orchestration commands. See [orchestration.md](orchestration.md) for details;
+key commands:
+
+```bash
+orca bot list
+orca orchestration send --to bot:"Product Manager" --type handoff \
+  --subject "<task>" --body-file <file> --json
+orca orchestration send --to bot:"Security Engineer" --type question \
+  --subject "<question>" --body-file <file>
+orca orchestration reply --id <message_id> --body-file <answer>
+orca bot item list --all
+```
+
+- `status` never wakes a bot; it is recorded on an item. Use `handoff` or
+  `question` to make a bot act or answer.
+- A `question`/`handoff` waits up to 24 hours or until the item closes; do not
+  poll, end the turn and let Orca wake the bot on reply.
+- Use `needs_you` items for owner decisions; owner replies wake the bot.
+- Code work should use Orca workers/worktrees, for example
+  `orca orchestration worker-start --worktree new-child --repo <project> --agent <agent> --spec <task>`.
+- Connectors and automations are optional runtime capabilities; the core
+  protocol does not require GitHub/Linear/Slack connectors.
+
+## Mapping portable roles to native bots
+
+| Portable artifact | Orca native location |
+| --- | --- |
+| `bots/<id>/manifest.json` | Source for generated `SOUL.md` and skill; not copied verbatim into bot home |
+| `bots/<id>/skills/<id>/SKILL.md` | `${botHome}/skills/<id>/SKILL.md` (real directory) |
+| Task workspace | `.orca-bots/tasks/<task-id>/` in the project workspace or a worker worktree |
+| Handoff | `handoffs/<id>.json` + `orca orchestration send --type handoff|question` |
+| Approval | `approvals/<id>.json` + human confirmation; Orca permission rules where enforceable |
+| Bot identity and settings | Orca `bot.json` and profile store; never modified by adapter |
+
+## Limitations
+
+- Native bot creation cannot be automated: Orca rejects agent-created bots and
+  requires owner creation.
+- Seeding does not call Orca's internal write APIs for skills or profile state;
+  it writes files Orca reads at session launch. Do not edit Orca's database.
+- Orca runtime versions may change the folder layout; re-run `orca plan` after
+  upgrading and check this guide against the installed Orca version.

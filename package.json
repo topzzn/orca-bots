@@ -1,0 +1,51 @@
+{
+  "name": "orca-bots",
+  "version": "0.1.0",
+  "description": "Portable software R&D lifecycle role bots with a first-class Orca native bot adapter, artifact contracts, permissions and evaluations.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "orca-bots": "./bin/orca-bots.mjs"
+  },
+  "files": [
+    "bin",
+    "bots",
+    "config",
+    "docs",
+    "evals",
+    "examples",
+    "schemas",
+    "sources",
+    "tools",
+    "workflows",
+    "adapters",
+    "LICENSE",
+    "NOTICE",
+    "DCO",
+    "CHANGELOG.md",
+    "CODE_OF_CONDUCT.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "THIRD_PARTY_NOTICES.md",
+    "README.md",
+    "README.zh-CN.md"
+  ],
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "build:check": "node tools/build.mjs --check",
+    "validate": "node bin/orca-bots.mjs validate",
+    "test": "node --test tests/",
+    "ci": "npm run build:check && npm run validate && npm test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "ai-agents",
+    "agent-skills",
+    "orchestration",
+    "sdlc",
+    "orca",
+    "software-engineering"
+  ]
+}

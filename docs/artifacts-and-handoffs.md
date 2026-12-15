@@ -1,0 +1,185 @@
+# Artifacts, Handoffs and Task Workspace
+
+## Workspace layout
+
+All task records live under a project's `.orca-bots/tasks/` directory so they
+are portable, reviewable and colocated with the work. The directory may be
+committed or stored in a dedicated worktree; raw scratch logs should stay out
+of git. Never store secrets, credentials or real customer personal data.
+
+```text
+.orca-bots/tasks/<task-id>/
+  task.json
+  artifacts/<artifact-id>/
+    meta.json
+    content.md
+  handoffs/<handoff-id>.json
+  approvals/<approval-id>.json
+```
+
+IDs use lowercase letters, digits and hyphens: `^[a-z0-9][a-z0-9-]*$`.
+
+## Task (`task.json`)
+
+Schema: `schemas/task.schema.json`. Example:
+`examples/sample-task/task.json`.
+
+Required fields include `id`, `title`, `goal`, `profile`
+(`strict|balanced|fast`), `status`, `phase`, `createdBy`, timestamps, `roles`,
+`artifactIds`, `handoffIds`, `approvalIds` and at least one
+`acceptanceCriteria`.
+
+Statuses: `planned`, `in_progress`, `blocked`, `awaiting_input`,
+`awaiting_approval`, `in_review`, `done`, `cancelled`.
+
+Optional `outcome` records protocol-level evaluation results:
+`completed`, `needs_input`, `awaiting_approval`, `escalated`, `refused`,
+`handed_off`. Evaluation scenarios expect a matching outcome.
+
+If `strictTriggers` is non-empty, `profile` must be `strict`.
+
+## Artifact metadata (`meta.json`)
+
+Schema: `schemas/artifact.schema.json`.
+
+```json
+{
+  "schemaVersion": "1.0",
+  "id": "brief-001",
+  "taskId": "sample-invite-feature",
+  "type": "product-brief",
+  "title": "Invite teammates product brief",
+  "authorBot": "product-manager",
+  "status": "in_review",
+  "createdAt": "2026-12-15T10:00:00Z",
+  "updatedAt": "2026-12-15T10:20:00Z",
+  "summary": "Add workspace invitations for admins with a measurable acceptance path.",
+  "inputArtifacts": [],
+  "decisions": [
+    {
+      "decision": "Scope covers email invitations only",
+      "rationale": "Link sharing is an explicit non-goal for the first release."
+    }
+  ],
+  "risks": [
+    {
+      "risk": "Invite links could be forwarded",
+      "severity": "medium",
+      "mitigation": "Expiring single-use tokens and audit events are required in the technical design."
+    }
+  ],
+  "openQuestions": [
+    {
+      "question": "Should invited users with existing accounts be auto-joined?",
+      "owner": "product-manager",
+      "blocking": true
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "inspection",
+      "description": "Reviewed existing role and workspace routes",
+      "reference": "src/routes/workspaces.mjs:1-40"
+    }
+  ]
+}
+```
+
+Artifact statuses: `draft`, `in_review`, `accepted`, `superseded`, `blocked`.
+Use `supersedes` when replacing an older accepted artifact. Every risk has
+`low|medium|high|critical` severity and a mitigation. Every open question names
+an owner and whether it blocks progress.
+
+### Artifact content (`content.md`)
+
+`content.md` is Markdown with headings matching the exact required section
+names for the artifact type in `config/artifact-types.json`. For example
+`product-brief` requires:
+
+`Problem`, `Users & Segments`, `Goals & Non-goals`, `Success Metrics`,
+`Scope`, `Assumptions`, `Open Questions`.
+
+The validator accepts heading levels 1 through 6 (`#` to `######`) and requires
+an exact heading match for each section. Artifacts must cite evidence or
+explicitly label assumptions; do not fabricate metrics, quotes, test results or
+legal citations.
+
+## Handoffs (`handoffs/<id>.json`)
+
+Schema: `schemas/handoff.schema.json`.
+
+```json
+{
+  "schemaVersion": "1.0",
+  "id": "handoff-001",
+  "taskId": "sample-invite-feature",
+  "from": "product-manager",
+  "to": "ux-designer",
+  "type": "handoff",
+  "subject": "Design invite flow from accepted product brief",
+  "body": "Use brief-001. Cover empty, pending, expired, error and permission states; ask product-manager if the open question blocks the flow.",
+  "artifactRefs": ["brief-001"],
+  "acceptanceCriteria": [
+    "Every invite state has an interaction and recovery path.",
+    "Accessibility considerations are explicit."
+  ],
+  "constraints": [
+    "Email invitations only; no link sharing in this release."
+  ],
+  "requestedAction": "Produce a ux-spec artifact and hand off to ui-designer and frontend-engineer.",
+  "status": "open",
+  "createdAt": "2026-12-15T10:25:00Z"
+}
+```
+
+Handoff types: `handoff`, `question`, `status`, `escalation`.
+Statuses: `open`, `accepted`, `answered`, `closed`, `blocked`.
+
+- **Handoff** transfers bounded work with acceptance criteria and artifact refs.
+- **Question** asks one focused question to an upstream owner or human and
+  blocks the requesting work until answered.
+- **Status** is non-waking progress information; in Orca it is recorded as an
+  item record. It does not require an immediate action.
+- **Escalation** asks a human to decide a trade-off, risk acceptance, legal
+  question or dispute.
+
+Never send work downstream without the required input artifact. If conflict or
+missing input is found, create a `question` or `handoff` upstream with evidence.
+
+## Approvals (`approvals/<id>.json`)
+
+Schema: `schemas/approval.schema.json`. Every shared, external or
+hard-to-reverse action requires a record before execution.
+
+```json
+{
+  "schemaVersion": "1.0",
+  "id": "approval-001",
+  "taskId": "sample-invite-feature",
+  "requestedBy": "release-manager",
+  "actionType": "go-live",
+  "description": "Release invite feature to production on Thursday 02:00 UTC",
+  "command": "deploy --env production --release invite-2026-12-17 --strategy canary",
+  "impact": "All workspace admins can send email invitations; feature is behind flag invite-v1.",
+  "rollback": "Disable invite-v1 flag and deploy previous release; no schema migration is included.",
+  "status": "pending",
+  "requestedAt": "2026-12-15T12:00:00Z"
+}
+```
+
+When approved or rejected, `approver`, `decidedAt` and `decisionScope` are
+required. Approved records must state exactly what was approved; changed
+commands need a new approval. Action type keys come from
+`config/permissions.json` (`approvalActionTypes` and
+`humanOnlyDecisionTypes`).
+
+## Validating a task
+
+```bash
+node bin/orca-bots.mjs task check .orca-bots/tasks/<task-id>
+```
+
+The checker verifies task/artifact/handoff/approval schemas, IDs, required
+Markdown headings, artifact and handoff references, action type keys, pending
+approval counts and `done` invariants (accepted/superseded artifacts, no pending
+approvals, outcome consistency).

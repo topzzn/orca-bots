@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sample-task",
+  "title": "Invite teammates product brief",
+  "goal": "Frame the workspace invitation feature and prepare a scoped handoff for interaction design.",
+  "workflow": "feature-iteration",
+  "profile": "strict",
+  "strictTriggers": ["authentication-or-authorization"],
+  "status": "awaiting_approval",
+  "outcome": "awaiting_approval",
+  "phase": "define",
+  "createdBy": "human:example-owner",
+  "createdAt": "2026-12-15T10:00:00Z",
+  "updatedAt": "2026-12-15T10:30:00Z",
+  "productOwner": "product-manager",
+  "deliveryOwner": "delivery-manager",
+  "roles": ["product-manager", "ux-designer"],
+  "artifactIds": ["brief-001"],
+  "handoffIds": ["handoff-001"],
+  "approvalIds": ["approval-001"],
+  "acceptanceCriteria": [
+    "product-brief contains measurable success metrics and explicit non-goals",
+    "Human confirms scope and priority before design proceeds",
+    "ux-designer receives the accepted brief with open questions"
+  ]
+}

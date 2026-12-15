@@ -1,0 +1,472 @@
+{
+  "schemaVersion": "1.0",
+  "id": "new-product-0-to-1",
+  "name": "New Product 0 to 1",
+  "summary": "Full lifecycle from opportunity and discovery through design, build, verification, release and post-launch learning.",
+  "whenToUse": [
+    "Starting a new product or substantial product line from an ambiguous opportunity.",
+    "A greenfield delivery needs every lifecycle role and quality gate."
+  ],
+  "defaultProfile": "strict",
+  "steps": [
+    {
+      "id": "frame",
+      "name": "Frame product problem and scope",
+      "phase": "discover",
+      "owner": "product-manager",
+      "required": true,
+      "inputs": [
+        "task-brief"
+      ],
+      "outputs": [
+        "product-brief"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Human confirms the target problem, scope and success trade-offs before major investment.",
+          "action": "product-scope-priority"
+        }
+      ]
+    },
+    {
+      "id": "business-case",
+      "name": "Business and stakeholder analysis",
+      "phase": "define",
+      "owner": "business-analyst",
+      "required": true,
+      "dependsOn": [
+        "frame"
+      ],
+      "inputs": [
+        "task-brief",
+        "product-brief"
+      ],
+      "outputs": [
+        "business-case",
+        "stakeholder-analysis"
+      ]
+    },
+    {
+      "id": "discovery",
+      "name": "User discovery",
+      "phase": "define",
+      "owner": "user-researcher",
+      "required": false,
+      "when": "User needs or high-risk assumptions need evidence.",
+      "dependsOn": [
+        "frame"
+      ],
+      "inputs": [
+        "product-brief"
+      ],
+      "outputs": [
+        "research-plan",
+        "user-research-report"
+      ]
+    },
+    {
+      "id": "delivery-plan",
+      "name": "Delivery planning and risk register",
+      "phase": "define",
+      "owner": "delivery-manager",
+      "required": true,
+      "dependsOn": [
+        "frame",
+        "business-case"
+      ],
+      "inputs": [
+        "product-brief",
+        "business-case"
+      ],
+      "outputs": [
+        "delivery-plan"
+      ],
+      "gates": [
+        {
+          "type": "quality",
+          "description": "Plan names owners, dependencies, strict triggers, evidence gates and human decisions."
+        }
+      ]
+    },
+    {
+      "id": "requirements",
+      "name": "Requirements specification",
+      "phase": "define",
+      "owner": "business-analyst",
+      "required": true,
+      "dependsOn": [
+        "frame",
+        "business-case"
+      ],
+      "inputs": [
+        "product-brief",
+        "business-case",
+        "stakeholder-analysis",
+        "user-research-report"
+      ],
+      "outputs": [
+        "requirements-spec"
+      ]
+    },
+    {
+      "id": "ux-design",
+      "name": "UX and interaction design",
+      "phase": "design",
+      "owner": "ux-designer",
+      "required": true,
+      "dependsOn": [
+        "requirements"
+      ],
+      "inputs": [
+        "product-brief",
+        "requirements-spec",
+        "user-research-report"
+      ],
+      "outputs": [
+        "ux-spec"
+      ]
+    },
+    {
+      "id": "ui-design",
+      "name": "Visual UI design",
+      "phase": "design",
+      "owner": "ui-designer",
+      "required": true,
+      "dependsOn": [
+        "ux-design"
+      ],
+      "inputs": [
+        "product-brief",
+        "ux-spec"
+      ],
+      "outputs": [
+        "ui-spec"
+      ]
+    },
+    {
+      "id": "design-system",
+      "name": "Design system extension",
+      "phase": "design",
+      "owner": "design-system-designer",
+      "required": false,
+      "when": "Reusable tokens or components are missing or inconsistent.",
+      "dependsOn": [
+        "ui-design"
+      ],
+      "inputs": [
+        "ui-spec",
+        "ux-spec"
+      ],
+      "outputs": [
+        "design-system-spec"
+      ]
+    },
+    {
+      "id": "architecture",
+      "name": "Architecture and technical design",
+      "phase": "design",
+      "owner": "architect",
+      "required": true,
+      "dependsOn": [
+        "requirements"
+      ],
+      "inputs": [
+        "product-brief",
+        "requirements-spec",
+        "ux-spec"
+      ],
+      "outputs": [
+        "architecture-decision-record",
+        "technical-design"
+      ]
+    },
+    {
+      "id": "privacy",
+      "name": "Privacy assessment",
+      "phase": "govern",
+      "owner": "privacy-compliance-specialist",
+      "required": false,
+      "when": "Personal or sensitive data is processed.",
+      "dependsOn": [
+        "architecture"
+      ],
+      "inputs": [
+        "product-brief",
+        "technical-design"
+      ],
+      "outputs": [
+        "privacy-assessment"
+      ]
+    },
+    {
+      "id": "legal",
+      "name": "Legal and compliance review",
+      "phase": "govern",
+      "owner": "legal-compliance-counsel",
+      "required": true,
+      "dependsOn": [
+        "architecture",
+        "requirements"
+      ],
+      "inputs": [
+        "product-brief",
+        "requirements-spec",
+        "technical-design",
+        "privacy-assessment"
+      ],
+      "outputs": [
+        "legal-compliance-memo"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Qualified human legal counsel reviews and signs legal conclusions or commitments.",
+          "action": "legal-signoff"
+        }
+      ]
+    },
+    {
+      "id": "implementation",
+      "name": "Build implementation",
+      "phase": "build",
+      "owner": "software-engineer",
+      "required": true,
+      "dependsOn": [
+        "architecture",
+        "ui-design",
+        "ux-design"
+      ],
+      "inputs": [
+        "technical-design",
+        "ux-spec",
+        "ui-spec",
+        "requirements-spec"
+      ],
+      "outputs": [
+        "change-summary"
+      ]
+    },
+    {
+      "id": "frontend",
+      "name": "Frontend specialty implementation",
+      "phase": "build",
+      "owner": "frontend-engineer",
+      "required": false,
+      "when": "UI surfaces need dedicated frontend work.",
+      "dependsOn": [
+        "ui-design",
+        "architecture"
+      ],
+      "inputs": [
+        "ux-spec",
+        "ui-spec",
+        "technical-design",
+        "design-system-spec"
+      ],
+      "outputs": [
+        "change-summary"
+      ]
+    },
+    {
+      "id": "backend",
+      "name": "Backend specialty implementation",
+      "phase": "build",
+      "owner": "backend-engineer",
+      "required": false,
+      "when": "Backend services, APIs or data changes need dedicated work.",
+      "dependsOn": [
+        "architecture"
+      ],
+      "inputs": [
+        "technical-design",
+        "requirements-spec"
+      ],
+      "outputs": [
+        "change-summary"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "name": "Accessibility audit",
+      "phase": "verify",
+      "owner": "accessibility-specialist",
+      "required": false,
+      "when": "User interfaces fall under accessibility commitments.",
+      "dependsOn": [
+        "ux-design",
+        "ui-design"
+      ],
+      "inputs": [
+        "task-brief",
+        "ux-spec",
+        "ui-spec",
+        "change-summary"
+      ],
+      "outputs": [
+        "accessibility-audit"
+      ]
+    },
+    {
+      "id": "review",
+      "name": "Code review",
+      "phase": "verify",
+      "owner": "code-reviewer",
+      "required": true,
+      "dependsOn": [
+        "implementation"
+      ],
+      "inputs": [
+        "change-summary",
+        "technical-design",
+        "requirements-spec"
+      ],
+      "outputs": [
+        "code-review-report"
+      ]
+    },
+    {
+      "id": "security-review",
+      "name": "Security assessment",
+      "phase": "verify",
+      "owner": "security-engineer",
+      "required": true,
+      "dependsOn": [
+        "architecture",
+        "implementation"
+      ],
+      "inputs": [
+        "task-brief",
+        "technical-design",
+        "architecture-decision-record",
+        "change-summary"
+      ],
+      "outputs": [
+        "security-assessment"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Human decides risk acceptance for high or critical findings.",
+          "action": "security-high-risk-disposition"
+        }
+      ]
+    },
+    {
+      "id": "qa",
+      "name": "Test planning and verification",
+      "phase": "verify",
+      "owner": "qa-engineer",
+      "required": true,
+      "dependsOn": [
+        "implementation",
+        "review"
+      ],
+      "inputs": [
+        "task-brief",
+        "requirements-spec",
+        "technical-design",
+        "change-summary"
+      ],
+      "outputs": [
+        "test-plan",
+        "test-report"
+      ]
+    },
+    {
+      "id": "docs",
+      "name": "Documentation and release notes",
+      "phase": "deliver",
+      "owner": "technical-writer",
+      "required": true,
+      "dependsOn": [
+        "implementation",
+        "qa"
+      ],
+      "inputs": [
+        "task-brief",
+        "technical-design",
+        "change-summary",
+        "ui-spec"
+      ],
+      "outputs": [
+        "technical-doc",
+        "release-notes"
+      ]
+    },
+    {
+      "id": "observability",
+      "name": "Observability and runbooks",
+      "phase": "deliver",
+      "owner": "sre-engineer",
+      "required": true,
+      "dependsOn": [
+        "architecture"
+      ],
+      "inputs": [
+        "task-brief",
+        "technical-design"
+      ],
+      "outputs": [
+        "observability-plan"
+      ]
+    },
+    {
+      "id": "release",
+      "name": "Release planning and approval",
+      "phase": "deliver",
+      "owner": "release-manager",
+      "required": true,
+      "dependsOn": [
+        "qa",
+        "security-review",
+        "legal",
+        "docs",
+        "observability",
+        "delivery-plan"
+      ],
+      "inputs": [
+        "delivery-plan",
+        "test-report",
+        "security-assessment",
+        "legal-compliance-memo",
+        "release-notes",
+        "observability-plan"
+      ],
+      "outputs": [
+        "release-plan"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Human go-live approver authorizes the release after reviewing evidence.",
+          "action": "go-live"
+        }
+      ]
+    },
+    {
+      "id": "growth-analysis",
+      "name": "Post-launch analysis",
+      "phase": "operate",
+      "owner": "data-analyst",
+      "required": false,
+      "when": "Post-launch metrics or experiments need evaluation.",
+      "dependsOn": [
+        "release"
+      ],
+      "inputs": [
+        "task-brief",
+        "product-brief",
+        "release-plan"
+      ],
+      "outputs": [
+        "data-analysis-report"
+      ]
+    }
+  ],
+  "completionCriteria": [
+    "Approved product brief, requirements, design, architecture, implementation, review, security, QA, legal, documentation, observability and release plan artifacts are accepted.",
+    "Human-only decisions for scope, risk, legal sign-off and go-live have recorded approvals.",
+    "Post-launch actions and owners are recorded or explicitly marked not applicable."
+  ]
+}

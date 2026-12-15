@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "id": "approval-001",
+  "taskId": "sample-task",
+  "requestedBy": "product-manager",
+  "actionType": "product-scope-priority",
+  "description": "Confirm that email-only invitations with no link sharing is the approved first-release scope.",
+  "impact": "Defines the feature boundary for UX, architecture and delivery; link sharing is deferred to a later iteration.",
+  "rollback": "Revisit scope before the delivery plan is accepted; no production changes exist yet.",
+  "status": "pending",
+  "requestedAt": "2026-12-15T10:28:00Z"
+}

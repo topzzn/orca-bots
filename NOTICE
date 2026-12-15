@@ -1,0 +1,10 @@
+orca-bots
+Copyright 2026 orca-bots contributors
+
+This product includes original role specifications, workflows, schemas,
+documentation and tooling licensed under the Apache License, Version 2.0.
+
+The project studies third-party open-source projects for methodology and
+interoperability reference. No third-party source code, prompts or skill
+content is vendored into this repository. See THIRD_PARTY_NOTICES.md and
+sources/ledger.json for pinned commits, licenses and cautions.

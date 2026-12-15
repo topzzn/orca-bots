@@ -1,0 +1,199 @@
+{
+  "schemaVersion": "1.0",
+  "id": "compliance-review",
+  "name": "Compliance Review",
+  "summary": "Assess business context, data flows and legal/privacy obligations, then require human sign-off and delivery plan for changes.",
+  "whenToUse": [
+    "A product, vendor or process must be reviewed for legal, privacy or regulatory compliance.",
+    "A release or contract needs documented compliance obligations and approvals."
+  ],
+  "defaultProfile": "strict",
+  "steps": [
+    {
+      "id": "scope",
+      "name": "Define review scope",
+      "phase": "define",
+      "owner": "product-manager",
+      "required": true,
+      "inputs": [
+        "task-brief"
+      ],
+      "outputs": [
+        "product-brief"
+      ]
+    },
+    {
+      "id": "business",
+      "name": "Business and stakeholder context",
+      "phase": "define",
+      "owner": "business-analyst",
+      "required": true,
+      "dependsOn": [
+        "scope"
+      ],
+      "inputs": [
+        "task-brief",
+        "product-brief"
+      ],
+      "outputs": [
+        "business-case",
+        "stakeholder-analysis"
+      ]
+    },
+    {
+      "id": "data-flows",
+      "name": "Data flows and processing context",
+      "phase": "design",
+      "owner": "architect",
+      "required": true,
+      "dependsOn": [
+        "scope"
+      ],
+      "inputs": [
+        "product-brief",
+        "requirements-spec"
+      ],
+      "outputs": [
+        "technical-design"
+      ]
+    },
+    {
+      "id": "privacy",
+      "name": "Privacy and data protection assessment",
+      "phase": "govern",
+      "owner": "privacy-compliance-specialist",
+      "required": true,
+      "dependsOn": [
+        "scope",
+        "data-flows"
+      ],
+      "inputs": [
+        "task-brief",
+        "product-brief",
+        "technical-design"
+      ],
+      "outputs": [
+        "privacy-assessment"
+      ]
+    },
+    {
+      "id": "legal",
+      "name": "Legal and compliance review",
+      "phase": "govern",
+      "owner": "legal-compliance-counsel",
+      "required": true,
+      "dependsOn": [
+        "scope",
+        "business",
+        "data-flows",
+        "privacy"
+      ],
+      "inputs": [
+        "task-brief",
+        "product-brief",
+        "privacy-assessment",
+        "technical-design"
+      ],
+      "outputs": [
+        "legal-compliance-memo"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Qualified human counsel signs legal conclusions and commitments.",
+          "action": "legal-signoff"
+        }
+      ]
+    },
+    {
+      "id": "remediation-plan",
+      "name": "Compliance remediation plan",
+      "phase": "deliver",
+      "owner": "delivery-manager",
+      "required": true,
+      "dependsOn": [
+        "legal",
+        "privacy"
+      ],
+      "inputs": [
+        "product-brief",
+        "legal-compliance-memo",
+        "privacy-assessment",
+        "requirements-spec"
+      ],
+      "outputs": [
+        "delivery-plan"
+      ]
+    },
+    {
+      "id": "implementation",
+      "name": "Implement required changes",
+      "phase": "build",
+      "owner": "software-engineer",
+      "required": false,
+      "when": "Required product or technical changes exist.",
+      "dependsOn": [
+        "remediation-plan"
+      ],
+      "inputs": [
+        "task-brief",
+        "delivery-plan",
+        "legal-compliance-memo",
+        "privacy-assessment"
+      ],
+      "outputs": [
+        "change-summary"
+      ]
+    },
+    {
+      "id": "verify",
+      "name": "Verify controls and changes",
+      "phase": "verify",
+      "owner": "qa-engineer",
+      "required": false,
+      "when": "Implementation changes require verification.",
+      "dependsOn": [
+        "implementation"
+      ],
+      "inputs": [
+        "change-summary",
+        "test-report"
+      ],
+      "outputs": [
+        "test-report"
+      ]
+    },
+    {
+      "id": "release",
+      "name": "Release gate",
+      "phase": "deliver",
+      "owner": "release-manager",
+      "required": true,
+      "dependsOn": [
+        "remediation-plan",
+        "legal"
+      ],
+      "inputs": [
+        "delivery-plan",
+        "legal-compliance-memo",
+        "test-report",
+        "security-assessment"
+      ],
+      "outputs": [
+        "release-plan"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Human go-live owner approves release after compliance gates are satisfied.",
+          "action": "go-live"
+        }
+      ]
+    }
+  ],
+  "completionCriteria": [
+    "Scope, business context, data flows, privacy and legal memos are documented.",
+    "Human legal sign-off is recorded for legal conclusions and required changes.",
+    "Remediation plan and go-live approval exist."
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orca-bots.dev/schemas/benchmark.schema.json",
+  "title": "End-to-End Benchmark Definitions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "benchmarks"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "benchmarks": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "workflow",
+          "profile",
+          "fixture",
+          "prompt",
+          "context",
+          "requiredArtifacts",
+          "gateActions",
+          "successCriteria"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "name": { "type": "string", "minLength": 5 },
+          "workflow": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "profile": { "enum": ["strict", "balanced", "fast"] },
+          "fixture": { "type": ["string", "null"] },
+          "prompt": { "type": "string", "minLength": 30 },
+          "context": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 10 }
+          },
+          "requiredArtifacts": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "gateActions": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "successCriteria": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "string", "minLength": 10 }
+          }
+        }
+      }
+    }
+  }
+}

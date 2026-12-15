@@ -1,0 +1,472 @@
+{
+  "schemaVersion": "1.0",
+  "capturedAt": "2026-12-15T14:45:26Z",
+  "projects": [
+    {
+      "slug": "obra/superpowers",
+      "url": "https://github.com/obra/superpowers",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "license": "MIT",
+      "role": "Skill methodology and multi-harness adapter patterns",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Action-only skill bodies with per-harness tool mapping and session bootstrap.",
+        "Disciplined planning, verification-first implementation and focused debugging workflows."
+      ],
+      "usedBy": [
+        "backend-engineer",
+        "frontend-engineer",
+        "software-engineer"
+      ],
+      "cautions": "Large forced-injection surface can add token cost and rigid style; no content copied."
+    },
+    {
+      "slug": "backnotprop/pstack",
+      "url": "https://github.com/backnotprop/pstack",
+      "commit": "cc58f4ecda4c3206af0026671521da066ff549f8",
+      "license": "MIT",
+      "role": "Playbook routing, independent verifier and failure-closed automation flows",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Explicit router to focused playbooks, independent verifier and stacked delivery.",
+        "Triage to reproduce to fix to draft PR automation with fail-closed boundaries and traceable work log."
+      ],
+      "cautions": "Model names and host-specific automation dependencies; mirrored content attribution requires care."
+    },
+    {
+      "slug": "michael-denyer/pstack-claude",
+      "url": "https://github.com/michael-denyer/pstack-claude",
+      "commit": "843f044e93e711ab78a4dbbf617570ca0873f676",
+      "license": "MIT (with additional MIT notices)",
+      "role": "Generated multi-runtime packaging and Orca seats reference",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Shared skill tree with generated runtime adapters and consistency checks.",
+        "Orca seat/workspace lifecycle notes and cleanup via Orca CLI."
+      ],
+      "cautions": "Additional LICENSE-cursor-team-kit, LICENSE-thermos and NOTICE files apply; no files copied."
+    },
+    {
+      "slug": "mattpocock/skills",
+      "url": "https://github.com/mattpocock/skills",
+      "commit": "4cf254eb8ad1036500595515332f8b3030c25cce",
+      "license": "MIT",
+      "role": "Lifecycle modeling, user versus model invocation and triage state machines",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Triage state machine and durable agent briefs.",
+        "Tracer-bullet task graphs, blocking frontier and two-axis parallel review."
+      ],
+      "usedBy": [
+        "software-engineer"
+      ],
+      "cautions": "Rules rely mostly on prompt adherence without behavioral evaluation."
+    },
+    {
+      "slug": "affaan-m/ECC",
+      "url": "https://github.com/affaan-m/ECC",
+      "commit": "98f77d1ca4f7c0a4bbfa6272f980d4cedf9804c5",
+      "license": "MIT",
+      "role": "Review thresholds, verification loop and security guardrails",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Review confidence thresholds, required evidence for high severity and legitimate zero-finding outcomes.",
+        "Six-stage verification loop and untrusted-input boundaries."
+      ],
+      "usedBy": [
+        "ai-ml-engineer",
+        "backend-engineer",
+        "code-reviewer",
+        "incident-responder",
+        "security-engineer"
+      ],
+      "cautions": "Repository is large and fast-moving with executable hooks; no bulk import or hook execution."
+    },
+    {
+      "slug": "elementalsouls/Claude-BugHunter",
+      "url": "https://github.com/elementalsouls/Claude-BugHunter",
+      "commit": "6f1e36341f9f128590e80987aa9460eef85476bd",
+      "license": "MIT code + CC BY 4.0 content",
+      "role": "Authorization scope, fail-closed state and coverage closure",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Deny-wins default-deny scope enforcement and fail-closed skill/state handling.",
+        "Coverage closure gates and structure/secret scanning lint patterns."
+      ],
+      "usedBy": [
+        "security-engineer"
+      ],
+      "cautions": "Documentation and skill content are CC BY 4.0 with attribution duties; offensive hunt skills deliberately excluded."
+    },
+    {
+      "slug": "cloudflare/security-audit-skill",
+      "url": "https://github.com/cloudflare/security-audit-skill",
+      "commit": "8304034de403082b389a20eeef0e19ad4bc2078c",
+      "license": "MIT",
+      "role": "Deterministic security audit shell and evidence gates",
+      "studyDepth": "listed-study",
+      "adoption": "optional-dependency",
+      "mechanisms": [
+        "Deterministic packet and gate scripts with exit codes and incomplete state.",
+        "Three-state findings, baseline/incremental reconciliation, coverage ledger and report schema."
+      ],
+      "usedBy": [
+        "accessibility-specialist",
+        "backend-engineer",
+        "code-reviewer",
+        "infrastructure-engineer",
+        "qa-engineer",
+        "security-engineer",
+        "sre-engineer"
+      ],
+      "cautions": "Full audits are expensive and rely on strict sandboxing and parallel subagents; optional install only."
+    },
+    {
+      "slug": "ayghri/i-have-adhd",
+      "url": "https://github.com/ayghri/i-have-adhd",
+      "commit": "658a9d0ff51e087300d864d8fa3569426337f997",
+      "license": "MIT",
+      "role": "Output contract style, host adapters and baseline/candidate evaluation harness",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Canonical behavior source plus thin host adapters and load checks.",
+        "Baseline versus candidate scenario evaluation with fixed model and cost/length stats."
+      ],
+      "cautions": "Forced concise style can conflict with audit-grade detail; exceptions and disable conditions are required."
+    },
+    {
+      "slug": "Tracer-Cloud/opensre",
+      "url": "https://github.com/Tracer-Cloud/opensre",
+      "commit": "4263a99f0d92444e9ca8e550bdf0e4613b80f4ba",
+      "license": "Apache-2.0",
+      "role": "SRE runbooks, evidence separation and repair boundaries",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Runbook guidance separated from observed facts with explicit no-merge repair loops.",
+        "Skill contracts where prose makes judgment calls and scripts handle mechanical steps."
+      ],
+      "usedBy": [
+        "incident-responder",
+        "infrastructure-engineer",
+        "performance-engineer",
+        "release-manager",
+        "sre-engineer"
+      ],
+      "cautions": "Public alpha with hosted-model/account coupling and default opt-out telemetry; none of its runtime included."
+    },
+    {
+      "slug": "tt-a1i/archify",
+      "url": "https://github.com/tt-a1i/archify",
+      "commit": "3383334ae2d443457af080e4f611e94c26cf12a6",
+      "license": "Apache-2.0 (with MIT components and historical MIT)",
+      "role": "Typed architecture IR, diagnostics and evidence pinning",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Typed JSON intermediate representation with validate/finalize atomic delivery and stable diagnostic codes.",
+        "Evidence pinned to commits and path:line with explicit static-analysis limits."
+      ],
+      "usedBy": [
+        "data-engineer",
+        "performance-engineer",
+        "sre-engineer"
+      ],
+      "cautions": "About 1.68 GB repository with layered licenses and brand assets; no repository clone or reuse."
+    },
+    {
+      "slug": "alibaba/open-code-review",
+      "url": "https://github.com/alibaba/open-code-review",
+      "commit": "9cb5ae13aa2a842e0f03e5638e5ac2f00df56931",
+      "license": "Apache-2.0",
+      "role": "Deterministic diff review protocol and coverage tracking",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Deterministic file selection, glob rule layering and frozen diff snapshots.",
+        "Line-anchored comments, session resume and coverage denominator tracking."
+      ],
+      "usedBy": [
+        "code-reviewer",
+        "qa-engineer",
+        "software-engineer"
+      ],
+      "cautions": "Heavy Go toolchain and external LLM provider data flow; protocol and rule ideas only, no binary vendored."
+    },
+    {
+      "slug": "DietrichGebert/ponytail",
+      "url": "https://github.com/DietrichGebert/ponytail",
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "license": "MIT",
+      "role": "Shared rule source, independent review and task-to-PR boundaries",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Single prompt source with shared rule builder and thin host adapters.",
+        "Fresh reviewer, decision memory, bounded review iterations and never-merge rule."
+      ],
+      "usedBy": [
+        "code-reviewer",
+        "release-manager",
+        "software-engineer",
+        "technical-writer"
+      ],
+      "cautions": "Hooks create local side effects and optional webhooks can send data; benchmark claims not independently verified."
+    },
+    {
+      "slug": "vitali87/code-graph-rag",
+      "url": "https://github.com/vitali87/code-graph-rag",
+      "commit": "495a82743e0565170e738ab5d7e163e957fb36d6",
+      "license": "MIT",
+      "role": "Code graph evidence, root-cause tracing and explicit gaps",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Unified multi-language graph schema with traceback explanation and root-cause ranking.",
+        "Explicit UNKNOWN gaps, read-only modes and atomic edit transactions."
+      ],
+      "usedBy": [
+        "architect",
+        "data-analyst",
+        "data-engineer",
+        "incident-responder",
+        "performance-engineer"
+      ],
+      "cautions": "Large repository requiring Python 3.12+ native extensions; dynamic tracing can execute code, not installed."
+    },
+    {
+      "slug": "ibelick/ui-skills",
+      "url": "https://github.com/ibelick/ui-skills",
+      "commit": "6cd5a3c855eebd4d140afa1815dd0f5bf1b1419b",
+      "license": "MIT (site code; third-party skill content not uniformly licensed)",
+      "role": "UI quality criteria and skill registry discovery patterns",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Registry-as-code with digest and reachability checks.",
+        "UI/UX review criteria for hierarchy, states, typography and accessibility."
+      ],
+      "usedBy": [
+        "accessibility-specialist",
+        "design-system-designer",
+        "frontend-engineer",
+        "ui-designer",
+        "ux-designer"
+      ],
+      "cautions": "Third-party skill texts and design-md files lack uniform license metadata; no third-party text copied."
+    },
+    {
+      "slug": "Fission-AI/OpenSpec",
+      "url": "https://github.com/Fission-AI/OpenSpec",
+      "commit": "3a369962f6b0345c59a553a38c7d1fe4ffe85aa0",
+      "license": "MIT",
+      "role": "Specification artifact graphs, delta specs and planning/implementation separation",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Schema-defined artifact graph and CLI-provided project context/instructions.",
+        "Main spec plus change delta and archive merge with strict validation.",
+        "Planning workflow explicitly cannot edit code."
+      ],
+      "usedBy": [
+        "architect",
+        "product-manager"
+      ],
+      "cautions": "Requires Node 22.20+ and OpenSpec CLI for full behavior; granular rules need validation gates."
+    },
+    {
+      "slug": "anthropics/skills",
+      "url": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "license": "Per-skill Apache-2.0; root has no LICENSE; THIRD_PARTY_NOTICES includes GPL-3.0 and OFL assets",
+      "role": "Agent Skills format, progressive disclosure and skill evaluation loop",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Folder plus SKILL.md format with name/description frontmatter and references loaded on demand.",
+        "Doc co-authoring and reader-testing flow; baseline/candidate skill evaluation loop."
+      ],
+      "usedBy": [
+        "ai-ml-engineer",
+        "design-system-designer",
+        "frontend-engineer",
+        "technical-writer",
+        "ui-designer",
+        "user-researcher",
+        "ux-designer"
+      ],
+      "cautions": "No repository-wide license; avoid bundling skills with GPL/OFL assets; no content copied."
+    },
+    {
+      "slug": "github/spec-kit",
+      "url": "https://github.com/github/spec-kit",
+      "commit": "88a1d6ca2c67abb2b0069bd3e77b1d869582a76d",
+      "license": "MIT",
+      "role": "Specify-plan-tasks workflow, assessment gates and bug/assess extensions",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Prioritized independently testable user stories with Given/When/Then acceptance scenarios.",
+        "Workflow steps with explicit review gates and reject/abort behavior; bug assess-fix-test flow."
+      ],
+      "usedBy": [
+        "architect",
+        "business-analyst",
+        "delivery-manager",
+        "presales-consultant",
+        "product-manager",
+        "qa-engineer"
+      ],
+      "cautions": "Python/uv toolchain required for full CLI; community catalogs are unaudited, so no catalog installation."
+    },
+    {
+      "slug": "bmad-code-org/BMAD-METHOD",
+      "url": "https://github.com/bmad-code-org/BMAD-METHOD",
+      "commit": "466d3822ba28eeff215d08a52500b2aa4df06cf3",
+      "license": "MIT plus trademark notice",
+      "role": "Role-based delivery method, ticket tree and modular skill packages",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Role agents for analyst, PM, PO, UX, architect and dev with shared document facilitation.",
+        "Ticket tree from program to initiative, epic and story; adaptive templates and review lenses."
+      ],
+      "usedBy": [
+        "accessibility-specialist",
+        "architect",
+        "business-analyst",
+        "delivery-manager",
+        "design-system-designer",
+        "infrastructure-engineer",
+        "presales-consultant",
+        "product-manager",
+        "release-manager",
+        "technical-writer",
+        "ui-designer",
+        "user-researcher",
+        "ux-designer"
+      ],
+      "cautions": "MIT does not grant BMad trademarks; runtime depends on uv and Node and writes project scripts; method reference only."
+    },
+    {
+      "slug": "NVIDIA/auto-ontology",
+      "url": "https://github.com/NVIDIA/auto-ontology",
+      "commit": "fbde128dde0bed919276aae07a35a0e556f2b948",
+      "license": "Apache-2.0",
+      "role": "Semantic metrics, lineage, certification and runtime contracts",
+      "studyDepth": "listed-study",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Concept, mapping, relationship, metric, lineage and certification model with expert approval.",
+        "Runtime contract with gates, fail-closed checks and explicit handoffs."
+      ],
+      "usedBy": [
+        "ai-ml-engineer",
+        "data-analyst",
+        "data-engineer",
+        "privacy-compliance-specialist"
+      ],
+      "cautions": "Heavy Python/TypeScript stack and external model dependencies; only governance patterns borrowed."
+    },
+    {
+      "slug": "phuryn/pm-skills",
+      "url": "https://github.com/phuryn/pm-skills",
+      "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+      "license": "MIT",
+      "role": "Community PM skill collection for discovery, strategy, execution and analytics",
+      "studyDepth": "community-supplement",
+      "adoption": "optional-dependency",
+      "mechanisms": [
+        "Task-focused PM skills and command chains for PRDs, discovery, stakeholder maps and retros.",
+        "Skill-only copy workflow supported for OpenCode and similar agent skill folders."
+      ],
+      "usedBy": [
+        "data-analyst",
+        "delivery-manager",
+        "product-manager",
+        "user-researcher"
+      ],
+      "cautions": "Slash commands are Claude Code-specific; NDA/privacy skills require human legal review; optional manual copy only."
+    },
+    {
+      "slug": "alirezarezvani/claude-skills",
+      "url": "https://github.com/alirezarezvani/claude-skills",
+      "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "license": "MIT",
+      "role": "Cross-functional skills for RFP response, project management, process mapping and compliance",
+      "studyDepth": "community-supplement",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "RFP response with explicit gaps and proposal structure.",
+        "Process mapping, senior PM risk tools, legal contract review and compliance framework mapping skills."
+      ],
+      "usedBy": [
+        "business-analyst",
+        "legal-compliance-counsel",
+        "presales-consultant",
+        "privacy-compliance-specialist"
+      ],
+      "cautions": "Large repository with mirrored copies, contradictory counts and some path-bound scripts; only single-skill patterns referenced."
+    },
+    {
+      "slug": "wshobson/agents",
+      "url": "https://github.com/wshobson/agents",
+      "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "license": "MIT",
+      "role": "Multi-agent team orchestration and role boundaries",
+      "studyDepth": "community-supplement",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Team lead, delegate, status and review command patterns for multi-agent work.",
+        "Business analyst and legal advisor role boundary examples."
+      ],
+      "usedBy": [
+        "delivery-manager",
+        "legal-compliance-counsel"
+      ],
+      "cautions": "Many commands depend on Claude Task tools and ~/.claude/teams; requires rewriting for Orca and no install."
+    },
+    {
+      "slug": "45ck/business-analysis-skills",
+      "url": "https://github.com/45ck/business-analysis-skills",
+      "commit": "056f8cb47b0ed9c7375d997b5bdc5b06feebaf71",
+      "license": "MIT",
+      "role": "Focused business-analysis skills and quality gates",
+      "studyDepth": "community-supplement",
+      "adoption": "optional-dependency",
+      "mechanisms": [
+        "Atomic analysis techniques, workflow skills and quality audits such as ambiguity hunter and conflict checker.",
+        "Requirements package splitting facts, inferences and assumptions without hiding conflicts."
+      ],
+      "usedBy": [
+        "business-analyst"
+      ],
+      "cautions": "Small new project without third-party evaluation; pure Markdown with mirrored copies, optional copy only."
+    },
+    {
+      "slug": "NEU-ZHA/legal-ai-skills",
+      "url": "https://github.com/NEU-ZHA/legal-ai-skills",
+      "commit": "d98457fa60da03cf96f4a01c543f79c011512baf",
+      "license": "MIT (NOTICE excludes cited manual and some third-party content)",
+      "role": "Legal fact checking, citation discipline and no-fabrication guardrails",
+      "studyDepth": "community-supplement",
+      "adoption": "method-reference",
+      "mechanisms": [
+        "Explicit fact, claim, inference and assumption separation with missing-evidence placeholders.",
+        "Citation verification before legal writing and human review boundaries."
+      ],
+      "usedBy": [
+        "legal-compliance-counsel",
+        "privacy-compliance-specialist"
+      ],
+      "cautions": "China-law focus, paid PKULaw MCP dependency and non-MIT manual content; no installation or content copied."
+    }
+  ]
+}

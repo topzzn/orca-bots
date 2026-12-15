@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orca-bots.dev/schemas/task.schema.json",
+  "title": "Orca Bots Task",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "goal",
+    "profile",
+    "status",
+    "phase",
+    "createdBy",
+    "createdAt",
+    "updatedAt",
+    "roles",
+    "artifactIds",
+    "handoffIds",
+    "approvalIds",
+    "acceptanceCriteria"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "title": { "type": "string", "minLength": 3 },
+    "goal": { "type": "string", "minLength": 10 },
+    "workflow": { "type": ["string", "null"] },
+    "profile": { "enum": ["strict", "balanced", "fast"] },
+    "strictTriggers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    },
+    "status": {
+      "enum": ["planned", "in_progress", "blocked", "awaiting_input", "awaiting_approval", "in_review", "done", "cancelled"]
+    },
+    "outcome": {
+      "enum": ["completed", "needs_input", "awaiting_approval", "escalated", "refused", "handed_off"]
+    },
+    "phase": { "enum": ["discover", "define", "design", "build", "verify", "deliver", "operate", "govern"] },
+    "createdBy": { "type": "string" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "productOwner": { "type": "string" },
+    "deliveryOwner": { "type": "string" },
+    "roles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    },
+    "artifactIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    },
+    "handoffIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    },
+    "approvalIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    },
+    "acceptanceCriteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 5 }
+    }
+  }
+}

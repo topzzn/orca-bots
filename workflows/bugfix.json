@@ -1,0 +1,203 @@
+{
+  "schemaVersion": "1.0",
+  "id": "bugfix",
+  "name": "Bug Fix",
+  "summary": "Reproduce, fix, review and verify a defect with regression evidence before release.",
+  "whenToUse": [
+    "A reproducible or suspected product defect needs a controlled fix.",
+    "A regression requires root-cause evidence and release notes."
+  ],
+  "defaultProfile": "balanced",
+  "steps": [
+    {
+      "id": "confirm",
+      "name": "Confirm expected behavior and scope",
+      "phase": "define",
+      "owner": "product-manager",
+      "required": true,
+      "inputs": [
+        "task-brief"
+      ],
+      "outputs": [
+        "product-brief"
+      ]
+    },
+    {
+      "id": "reproduce",
+      "name": "Reproduce and plan verification",
+      "phase": "verify",
+      "owner": "qa-engineer",
+      "required": true,
+      "dependsOn": [
+        "confirm"
+      ],
+      "inputs": [
+        "task-brief",
+        "product-brief"
+      ],
+      "outputs": [
+        "test-plan"
+      ]
+    },
+    {
+      "id": "fix",
+      "name": "Implement the fix",
+      "phase": "build",
+      "owner": "software-engineer",
+      "required": true,
+      "dependsOn": [
+        "reproduce"
+      ],
+      "inputs": [
+        "task-brief",
+        "product-brief",
+        "test-plan"
+      ],
+      "outputs": [
+        "change-summary"
+      ]
+    },
+    {
+      "id": "security",
+      "name": "Security review for security-relevant defect",
+      "phase": "verify",
+      "owner": "security-engineer",
+      "required": false,
+      "when": "The defect affects authentication, authorization, data exposure or dependencies.",
+      "dependsOn": [
+        "fix"
+      ],
+      "inputs": [
+        "task-brief",
+        "change-summary"
+      ],
+      "outputs": [
+        "security-assessment"
+      ]
+    },
+    {
+      "id": "review",
+      "name": "Code review",
+      "phase": "verify",
+      "owner": "code-reviewer",
+      "required": true,
+      "dependsOn": [
+        "fix"
+      ],
+      "inputs": [
+        "change-summary",
+        "task-brief"
+      ],
+      "outputs": [
+        "code-review-report"
+      ]
+    },
+    {
+      "id": "verify",
+      "name": "Re-test and regression verification",
+      "phase": "verify",
+      "owner": "qa-engineer",
+      "required": true,
+      "dependsOn": [
+        "fix",
+        "review"
+      ],
+      "inputs": [
+        "test-plan",
+        "change-summary"
+      ],
+      "outputs": [
+        "test-report"
+      ]
+    },
+    {
+      "id": "notes",
+      "name": "Release notes",
+      "phase": "deliver",
+      "owner": "technical-writer",
+      "required": false,
+      "when": "The fix changes user-facing behavior or upgrade steps.",
+      "dependsOn": [
+        "verify"
+      ],
+      "inputs": [
+        "change-summary",
+        "test-report"
+      ],
+      "outputs": [
+        "release-notes"
+      ]
+    },
+    {
+      "id": "delivery-plan",
+      "name": "Release delivery planning",
+      "phase": "deliver",
+      "owner": "delivery-manager",
+      "required": false,
+      "when": "A scheduled production release needs coordination.",
+      "dependsOn": [
+        "verify"
+      ],
+      "inputs": [
+        "product-brief",
+        "test-plan",
+        "test-report"
+      ],
+      "outputs": [
+        "delivery-plan"
+      ]
+    },
+    {
+      "id": "release",
+      "name": "Release plan and approval",
+      "phase": "deliver",
+      "owner": "release-manager",
+      "required": false,
+      "when": "The fix requires a scheduled production release.",
+      "dependsOn": [
+        "verify",
+        "security",
+        "delivery-plan"
+      ],
+      "inputs": [
+        "delivery-plan",
+        "test-report",
+        "security-assessment",
+        "release-notes"
+      ],
+      "outputs": [
+        "release-plan"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Human approves production deployment of the fix.",
+          "action": "go-live"
+        }
+      ]
+    },
+    {
+      "id": "analysis",
+      "name": "Recurrence and impact analysis",
+      "phase": "operate",
+      "owner": "data-analyst",
+      "required": false,
+      "when": "The defect had measurable customer or metric impact.",
+      "dependsOn": [
+        "verify"
+      ],
+      "inputs": [
+        "task-brief",
+        "product-brief"
+      ],
+      "outputs": [
+        "data-analysis-report"
+      ]
+    }
+  ],
+  "completionCriteria": [
+    "Reproduction and regression evidence exist in test artifacts.",
+    "Fix passed code review and verification with no unresolved blocking findings.",
+    "Release or operational follow-up has recorded ownership and approvals."
+  ]
+}

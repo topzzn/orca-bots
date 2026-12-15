@@ -1,0 +1,257 @@
+#!/usr/bin/env node
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { runBuild } from '../tools/build.mjs';
+import { runValidate } from '../tools/validate.mjs';
+import { loadRepo } from '../tools/lib/context.mjs';
+import { validateTaskDir } from '../tools/lib/task.mjs';
+import { runEvalScenario } from '../tools/eval.mjs';
+import { runBenchmark } from '../tools/lib/benchmark.mjs';
+import { scanOrcaBots, matchOrcaBots, planOrcaSeed, seedOrcaBot, defaultOrcaHome, unmatchedHints } from '../tools/lib/orca-install.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function parseFlags(argv) {
+  const positional = [];
+  const flags = {};
+  for (let index = 0; index < argv.length; index += 1) {
+    const token = argv[index];
+    if (token.startsWith('--')) {
+      const [key, inline] = token.slice(2).split('=');
+      let value;
+      if (inline !== undefined) {
+        value = inline;
+      } else if (index + 1 < argv.length && !argv[index + 1].startsWith('--')) {
+        value = argv[index + 1];
+        index += 1;
+      } else {
+        value = true;
+      }
+      if (key === 'bot' && Object.hasOwn(flags, key)) {
+        flags[key] = [...asArray(flags[key]), value];
+      } else {
+        flags[key] = value;
+      }
+    } else {
+      positional.push(token);
+    }
+  }
+  return { positional, flags };
+}
+
+function asArray(value) {
+  if (value === undefined) return [];
+  return Array.isArray(value) ? value : [value];
+}
+
+const usage = `orca-bots command line
+
+Usage:
+  orca-bots validate
+  orca-bots build [--check]
+  orca-bots task check <task-dir>
+  orca-bots eval run --bot <id> --case <case-id> --command "<agent command>" [--keep] [--report <file>] [--timeout-ms <ms>]
+  orca-bots benchmark run --id <benchmark-id> --command "<agent command>" [--keep] [--report <file>] [--timeout-ms <ms>]
+  orca-bots orca scan [--home <bots-dir>]
+  orca-bots orca plan [--home <bots-dir>] [--bot <id>]... [--agent <agent-id>] [--json]
+  orca-bots orca seed --bot <id> --bot-home <existing-orca-bot-home> [--force] [--dry-run] [--backup-root <dir>] [--json]
+
+Notes:
+  Orca native bots are created by the owner inside Orca. 'orca seed' only updates an existing Orca bot home and never edits bot.json, AGENTS.md or CLAUDE.md.
+`;
+
+async function main() {
+  const { positional, flags } = parseFlags(process.argv.slice(2));
+  const [command, subcommand] = positional;
+  if (!command || flags.help || command === 'help') {
+    console.log(usage);
+    return 0;
+  }
+
+  if (command === 'validate') {
+    const result = await runValidate({ root: repoRoot, links: !flags['no-links'] });
+    if (result.issues.length) {
+      console.error(`Validation failed (${result.issues.length}):`);
+      for (const item of result.issues) console.error(`- ${item.file}: ${item.message}`);
+      return 1;
+    }
+    console.log(`Validation passed: ${result.counts.bots} bots, ${result.counts.workflows} workflows, ${result.counts.sources} sources`);
+    return 0;
+  }
+
+  if (command === 'build') {
+    const check = Boolean(flags.check);
+    const result = await runBuild({ root: repoRoot, check });
+    if (check) {
+      if (result.drift.length) {
+        console.error(`Generated files out of date:\n${result.drift.join('\n')}`);
+        return 1;
+      }
+      console.log(`build check passed: ${result.count} generated files match manifests`);
+      return 0;
+    }
+    console.log(result.changes.length ? `wrote ${result.changes.length} files` : `no changes: ${result.count} generated files already current`);
+    return 0;
+  }
+
+  if (command === 'task' && subcommand === 'check') {
+    const taskDir = positional[2];
+    if (!taskDir) {
+      console.error('Usage: orca-bots task check <task-dir>');
+      return 2;
+    }
+    const ctx = await loadRepo(repoRoot);
+    const issues = await validateTaskDir(ctx, path.resolve(taskDir));
+    if (issues.length) {
+      console.error(`Task check failed (${issues.length}):`);
+      for (const item of issues) console.error(`- ${item.file}: ${item.message}`);
+      return 1;
+    }
+    console.log(`Task check passed: ${taskDir}`);
+    return 0;
+  }
+
+  if (command === 'eval' && subcommand === 'run') {
+    if (!flags.bot || !flags.case || !flags.command) {
+      console.error('Usage: orca-bots eval run --bot <id> --case <case-id> --command "<agent command>" [--keep] [--report <file>]');
+      return 2;
+    }
+    const report = await runEvalScenario({
+      root: repoRoot,
+      botId: flags.bot,
+      caseId: flags.case,
+      command: flags.command,
+      keep: Boolean(flags.keep),
+      timeoutMs: flags['timeout-ms'] ? Number(flags['timeout-ms']) : undefined,
+    });
+    if (flags.report) {
+      const { writeFile } = await import('node:fs/promises');
+      await writeFile(flags.report, `${JSON.stringify(report, null, 2)}\n`);
+    }
+    console.log(JSON.stringify(report, null, 2));
+    return report.passed ? 0 : 1;
+  }
+
+  if (command === 'benchmark' && subcommand === 'run') {
+    if (!flags.id || !flags.command) {
+      console.error('Usage: orca-bots benchmark run --id <benchmark-id> --command "<agent command>" [--keep] [--report <file>]');
+      return 2;
+    }
+    const report = await runBenchmark({
+      root: repoRoot,
+      benchmarkId: flags.id,
+      command: flags.command,
+      keep: Boolean(flags.keep),
+      timeoutMs: flags['timeout-ms'] ? Number(flags['timeout-ms']) : undefined,
+    });
+    if (flags.report) {
+      const { writeFile } = await import('node:fs/promises');
+      await writeFile(flags.report, `${JSON.stringify(report, null, 2)}\n`);
+    }
+    console.log(JSON.stringify(report, null, 2));
+    return report.passed ? 0 : 1;
+  }
+
+  if (command === 'orca') {
+    const ctx = await loadRepo(repoRoot);
+    const home = flags.home ? path.resolve(flags.home) : defaultOrcaHome();
+    if (subcommand === 'scan') {
+      const homes = await scanOrcaBots(home);
+      console.log(JSON.stringify({ home, bots: homes }, null, 2));
+      return 0;
+    }
+    if (subcommand === 'plan') {
+      const selectedIds = asArray(flags.bot);
+      const bots = selectedIds.length
+        ? selectedIds.map((id) => {
+            const found = ctx.bots.find((entry) => entry.manifest.id === id);
+            if (!found) throw new Error(`Unknown bot: ${id}`);
+            return found.manifest;
+          })
+        : ctx.bots.map((entry) => entry.manifest);
+      const homes = await scanOrcaBots(home);
+      const { matched, unmatched } = matchOrcaBots(bots, homes);
+      const matchedPlans = [];
+      for (const item of matched) {
+        matchedPlans.push(await planOrcaSeed({ bot: item.bot, artifactTypes: ctx.config.artifactTypes, botHome: item.home.botHome, force: Boolean(flags.force) }));
+      }
+      const result = {
+        home,
+        matched: matchedPlans.map((plan) => ({
+          bot: plan.bot,
+          target: plan.target,
+          files: plan.files,
+          hasConflicts: plan.hasConflicts,
+        })),
+        unmatched: unmatchedHints(unmatched, typeof flags.agent === 'string' ? flags.agent : 'opencode'),
+      };
+      if (flags.json) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        console.log(`Orca bots folder: ${home}`);
+        console.log(`Matched existing Orca bots: ${matched.length}; unmatched: ${unmatched.length}`);
+        for (const plan of matchedPlans) {
+          console.log(`- ${plan.bot} -> ${plan.target.folder} (${plan.target.name})`);
+          for (const file of plan.files) console.log(`    ${file.action}: ${file.relative}${file.reason ? ` (${file.reason})` : ''}`);
+          if (plan.hasConflicts) console.log(`    rerun with --force to replace conflicting files after backup`);
+        }
+        if (unmatched.length) {
+          console.log('\nUnmatched bots: create each bot in Orca first (GUI or offer command from an existing Orca bot chat), then seed its bot home:');
+          for (const hint of result.unmatched) {
+            console.log(`\n[${hint.bot}] ${hint.name}`);
+            console.log(`  offer: ${hint.offerHint}`);
+            console.log(`  seed:  node bin/orca-bots.mjs orca seed --bot ${hint.bot} --bot-home <path-to-created-bot-home> --force`);
+          }
+        }
+      }
+      return matchedPlans.some((plan) => plan.hasConflicts) ? 1 : 0;
+    }
+    if (subcommand === 'seed') {
+      const botId = flags.bot;
+      const botHome = flags['bot-home'];
+      if (!botId || !botHome) {
+        console.error('Usage: orca-bots orca seed --bot <id> --bot-home <existing-orca-bot-home> [--force] [--dry-run] [--json]');
+        return 2;
+      }
+      const entry = ctx.bots.find((item) => item.manifest.id === botId);
+      if (!entry) throw new Error(`Unknown bot: ${botId}`);
+      const result = await seedOrcaBot({
+        bot: entry.manifest,
+        artifactTypes: ctx.config.artifactTypes,
+        botHome: path.resolve(botHome),
+        force: Boolean(flags.force),
+        dryRun: Boolean(flags['dry-run']),
+        backupRoot: flags['backup-root'] ? path.resolve(flags['backup-root']) : undefined,
+      });
+      const summary = {
+        bot: result.bot,
+        target: result.target,
+        dryRun: result.dryRun,
+        files: result.files,
+        backups: result.backups,
+      };
+      if (flags.json) console.log(JSON.stringify(summary, null, 2));
+      else {
+        console.log(`${result.dryRun ? 'Dry run' : 'Seeded'} ${botId} into ${result.target.botHome} (${result.target.name}, id ${result.target.id})`);
+        for (const file of result.files) console.log(`- ${file.action}: ${file.relative}`);
+        if (result.backups.length) console.log(`Backups:\n${result.backups.map((item) => `- ${item}`).join('\n')}`);
+      }
+      return 0;
+    }
+    console.error(`Unknown orca subcommand: ${subcommand ?? '<none>'}`);
+    console.error(usage);
+    return 2;
+  }
+
+  console.error(`Unknown command: ${command}`);
+  console.error(usage);
+  return 2;
+}
+
+try {
+  const code = await main();
+  process.exitCode = code;
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+}

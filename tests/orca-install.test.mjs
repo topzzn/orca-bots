@@ -1,0 +1,140 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, writeFile, readFile, stat, readdir, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadRepo } from '../tools/lib/context.mjs';
+import {
+  scanOrcaBots,
+  matchOrcaBots,
+  planOrcaSeed,
+  seedOrcaBot,
+  unmatchedHints,
+} from '../tools/lib/orca-install.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+async function makeFakeOrcaBotHome(base, folder, name = 'Product Manager') {
+  const botHome = path.join(base, folder);
+  await mkdir(path.join(botHome, 'memory'), { recursive: true });
+  const botJson = {
+    id: '11111111-1111-4111-8111-111111111111',
+    name,
+    agent: 'opencode',
+    avatar: 'mascot:H1',
+    avatarColor: '#b3dbf4',
+    avatarRevision: 1,
+    members: [],
+  };
+  await writeFile(path.join(botHome, 'bot.json'), `${JSON.stringify(botJson, null, 2)}\n`);
+  await writeFile(path.join(botHome, 'AGENTS.md'), 'ORCA OWNED AGENTS\n');
+  await writeFile(path.join(botHome, 'CLAUDE.md'), '@AGENTS.md\n');
+  await writeFile(path.join(botHome, 'MEMORY.md'), '# Memory\n\ncustom memory\n');
+  return botHome;
+}
+
+test('scan and match Orca bots by exact role name', async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), 'orca-bots-install-test-'));
+  try {
+    const home = path.join(temp, 'bots');
+    await makeFakeOrcaBotHome(home, 'product-manager', 'Product Manager');
+    await makeFakeOrcaBotHome(home, 'other', 'Something Else');
+    const homes = await scanOrcaBots(home);
+    assert.equal(homes.length, 2);
+    const ctx = await loadRepo(root);
+    const bot = ctx.bots.find((entry) => entry.manifest.id === 'product-manager').manifest;
+    const { matched, unmatched } = matchOrcaBots([bot], homes);
+    assert.equal(matched.length, 1);
+    assert.equal(matched[0].home.folder, 'product-manager');
+    assert.equal(unmatched.length, 0);
+    const hints = unmatchedHints([bot]);
+    assert.match(hints[0].offerHint, /orca bot create --offer --name "Product Manager"/);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('seed writes SOUL and a real skill directory, preserves Orca files and makes backups on force', async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), 'orca-bots-install-test-'));
+  try {
+    const home = path.join(temp, 'bots');
+    const botHome = await makeFakeOrcaBotHome(home, 'product-manager');
+    const backupRoot = path.join(temp, 'backups');
+    const ctx = await loadRepo(root);
+    const bot = ctx.bots.find((entry) => entry.manifest.id === 'product-manager').manifest;
+    const artifactTypes = ctx.config.artifactTypes;
+
+    const plan = await planOrcaSeed({ bot, artifactTypes, botHome, force: false });
+    assert.equal(plan.hasConflicts, false);
+    assert.deepEqual(plan.files.map((file) => [file.relative, file.action]), [
+      ['SOUL.md', 'create'],
+      ['skills/product-manager/SKILL.md', 'create'],
+      ['.orca-bots-install.json', 'create'],
+    ]);
+    // Planning never writes.
+    await assert.rejects(stat(path.join(botHome, 'SOUL.md')));
+
+    const dry = await seedOrcaBot({ bot, artifactTypes, botHome, force: false, dryRun: true, backupRoot });
+    assert.equal(dry.dryRun, true);
+    await assert.rejects(stat(path.join(botHome, 'SOUL.md')));
+
+    const first = await seedOrcaBot({ bot, artifactTypes, botHome, force: false, backupRoot });
+    assert.deepEqual(first.backups, []);
+    const soul = await readFile(path.join(botHome, 'SOUL.md'), 'utf8');
+    assert.ok(soul.startsWith('# Product Manager\n\n'));
+    const firstParagraph = soul.split('\n').find((line) => line.trim() && !line.startsWith('#'));
+    assert.equal(firstParagraph, bot.summary);
+    assert.match(soul, /orca orchestration send/);
+    const skillPath = path.join(botHome, 'skills/product-manager/SKILL.md');
+    const skillInfo = await stat(path.join(botHome, 'skills/product-manager'));
+    assert.equal(skillInfo.isDirectory(), true);
+    assert.ok(skillInfo.isSymbolicLink() === false);
+    const skill = await readFile(skillPath, 'utf8');
+    assert.match(skill, /^---\nname: product-manager\n/);
+    assert.equal(await readFile(path.join(botHome, 'AGENTS.md'), 'utf8'), 'ORCA OWNED AGENTS\n');
+    assert.equal(await readFile(path.join(botHome, 'CLAUDE.md'), 'utf8'), '@AGENTS.md\n');
+    assert.equal(await readFile(path.join(botHome, 'MEMORY.md'), 'utf8'), '# Memory\n\ncustom memory\n');
+    const botJsonBefore = await readFile(path.join(botHome, 'bot.json'), 'utf8');
+    assert.equal(JSON.parse(botJsonBefore).id, '11111111-1111-4111-8111-111111111111');
+    const marker = JSON.parse(await readFile(path.join(botHome, '.orca-bots-install.json'), 'utf8'));
+    assert.equal(marker.managedBy, 'orca-bots');
+    assert.ok(marker.files['SOUL.md']);
+
+    // Idempotent rerun makes no changes and no new backups.
+    const second = await seedOrcaBot({ bot, artifactTypes, botHome, force: false, backupRoot });
+    assert.deepEqual(second.backups, []);
+    assert.ok(second.files.every((file) => file.action === 'unchanged'));
+
+    // Customized SOUL conflicts without --force and is backed up with --force.
+    await writeFile(path.join(botHome, 'SOUL.md'), '# My customized bot\n\nKeep me.\n');
+    await assert.rejects(
+      seedOrcaBot({ bot, artifactTypes, botHome, force: false, backupRoot }),
+      /Seed conflicts/,
+    );
+    assert.equal(await readFile(path.join(botHome, 'SOUL.md'), 'utf8'), '# My customized bot\n\nKeep me.\n');
+    const forced = await seedOrcaBot({ bot, artifactTypes, botHome, force: true, backupRoot });
+    assert.equal(forced.backups.length, 1);
+    const backupContent = await readFile(forced.backups[0], 'utf8');
+    assert.equal(backupContent, '# My customized bot\n\nKeep me.\n');
+    assert.match(await readFile(path.join(botHome, 'SOUL.md'), 'utf8'), /^# Product Manager/);
+    assert.equal(await readFile(path.join(botHome, 'AGENTS.md'), 'utf8'), 'ORCA OWNED AGENTS\n');
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('seed refuses folders without bot.json and does not create files', async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), 'orca-bots-install-test-'));
+  try {
+    const ctx = await loadRepo(root);
+    const bot = ctx.bots.find((entry) => entry.manifest.id === 'architect').manifest;
+    await assert.rejects(
+      planOrcaSeed({ bot, artifactTypes: ctx.config.artifactTypes, botHome: temp, force: true }),
+      /has no bot\.json/,
+    );
+    assert.deepEqual(await readdir(temp), []);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});

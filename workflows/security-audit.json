@@ -1,0 +1,218 @@
+{
+  "schemaVersion": "1.0",
+  "id": "security-audit",
+  "name": "Security Audit",
+  "summary": "Authorize scope, threat model, assess findings with evidence, review remediation and decide risk disposition.",
+  "whenToUse": [
+    "A system, design or change needs a security review or threat model.",
+    "A vulnerability report needs scoped evidence-based triage."
+  ],
+  "defaultProfile": "strict",
+  "steps": [
+    {
+      "id": "scope",
+      "name": "Authorize scope and assets",
+      "phase": "define",
+      "owner": "security-engineer",
+      "required": true,
+      "inputs": [
+        "task-brief"
+      ],
+      "outputs": [
+        "security-assessment"
+      ],
+      "gates": [
+        {
+          "type": "approval",
+          "description": "Active scanning or external target testing requires explicit human authorization.",
+          "action": "security-scan-external"
+        }
+      ]
+    },
+    {
+      "id": "design-context",
+      "name": "Architecture and technical context",
+      "phase": "design",
+      "owner": "architect",
+      "required": true,
+      "dependsOn": [
+        "scope"
+      ],
+      "inputs": [
+        "task-brief",
+        "security-assessment"
+      ],
+      "outputs": [
+        "architecture-decision-record",
+        "technical-design"
+      ]
+    },
+    {
+      "id": "threat-model",
+      "name": "Threat model and security findings",
+      "phase": "design",
+      "owner": "security-engineer",
+      "required": true,
+      "dependsOn": [
+        "design-context"
+      ],
+      "inputs": [
+        "task-brief",
+        "architecture-decision-record",
+        "technical-design"
+      ],
+      "outputs": [
+        "security-assessment"
+      ]
+    },
+    {
+      "id": "code-review",
+      "name": "Security-focused code review",
+      "phase": "verify",
+      "owner": "code-reviewer",
+      "required": false,
+      "when": "An implementation diff exists for the in-scope system.",
+      "dependsOn": [
+        "threat-model"
+      ],
+      "inputs": [
+        "change-summary",
+        "technical-design"
+      ],
+      "outputs": [
+        "code-review-report"
+      ]
+    },
+    {
+      "id": "qa-evidence",
+      "name": "Verification evidence",
+      "phase": "verify",
+      "owner": "qa-engineer",
+      "required": false,
+      "when": "Fix or control changes require test evidence.",
+      "dependsOn": [
+        "threat-model"
+      ],
+      "inputs": [
+        "task-brief",
+        "change-summary"
+      ],
+      "outputs": [
+        "test-report"
+      ]
+    },
+    {
+      "id": "privacy",
+      "name": "Privacy impact review",
+      "phase": "govern",
+      "owner": "privacy-compliance-specialist",
+      "required": false,
+      "when": "Personal data or privacy controls are in scope.",
+      "dependsOn": [
+        "design-context"
+      ],
+      "inputs": [
+        "task-brief",
+        "technical-design"
+      ],
+      "outputs": [
+        "privacy-assessment"
+      ]
+    },
+    {
+      "id": "legal",
+      "name": "Legal and notification review",
+      "phase": "govern",
+      "owner": "legal-compliance-counsel",
+      "required": false,
+      "when": "Notification, contractual or regulatory duties may apply.",
+      "dependsOn": [
+        "privacy",
+        "threat-model"
+      ],
+      "inputs": [
+        "task-brief",
+        "security-assessment",
+        "privacy-assessment"
+      ],
+      "outputs": [
+        "legal-compliance-memo"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Qualified human counsel signs legal conclusions and notification decisions.",
+          "action": "legal-signoff"
+        }
+      ]
+    },
+    {
+      "id": "remediation",
+      "name": "Remediation delivery plan",
+      "phase": "deliver",
+      "owner": "delivery-manager",
+      "required": true,
+      "dependsOn": [
+        "threat-model"
+      ],
+      "inputs": [
+        "product-brief",
+        "security-assessment",
+        "requirements-spec"
+      ],
+      "outputs": [
+        "delivery-plan"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Human decides whether to accept, mitigate or block high and critical risk.",
+          "action": "security-high-risk-disposition"
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "name": "Implement remediation",
+      "phase": "build",
+      "owner": "software-engineer",
+      "required": false,
+      "when": "Confirmed issues require code or configuration changes.",
+      "dependsOn": [
+        "remediation"
+      ],
+      "inputs": [
+        "task-brief",
+        "delivery-plan",
+        "security-assessment"
+      ],
+      "outputs": [
+        "change-summary"
+      ]
+    },
+    {
+      "id": "reverify",
+      "name": "Re-test remediation",
+      "phase": "verify",
+      "owner": "qa-engineer",
+      "required": false,
+      "when": "Remediation changes need verification.",
+      "dependsOn": [
+        "fix"
+      ],
+      "inputs": [
+        "change-summary",
+        "test-report",
+        "security-assessment"
+      ],
+      "outputs": [
+        "test-report"
+      ]
+    }
+  ],
+  "completionCriteria": [
+    "Scope and authorization boundaries are recorded.",
+    "Findings have evidence, severity, exploitability and remediation or risk decision.",
+    "Human-only risk acceptance and legal decisions are recorded where triggered."
+  ]
+}

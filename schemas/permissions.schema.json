@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orca-bots.dev/schemas/permissions.schema.json",
+  "title": "Permissions Protocol Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "tiers", "approvalActionTypes", "humanOnlyDecisionTypes", "defaults"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "tiers": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "summary"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "summary": { "type": "string", "minLength": 10 }
+        }
+      }
+    },
+    "approvalActionTypes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tier", "description"],
+        "properties": {
+          "tier": { "const": "approval_required" },
+          "description": { "type": "string", "minLength": 5 }
+        }
+      }
+    },
+    "humanOnlyDecisionTypes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description"],
+        "properties": {
+          "description": { "type": "string", "minLength": 5 }
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ambiguityRule", "approvalRecord", "enforcement"],
+      "properties": {
+        "ambiguityRule": { "type": "string" },
+        "approvalRecord": { "type": "string" },
+        "enforcement": { "type": "string" }
+      }
+    }
+  }
+}

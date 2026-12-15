@@ -1,0 +1,187 @@
+{
+  "schemaVersion": "1.0",
+  "id": "presales-solution",
+  "name": "Pre-Sales Solution Proposal",
+  "summary": "Qualify an opportunity, shape a feasible solution with commercial, legal, security and delivery review, then approve the external proposal.",
+  "whenToUse": [
+    "A prospect or customer requests a solution proposal, RFP response or feasibility assessment.",
+    "Sales needs a scoped, approval-aware proposal before commitments."
+  ],
+  "defaultProfile": "balanced",
+  "steps": [
+    {
+      "id": "qualify",
+      "name": "Qualify opportunity and draft proposal",
+      "phase": "discover",
+      "owner": "presales-consultant",
+      "required": true,
+      "inputs": [
+        "task-brief"
+      ],
+      "outputs": [
+        "presales-proposal"
+      ]
+    },
+    {
+      "id": "business-case",
+      "name": "Commercial and business case analysis",
+      "phase": "define",
+      "owner": "business-analyst",
+      "required": true,
+      "dependsOn": [
+        "qualify"
+      ],
+      "inputs": [
+        "task-brief",
+        "presales-proposal"
+      ],
+      "outputs": [
+        "business-case",
+        "stakeholder-analysis"
+      ]
+    },
+    {
+      "id": "solution-design",
+      "name": "Solution architecture outline",
+      "phase": "design",
+      "owner": "architect",
+      "required": true,
+      "dependsOn": [
+        "qualify"
+      ],
+      "inputs": [
+        "task-brief",
+        "presales-proposal"
+      ],
+      "outputs": [
+        "architecture-decision-record"
+      ]
+    },
+    {
+      "id": "delivery-plan",
+      "name": "Delivery feasibility and phasing",
+      "phase": "deliver",
+      "owner": "delivery-manager",
+      "required": true,
+      "dependsOn": [
+        "qualify",
+        "solution-design"
+      ],
+      "inputs": [
+        "task-brief",
+        "presales-proposal",
+        "architecture-decision-record"
+      ],
+      "outputs": [
+        "delivery-plan"
+      ]
+    },
+    {
+      "id": "security-review",
+      "name": "Security constraints review",
+      "phase": "verify",
+      "owner": "security-engineer",
+      "required": false,
+      "when": "The proposal touches customer data, integrations or non-standard security requirements.",
+      "dependsOn": [
+        "solution-design"
+      ],
+      "inputs": [
+        "task-brief",
+        "architecture-decision-record",
+        "presales-proposal"
+      ],
+      "outputs": [
+        "security-assessment"
+      ]
+    },
+    {
+      "id": "privacy-review",
+      "name": "Privacy constraints review",
+      "phase": "govern",
+      "owner": "privacy-compliance-specialist",
+      "required": false,
+      "when": "Personal data processing or transfers are proposed.",
+      "dependsOn": [
+        "qualify",
+        "solution-design"
+      ],
+      "inputs": [
+        "task-brief",
+        "presales-proposal",
+        "architecture-decision-record"
+      ],
+      "outputs": [
+        "privacy-assessment"
+      ]
+    },
+    {
+      "id": "legal-review",
+      "name": "Legal and contract review",
+      "phase": "govern",
+      "owner": "legal-compliance-counsel",
+      "required": true,
+      "dependsOn": [
+        "qualify",
+        "business-case"
+      ],
+      "inputs": [
+        "task-brief",
+        "presales-proposal",
+        "business-case",
+        "privacy-assessment",
+        "security-assessment"
+      ],
+      "outputs": [
+        "legal-compliance-memo"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Qualified human counsel approves legal positions and contract exceptions.",
+          "action": "legal-signoff"
+        }
+      ]
+    },
+    {
+      "id": "proposal-approval",
+      "name": "Finalize and approve proposal",
+      "phase": "deliver",
+      "owner": "presales-consultant",
+      "required": true,
+      "dependsOn": [
+        "qualify",
+        "business-case",
+        "solution-design",
+        "delivery-plan",
+        "security-review",
+        "privacy-review",
+        "legal-review"
+      ],
+      "inputs": [
+        "task-brief",
+        "business-case",
+        "architecture-decision-record",
+        "delivery-plan",
+        "security-assessment",
+        "privacy-assessment",
+        "legal-compliance-memo"
+      ],
+      "outputs": [
+        "presales-proposal"
+      ],
+      "gates": [
+        {
+          "type": "approval",
+          "description": "Human approves the exact proposal and recipient before any external submission.",
+          "action": "external-message"
+        }
+      ]
+    }
+  ],
+  "completionCriteria": [
+    "Proposal states scope, assumptions, delivery approach, commercial notes, risks and approvals.",
+    "Legal, security and privacy reviews are recorded where applicable.",
+    "Human approves the exact external proposal before sending."
+  ]
+}

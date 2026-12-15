@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "id": "brief-001",
+  "taskId": "sample-task",
+  "type": "product-brief",
+  "title": "Workspace invitation product brief",
+  "authorBot": "product-manager",
+  "status": "accepted",
+  "createdAt": "2026-12-15T10:05:00Z",
+  "updatedAt": "2026-12-15T10:20:00Z",
+  "summary": "Allow workspace admins to invite teammates by email with explicit role selection, expiry and auditability.",
+  "inputArtifacts": [],
+  "decisions": [
+    {
+      "decision": "First release supports email invitations only",
+      "rationale": "Link sharing needs a separate abuse and permission review and is out of scope for this iteration."
+    }
+  ],
+  "risks": [
+    {
+      "risk": "Invitation tokens could be forwarded or reused",
+      "severity": "medium",
+      "mitigation": "Require expiring single-use tokens and audit events in the technical design."
+    }
+  ],
+  "openQuestions": [
+    {
+      "question": "Should an existing workspace member who receives an invite be switched to the invited role automatically?",
+      "owner": "product-manager",
+      "blocking": true
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "inspection",
+      "description": "Reviewed the example workspace roles and settings surface",
+      "reference": "examples/sample-task/task.json"
+    }
+  ]
+}

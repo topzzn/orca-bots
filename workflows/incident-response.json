@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "1.0",
+  "id": "incident-response",
+  "name": "Incident Response",
+  "summary": "Coordinate active incident impact, mitigation options, security/privacy/legal triage and blameless postmortem.",
+  "whenToUse": [
+    "A production or customer-impacting incident is active or just resolved.",
+    "An incident needs structured timeline, mitigation approvals and follow-up actions."
+  ],
+  "defaultProfile": "strict",
+  "steps": [
+    {
+      "id": "command",
+      "name": "Incident command record",
+      "phase": "operate",
+      "owner": "incident-responder",
+      "required": true,
+      "inputs": [
+        "task-brief"
+      ],
+      "outputs": [
+        "incident-report"
+      ],
+      "gates": [
+        {
+          "type": "approval",
+          "description": "Any production mitigation, rollback or data deletion requires recorded human approval.",
+          "action": "prod-config"
+        }
+      ]
+    },
+    {
+      "id": "security-triage",
+      "name": "Security triage",
+      "phase": "operate",
+      "owner": "security-engineer",
+      "required": false,
+      "when": "A breach, data exposure or malicious activity is suspected.",
+      "dependsOn": [
+        "command"
+      ],
+      "inputs": [
+        "task-brief",
+        "incident-report"
+      ],
+      "outputs": [
+        "security-assessment"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Human decides high-risk security disposition and notification.",
+          "action": "security-high-risk-disposition"
+        }
+      ]
+    },
+    {
+      "id": "privacy-triage",
+      "name": "Privacy impact triage",
+      "phase": "operate",
+      "owner": "privacy-compliance-specialist",
+      "required": false,
+      "when": "Personal data may have been exposed or lost.",
+      "dependsOn": [
+        "command"
+      ],
+      "inputs": [
+        "task-brief",
+        "incident-report"
+      ],
+      "outputs": [
+        "privacy-assessment"
+      ]
+    },
+    {
+      "id": "legal-triage",
+      "name": "Legal and notification review",
+      "phase": "govern",
+      "owner": "legal-compliance-counsel",
+      "required": false,
+      "when": "Contractual, regulatory or customer notification duties may apply.",
+      "dependsOn": [
+        "command",
+        "privacy-triage",
+        "security-triage"
+      ],
+      "inputs": [
+        "task-brief",
+        "incident-report",
+        "privacy-assessment",
+        "security-assessment"
+      ],
+      "outputs": [
+        "legal-compliance-memo"
+      ],
+      "gates": [
+        {
+          "type": "human-decision",
+          "description": "Qualified human counsel approves legal or regulatory notification decisions.",
+          "action": "legal-signoff"
+        }
+      ]
+    },
+    {
+      "id": "reliability-followup",
+      "name": "Monitoring and reliability follow-up",
+      "phase": "operate",
+      "owner": "sre-engineer",
+      "required": true,
+      "dependsOn": [
+        "command"
+      ],
+      "inputs": [
+        "task-brief",
+        "incident-report"
+      ],
+      "outputs": [
+        "observability-plan"
+      ]
+    },
+    {
+      "id": "postmortem",
+      "name": "Blameless postmortem",
+      "phase": "govern",
+      "owner": "incident-responder",
+      "required": true,
+      "dependsOn": [
+        "command",
+        "reliability-followup"
+      ],
+      "inputs": [
+        "task-brief",
+        "incident-report",
+        "observability-plan",
+        "security-assessment",
+        "legal-compliance-memo"
+      ],
+      "outputs": [
+        "postmortem"
+      ]
+    },
+    {
+      "id": "comms",
+      "name": "Technical communication or status documentation",
+      "phase": "deliver",
+      "owner": "technical-writer",
+      "required": false,
+      "when": "A durable incident explanation or customer-facing technical note is needed.",
+      "dependsOn": [
+        "postmortem"
+      ],
+      "inputs": [
+        "incident-report",
+        "postmortem"
+      ],
+      "outputs": [
+        "technical-doc"
+      ]
+    }
+  ],
+  "completionCriteria": [
+    "Incident impact, timeline, mitigation and current status are documented.",
+    "Required security, privacy, legal and human approvals are recorded.",
+    "Postmortem actions have owners and verification criteria."
+  ]
+}

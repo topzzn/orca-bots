@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orca-bots.dev/schemas/handoff.schema.json",
+  "title": "Orca Bots Handoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "taskId",
+    "from",
+    "to",
+    "type",
+    "subject",
+    "body",
+    "artifactRefs",
+    "acceptanceCriteria",
+    "constraints",
+    "requestedAction",
+    "status",
+    "createdAt"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "taskId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "from": { "type": "string", "minLength": 2 },
+    "to": { "type": "string", "minLength": 2 },
+    "type": { "enum": ["handoff", "question", "status", "escalation"] },
+    "subject": { "type": "string", "minLength": 3 },
+    "body": { "type": "string", "minLength": 10 },
+    "artifactRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "acceptanceCriteria": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 5 }
+    },
+    "constraints": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 3 }
+    },
+    "requestedAction": { "type": "string", "minLength": 5 },
+    "status": { "enum": ["open", "accepted", "answered", "closed", "blocked"] },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "respondedAt": { "type": "string", "format": "date-time" },
+    "response": { "type": "string", "minLength": 1 }
+  }
+}
