@@ -82,7 +82,7 @@ node bin/orca-bots.mjs orca seed --bot product-manager \
 orca bot list
 ```
 
-写入内容、备份机制、限制以及 Orca 协同命令见 [Orca 适配器指南](../orca-adapter.md)。
+seed 会写入 `SOUL.md`、`skills/<id>/SKILL.md` 和 `skills/<id>/references/` 协议参考包（Schema、工作区协议、配置与流程模板）；`--dry-run` 只预览冲突不写入。写入内容、备份机制、限制以及 Orca 协同命令见 [Orca 适配器指南](../orca-adapter.md)。
 
 ## 6. 运行场景评测
 
@@ -94,14 +94,14 @@ node bin/orca-bots.mjs eval run --bot product-manager \
   --command 'node /path/to/your-agent-runner.mjs'
 ```
 
-评测器会在临时工作区内设置 `ORCA_BOTS_EVAL_PROMPT`、`ORCA_BOTS_EVAL_CONTEXT_FILE`、`ORCA_BOTS_TASK_DIR` 等环境变量，检查期望结果状态、产物章节、交接与审批记录，并输出带评分表的 JSON 报告。端到端基准可运行：
+评测器会把角色技能与协议参考文件放进临时工作区，并设置 `ORCA_BOTS_EVAL_PROMPT`、`ORCA_BOTS_EVAL_CONTEXT_FILE`、`ORCA_BOTS_TASK_DIR`、`ORCA_BOTS_EVAL_SKILL_DIR` 等环境变量；不向被测命令暴露期望答案或仓库路径。检查项包括期望结果状态、产物章节、交接与审批记录，并输出带评分表的 JSON 报告。端到端基准可运行：
 
 ```bash
 node bin/orca-bots.mjs benchmark run --id bugfix \
   --command 'node /path/to/your-agent-runner.mjs'
 ```
 
-基准运行器会检查必需产物与 pending/approved 审批门禁记录，并输出七项指标骨架；口径与如实报告要求见 [评测体系](../evaluation.md)。
+基准运行器要求必需产物为 accepted、带证据引用且任务达到终态（completed/done 或 awaiting_approval/awaiting_approval），并检查 pending/approved 审批门禁记录，然后输出七项指标骨架；口径与如实报告要求见 [评测体系](../evaluation.md)。
 
 ## 下一步
 

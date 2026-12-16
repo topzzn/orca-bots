@@ -103,8 +103,7 @@
       "inputs": [
         "product-brief",
         "business-case",
-        "stakeholder-analysis",
-        "user-research-report"
+        "stakeholder-analysis"
       ],
       "outputs": [
         "requirements-spec"
@@ -122,8 +121,7 @@
       ],
       "inputs": [
         "product-brief",
-        "requirements-spec",
-        "user-research-report"
+        "requirements-spec"
       ],
       "outputs": [
         "ux-spec"
@@ -190,7 +188,6 @@
       "phase": "govern",
       "owner": "privacy-compliance-specialist",
       "required": true,
-      "when": "Personal or sensitive data is processed.",
       "dependsOn": [
         "architecture"
       ],

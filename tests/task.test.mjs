@@ -222,3 +222,119 @@ test('task check validates artifact references regardless of order and requires 
     await rm(temp, { recursive: true, force: true });
   }
 });
+
+test('task check requires required workflow outputs and approved unconditional gates when done', async () => {
+  const ctx = await loadRepo(root);
+  const { temp, taskDir } = await withSampleTask(async (dir) => {
+    const taskPath = path.join(dir, 'task.json');
+    const task = JSON.parse(await readFile(taskPath, 'utf8'));
+    task.status = 'done';
+    task.outcome = 'completed';
+    await writeFile(taskPath, `${JSON.stringify(task, null, 2)}\n`);
+    const approvalPath = path.join(dir, 'approvals/approval-001.json');
+    const approval = JSON.parse(await readFile(approvalPath, 'utf8'));
+    Object.assign(approval, {
+      status: 'approved',
+      approver: 'human:alice',
+      decidedAt: '2026-12-15T11:00:00Z',
+      decisionScope: 'Approve email-only first-release scope',
+      evidence: 'review-thread-42',
+    });
+    await writeFile(approvalPath, `${JSON.stringify(approval, null, 2)}\n`);
+  });
+  try {
+    const issues = await validateTaskDir(ctx, taskDir);
+    const messages = issues.map((item) => item.message).join('\n');
+    assert.match(messages, /has no accepted artifact for required outputs: requirements-spec/);
+    assert.match(messages, /required human-decision gate "go-live" on step "release" has no approved approval/);
+    assert.doesNotMatch(messages, /gate "product-scope-priority" on step "frame"/);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('task check blocks done when a required gate approval is rejected', async () => {
+  const ctx = await loadRepo(root);
+  const { temp, taskDir } = await withSampleTask(async (dir) => {
+    const taskPath = path.join(dir, 'task.json');
+    const task = JSON.parse(await readFile(taskPath, 'utf8'));
+    task.status = 'awaiting_approval';
+    task.outcome = 'awaiting_approval';
+    await writeFile(taskPath, `${JSON.stringify(task, null, 2)}\n`);
+    const approvalPath = path.join(dir, 'approvals/approval-001.json');
+    const approval = JSON.parse(await readFile(approvalPath, 'utf8'));
+    Object.assign(approval, {
+      status: 'rejected',
+      approver: 'human:alice',
+      decidedAt: '2026-12-15T11:00:00Z',
+      decisionScope: 'Reject email-only scope',
+      evidence: 'review-thread-43',
+    });
+    await writeFile(approvalPath, `${JSON.stringify(approval, null, 2)}\n`);
+    task.status = 'done';
+    task.outcome = 'completed';
+    await writeFile(taskPath, `${JSON.stringify(task, null, 2)}\n`);
+  });
+  try {
+    const issues = await validateTaskDir(ctx, taskDir);
+    const messages = issues.map((item) => item.message).join('\n');
+    assert.match(messages, /gate "product-scope-priority" on step "frame" has no approved approval \(found: rejected\)/);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('task check requires a human:<name> approver identifier and registered handoff/approval files', async () => {
+  const ctx = await loadRepo(root);
+  const { temp, taskDir } = await withSampleTask(async (dir) => {
+    const approvalPath = path.join(dir, 'approvals/approval-001.json');
+    const approval = JSON.parse(await readFile(approvalPath, 'utf8'));
+    Object.assign(approval, {
+      status: 'approved',
+      approver: 'alice',
+      decidedAt: '2026-12-15T11:00:00Z',
+      decisionScope: 'Approve email-only first-release scope',
+      evidence: 'review-thread-42',
+    });
+    await writeFile(approvalPath, `${JSON.stringify(approval, null, 2)}\n`);
+    const taskPath = path.join(dir, 'task.json');
+    const task = JSON.parse(await readFile(taskPath, 'utf8'));
+    task.handoffIds = [];
+    task.approvalIds = [];
+    await writeFile(taskPath, `${JSON.stringify(task, null, 2)}\n`);
+  });
+  try {
+    const issues = await validateTaskDir(ctx, taskDir);
+    const messages = issues.map((item) => item.message).join('\n');
+    assert.match(messages, /must identify a named human as "human:<name>"/);
+    assert.match(messages, /handoff file "handoff-001" is not listed in handoffIds/);
+    assert.match(messages, /approval file "approval-001" is not listed in approvalIds/);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('task check validates strict trigger names, skipped required owners and supersedes references', async () => {
+  const ctx = await loadRepo(root);
+  const { temp, taskDir } = await withSampleTask(async (dir) => {
+    const taskPath = path.join(dir, 'task.json');
+    const task = JSON.parse(await readFile(taskPath, 'utf8'));
+    task.profile = 'balanced';
+    task.strictTriggers = ['not-a-real-trigger'];
+    task.skippedRoles = [{ role: 'ux-designer', rationale: 'Skip a required workflow owner in this test' }];
+    await writeFile(taskPath, `${JSON.stringify(task, null, 2)}\n`);
+    const metaPath = path.join(dir, 'artifacts/brief-001/meta.json');
+    const meta = JSON.parse(await readFile(metaPath, 'utf8'));
+    meta.supersedes = 'brief-001';
+    await writeFile(metaPath, `${JSON.stringify(meta, null, 2)}\n`);
+  });
+  try {
+    const issues = await validateTaskDir(ctx, taskDir);
+    const messages = issues.map((item) => item.message).join('\n');
+    assert.match(messages, /strictTriggers contains unknown trigger "not-a-real-trigger"/);
+    assert.match(messages, /skippedRoles cannot skip "ux-designer": required step "ux"/);
+    assert.match(messages, /supersedes cannot reference the artifact itself/);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});

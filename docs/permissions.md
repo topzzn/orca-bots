@@ -43,9 +43,12 @@ Keywords from `config/permissions.json` used in manifests and approval records:
 3. Update the task status to `awaiting_approval` and create a handoff of type
    `escalation`/`question` to the accountable human or use Orca's `needs_you`
    item flow for owner decisions.
-4. Wait. When a human decides, record `approver`, `decidedAt`,
+4. Wait. When a human decides, record `approver` as `human:<name>`, `decidedAt`,
    `decisionScope`, `status` (`approved` or `rejected`) and evidence in the
-   same folder. Only then execute exactly the approved scope.
+   same folder. Where possible cite the Orca `needs_you` item id,
+   orchestration message id or signed decision record in `evidence` so a human
+   or judge can verify the approval; the JSON file alone is self-declared.
+   Only then execute exactly the approved scope.
 5. If the action changes (new command, target or scope), request new approval.
 
 Approval is never inferred from silence, a prior approval for a different
@@ -61,8 +64,12 @@ action, or another bot's acceptance. Expired approvals need renewal.
   enforced sandbox. Verify runtime permissions separately before relying on a
   `read_only` or `local_write` tier as isolation.
 - **Task protocol**: `task check` verifies approval records exist and are
-  consistent; workflow templates include explicit gates for production and
-  human decisions.
+  consistent, requires `human:<name>` approvers on decided approvals, and for
+  `done` requires every unconditional workflow approval/human-decision gate to
+  have an `approved` record. Workflow templates include explicit gates for
+  production and human decisions; approval records remain self-declared files,
+  so pair them with Orca permission rules and owner-visible items where the
+  action is actually executed.
 - **Skill instructions**: SOUL.md, ROLE.md and SKILL.md state boundaries, but
   prompts alone are not treated as enforcement. Treat any unapproved execution
   as a protocol violation.

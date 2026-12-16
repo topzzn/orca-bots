@@ -51,7 +51,8 @@
               "properties": {
                 "type": { "enum": ["quality", "approval", "human-decision"] },
                 "description": { "type": "string", "minLength": 8 },
-                "action": { "type": "string" }
+                "action": { "type": "string" },
+                "when": { "type": "string", "minLength": 10 }
               }
             }
           }

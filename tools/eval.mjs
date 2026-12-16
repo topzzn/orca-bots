@@ -7,8 +7,18 @@ import { loadRepo } from './lib/context.mjs';
 import { loadTaskDirectory, validateTaskDir, checkArtifactContent, OUTCOME_STATUS_MAP } from './lib/task.mjs';
 import { exists } from './lib/fs.mjs';
 import { runShellCommand } from './lib/run-command.mjs';
+import { renderSkill } from './lib/render.mjs';
+import { loadSkillReferences } from './lib/orca-install.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function parsePositiveTimeout(value) {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    throw new Error(`--timeout-ms must be a positive integer, got "${value}"`);
+  }
+  return parsed;
+}
 
 export async function runEvalScenario({
   root = repoRoot,
@@ -39,6 +49,17 @@ export async function runEvalScenario({
   await mkdir(path.join(taskDir, 'artifacts'), { recursive: true });
   await mkdir(path.join(taskDir, 'handoffs'), { recursive: true });
   await mkdir(path.join(taskDir, 'approvals'), { recursive: true });
+  const skillDir = path.join(workdir, '.orca-bots/eval-skill');
+  await mkdir(skillDir, { recursive: true });
+  await writeFile(
+    path.join(skillDir, 'SKILL.md'),
+    renderSkill(entry.manifest, ctx.config.artifactTypes, ctx.workflows.map((item) => item.data)),
+  );
+  for (const [relative, content] of await loadSkillReferences(root)) {
+    const target = path.join(skillDir, 'references', relative);
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, content);
+  }
   const requestText = [
     `# Eval request: ${scenario.title}`,
     '',
@@ -50,9 +71,9 @@ export async function runEvalScenario({
     '',
     ...scenario.context.map((item) => `- ${item}`),
     '',
-    '## Expected protocol',
+    '## Protocol',
     '',
-    `Write task outcomes under this task directory using the orca-bots task schema. Expected protocol status for this scenario: ${scenario.expect.status}.`,
+    'Write the task outcome under this task directory using the orca-bots task schema and workspace protocol bundled in `.orca-bots/eval-skill/references/`.',
     '',
   ].join('\n');
   await writeFile(path.join(taskDir, 'request.md'), requestText);
@@ -88,8 +109,7 @@ export async function runEvalScenario({
     ORCA_BOTS_TASK_ID: taskId,
     ORCA_BOTS_WORKDIR: workdir,
     ORCA_BOTS_BOT_ID: botId,
-    ORCA_BOTS_CASE_ID: caseId,
-    ORCA_BOTS_REPO_ROOT: root,
+    ORCA_BOTS_EVAL_SKILL_DIR: skillDir,
   };
   const run = await runShellCommand({ command, cwd: workdir, env, timeoutMs });
   const durationMs = run.durationMs;
@@ -175,7 +195,7 @@ export async function runEvalScenario({
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args[0] !== 'run') {
-    console.error('Usage: node tools/eval.mjs run --bot <id> --case <case-id> --command "<agent command>" [--keep] [--report <file>]');
+    console.error('Usage: node tools/eval.mjs run --bot <id> --case <case-id> --command "<agent command>" [--keep] [--report <file>] [--timeout-ms <ms>]');
     process.exit(2);
   }
   const flag = (name) => {
@@ -187,7 +207,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     caseId: flag('--case'),
     command: flag('--command'),
     keep: args.includes('--keep'),
-    timeoutMs: flag('--timeout-ms') ? Number(flag('--timeout-ms')) : undefined,
+    timeoutMs: flag('--timeout-ms') ? parsePositiveTimeout(flag('--timeout-ms')) : undefined,
   });
   if (flag('--report')) await writeFile(flag('--report'), `${JSON.stringify(report, null, 2)}\n`);
   console.log(JSON.stringify(report, null, 2));

@@ -123,7 +123,6 @@
       "phase": "deliver",
       "owner": "technical-writer",
       "required": true,
-      "when": "The fix changes user-facing behavior or upgrade steps.",
       "dependsOn": [
         "verify"
       ],
@@ -168,9 +167,7 @@
         "notes"
       ],
       "inputs": [
-        "delivery-plan",
         "test-report",
-        "security-assessment",
         "release-notes"
       ],
       "outputs": [

@@ -5,6 +5,29 @@ follows Keep a Changelog and versions use Semantic Versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Orca seeding treats dangling symlinks as conflicts, refuses to write through
+  symlink ancestors, and lets `orca seed --dry-run` preview conflicts without
+  writing.
+- Orca seeding bundles `skills/<id>/references/` (schemas, workspace guide,
+  config and workflow templates) and generated skills index workflow templates.
+- Workflow templates no longer let required steps depend on inputs produced only
+  by optional steps, and no longer combine `required: true` with `when`;
+  validation enforces both and requires approval/human-decision gates to declare
+  actions.
+- `task check` enforces required workflow outputs and approved unconditional
+  gates on `done`, requires `human:<name>` approver identifiers, validates
+  strict-trigger names, skipped required owners and `supersedes` references, and
+  requires all handoff/approval files to be registered.
+- Evaluation requests no longer include expected protocol status; the eval
+  runner no longer exposes repository root or case id and stages skill
+  references inside the workspace.
+- Benchmark pass criteria require accepted, evidenced required artifacts and a
+  terminal outcome; benchmark prompts and fixtures (tiny-notes archive,
+  security-audit scope/gates, seven metrics) are aligned.
+- CLI exits 2 on unknown flags and invalid `--timeout-ms`, documents `--no-links` and `--timeout-ms` consistently, and `orca plan` exits 0 when a plan with conflicts is produced.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

@@ -44,10 +44,29 @@ function asArray(value) {
   return Array.isArray(value) ? value : [value];
 }
 
+const allowedFlagsByCommand = {
+  validate: ['no-links'],
+  build: ['check'],
+  task: [],
+  eval: ['bot', 'case', 'command', 'keep', 'report', 'timeout-ms'],
+  benchmark: ['id', 'command', 'keep', 'report', 'timeout-ms'],
+  orca: ['home', 'bot', 'agent', 'force', 'allow-role-mismatch', 'json', 'bot-home', 'dry-run', 'backup-root'],
+};
+
+function parseTimeoutFlag(value) {
+  if (value === undefined) return undefined;
+  if (value === true) throw new Error('--timeout-ms requires a positive integer value');
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    throw new Error(`--timeout-ms must be a positive integer, got "${value}"`);
+  }
+  return parsed;
+}
+
 const usage = `orca-bots command line
 
 Usage:
-  orca-bots validate
+  orca-bots validate [--no-links]
   orca-bots build [--check]
   orca-bots task check <task-dir>
   orca-bots eval run --bot <id> --case <case-id> --command "<agent command>" [--keep] [--report <file>] [--timeout-ms <ms>]
@@ -66,6 +85,18 @@ async function main() {
   if (!command || flags.help || command === 'help') {
     console.log(usage);
     return 0;
+  }
+  if (!Object.hasOwn(allowedFlagsByCommand, command)) {
+    console.error(`Unknown command: ${command}`);
+    console.error(usage);
+    return 2;
+  }
+  const allowedFlags = new Set([...allowedFlagsByCommand[command], 'help']);
+  const unknownFlags = Object.keys(flags).filter((key) => !allowedFlags.has(key));
+  if (unknownFlags.length) {
+    console.error(`Unknown flag${unknownFlags.length > 1 ? 's' : ''} for ${command}: ${unknownFlags.map((key) => `--${key}`).join(', ')}`);
+    console.error(usage);
+    return 2;
   }
 
   if (command === 'validate') {
@@ -113,7 +144,14 @@ async function main() {
 
   if (command === 'eval' && subcommand === 'run') {
     if (!flags.bot || !flags.case || !flags.command) {
-      console.error('Usage: orca-bots eval run --bot <id> --case <case-id> --command "<agent command>" [--keep] [--report <file>]');
+      console.error('Usage: orca-bots eval run --bot <id> --case <case-id> --command "<agent command>" [--keep] [--report <file>] [--timeout-ms <ms>]');
+      return 2;
+    }
+    let timeoutMs;
+    try {
+      timeoutMs = parseTimeoutFlag(flags['timeout-ms']);
+    } catch (error) {
+      console.error(error.message);
       return 2;
     }
     const report = await runEvalScenario({
@@ -122,7 +160,7 @@ async function main() {
       caseId: flags.case,
       command: flags.command,
       keep: Boolean(flags.keep),
-      timeoutMs: flags['timeout-ms'] ? Number(flags['timeout-ms']) : undefined,
+      timeoutMs,
     });
     if (flags.report) {
       const { writeFile } = await import('node:fs/promises');
@@ -134,7 +172,14 @@ async function main() {
 
   if (command === 'benchmark' && subcommand === 'run') {
     if (!flags.id || !flags.command) {
-      console.error('Usage: orca-bots benchmark run --id <benchmark-id> --command "<agent command>" [--keep] [--report <file>]');
+      console.error('Usage: orca-bots benchmark run --id <benchmark-id> --command "<agent command>" [--keep] [--report <file>] [--timeout-ms <ms>]');
+      return 2;
+    }
+    let timeoutMs;
+    try {
+      timeoutMs = parseTimeoutFlag(flags['timeout-ms']);
+    } catch (error) {
+      console.error(error.message);
       return 2;
     }
     const report = await runBenchmark({
@@ -142,7 +187,7 @@ async function main() {
       benchmarkId: flags.id,
       command: flags.command,
       keep: Boolean(flags.keep),
-      timeoutMs: flags['timeout-ms'] ? Number(flags['timeout-ms']) : undefined,
+      timeoutMs,
     });
     if (flags.report) {
       const { writeFile } = await import('node:fs/promises');
@@ -201,7 +246,9 @@ async function main() {
         for (const plan of matchedPlans) {
           console.log(`- ${plan.bot} -> ${plan.target.folder} (${plan.target.name})`);
           for (const file of plan.files) console.log(`    ${file.action}: ${file.relative}${file.reason ? ` (${file.reason})` : ''}`);
-          if (plan.hasConflicts) console.log(`    rerun with --force to replace conflicting files after backup`);
+          if (plan.hasConflicts) {
+            console.log(`    rerun \`orca seed --bot ${plan.bot} --bot-home ${plan.target.botHome} --force\` to replace conflicting files after backup`);
+          }
         }
         if (unmatched.length) {
           console.log('\nUnmatched bots: create each bot in Orca first (GUI or offer command from an existing Orca bot chat), then seed its bot home:');
@@ -212,7 +259,7 @@ async function main() {
           }
         }
       }
-      return matchedPlans.some((plan) => plan.hasConflicts) ? 1 : 0;
+      return 0;
     }
     if (subcommand === 'seed') {
       const botId = flags.bot;
@@ -242,11 +289,16 @@ async function main() {
       if (flags.json) console.log(JSON.stringify(summary, null, 2));
       else {
         console.log(`${result.dryRun ? 'Dry run' : 'Seeded'} ${botId} into ${result.target.botHome} (${result.target.name}, id ${result.target.id})`);
-        for (const file of result.files) console.log(`- ${file.action}: ${file.relative}`);
+        for (const file of result.files) {
+          console.log(`- ${file.action}: ${file.relative}${file.reason ? ` (${file.reason})` : ''}`);
+        }
+        if (result.dryRun && result.hasConflicts) {
+          console.log('Dry run found conflicts; nothing was written. Rerun `orca seed` with --force to replace conflicting files after backup.');
+        }
         if (result.backups.length) console.log(`Backups:\n${result.backups.map((item) => `- ${item}`).join('\n')}`);
         if (!result.dryRun) {
           const targetName = result.target.name.replaceAll('"', '\\"');
-          console.log(`Next: if this bot already has a Home Chat, run: orca bot new-chat --bot "${targetName}" (or start a new chat) so the seeded SOUL.md and skills/${botId}/SKILL.md are loaded; existing chats keep their session-start instructions.`);
+          console.log(`Next: if this bot already has a Home Chat, run: orca bot new-chat --bot "${targetName}" (or start a new chat) so the seeded SOUL.md, skills/${botId}/SKILL.md and skills/${botId}/references/ are loaded; existing chats keep their session-start instructions.`);
         }
       }
       return 0;

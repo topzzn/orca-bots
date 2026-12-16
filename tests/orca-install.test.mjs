@@ -67,11 +67,19 @@ test('seed writes SOUL and a real skill directory, preserves Orca files and make
 
     const plan = await planOrcaSeed({ bot, artifactTypes, botHome, force: false });
     assert.equal(plan.hasConflicts, false);
-    assert.deepEqual(plan.files.map((file) => [file.relative, file.action]), [
+    assert.deepEqual(plan.files.slice(0, 2).map((file) => [file.relative, file.action]), [
       ['SOUL.md', 'create'],
       ['skills/product-manager/SKILL.md', 'create'],
-      ['.orca-bots-install.json', 'create'],
     ]);
+    assert.equal(plan.files.at(-1).relative, '.orca-bots-install.json');
+    for (const relative of [
+      'skills/product-manager/references/schemas/task.schema.json',
+      'skills/product-manager/references/config/artifact-types.json',
+      'skills/product-manager/references/workflows/feature-iteration.json',
+      'skills/product-manager/references/docs/artifacts-and-handoffs.md',
+    ]) {
+      assert.ok(plan.files.some((file) => file.relative === relative && file.action === 'create'), `missing planned ${relative}`);
+    }
     // Planning never writes.
     await assert.rejects(stat(path.join(botHome, 'SOUL.md')));
 
@@ -92,6 +100,12 @@ test('seed writes SOUL and a real skill directory, preserves Orca files and make
     assert.ok(skillInfo.isSymbolicLink() === false);
     const skill = await readFile(skillPath, 'utf8');
     assert.match(skill, /^---\nname: product-manager\n/);
+    assert.match(skill, /Workflow templates/);
+    assert.match(await readFile(path.join(botHome, 'skills/product-manager/references/docs/artifacts-and-handoffs.md'), 'utf8'), /Workspace layout/);
+    assert.equal(
+      JSON.parse(await readFile(path.join(botHome, 'skills/product-manager/references/workflows/feature-iteration.json'), 'utf8')).id,
+      'feature-iteration',
+    );
     assert.equal(await readFile(path.join(botHome, 'AGENTS.md'), 'utf8'), 'ORCA OWNED AGENTS\n');
     assert.equal(await readFile(path.join(botHome, 'CLAUDE.md'), 'utf8'), '@AGENTS.md\n');
     assert.equal(await readFile(path.join(botHome, 'MEMORY.md'), 'utf8'), '# Memory\n\ncustom memory\n');
@@ -108,6 +122,11 @@ test('seed writes SOUL and a real skill directory, preserves Orca files and make
 
     // Customized SOUL conflicts without --force and is backed up with --force.
     await writeFile(path.join(botHome, 'SOUL.md'), '# My customized bot\n\nKeep me.\n');
+    const preview = await seedOrcaBot({ bot, artifactTypes, botHome, force: false, dryRun: true, backupRoot });
+    assert.equal(preview.dryRun, true);
+    assert.equal(preview.hasConflicts, true);
+    assert.ok(preview.files.some((file) => file.relative === 'SOUL.md' && file.action === 'conflict'));
+    assert.equal(await readFile(path.join(botHome, 'SOUL.md'), 'utf8'), '# My customized bot\n\nKeep me.\n');
     await assert.rejects(
       seedOrcaBot({ bot, artifactTypes, botHome, force: false, backupRoot }),
       /Seed conflicts/,
@@ -165,6 +184,27 @@ test('seed refuses a bot home whose name/folder does not match the requested rol
       planOrcaSeed({ bot, artifactTypes: ctx.config.artifactTypes, botHome: sameFolderHome, force: true }),
       /does not match role "product-manager"/,
     );
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('seed refuses dangling symlinks and never writes through them', async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), 'orca-bots-install-test-'));
+  try {
+    const ctx = await loadRepo(root);
+    const bot = ctx.bots.find((entry) => entry.manifest.id === 'product-manager').manifest;
+    const botHome = await makeFakeOrcaBotHome(path.join(temp, 'bots'), 'product-manager');
+    const outside = path.join(temp, 'outside-soul.md');
+    await symlink(outside, path.join(botHome, 'SOUL.md'));
+    const plan = await planOrcaSeed({ bot, artifactTypes: ctx.config.artifactTypes, botHome, force: true });
+    assert.equal(plan.hasConflicts, true);
+    assert.ok(plan.files.some((file) => file.relative === 'SOUL.md' && file.action === 'conflict'));
+    await assert.rejects(
+      seedOrcaBot({ bot, artifactTypes: ctx.config.artifactTypes, botHome, force: true, backupRoot: path.join(temp, 'backups') }),
+      /Seed conflicts/,
+    );
+    await assert.rejects(stat(outside));
   } finally {
     await rm(temp, { recursive: true, force: true });
   }

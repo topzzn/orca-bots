@@ -1,12 +1,40 @@
 import { readdir, readFile, writeFile, mkdir, copyFile, lstat, unlink, rmdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { exists } from './fs.mjs';
 import { renderOrcaSoul, renderOrcaOfferHint } from './orca-render.mjs';
 import { renderSkill } from './render.mjs';
 
+const adapterRepoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
 export function defaultOrcaHome() {
   return path.join(os.homedir(), '.orca', 'bots');
+}
+
+async function lstatEntry(targetPath) {
+  try {
+    return await lstat(targetPath);
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+export async function loadSkillReferences(root = adapterRepoRoot) {
+  const references = new Map();
+  const addFiles = async (dir, prefix, accept) => {
+    const names = (await readdir(path.join(root, dir))).sort();
+    for (const name of names) {
+      if (!accept(name)) continue;
+      references.set(`${prefix}/${name}`, await readFile(path.join(root, dir, name), 'utf8'));
+    }
+  };
+  await addFiles('schemas', 'schemas', (name) => name.endsWith('.schema.json'));
+  await addFiles('config', 'config', (name) => ['artifact-types.json', 'permissions.json', 'profiles.json'].includes(name));
+  await addFiles('workflows', 'workflows', (name) => name.endsWith('.json'));
+  references.set('docs/artifacts-and-handoffs.md', await readFile(path.join(root, 'docs/artifacts-and-handoffs.md'), 'utf8'));
+  return references;
 }
 
 export async function scanOrcaBots(home = defaultOrcaHome()) {
@@ -71,7 +99,7 @@ function installMarker(bot, relativeFiles) {
   );
 }
 
-export async function planOrcaSeed({ bot, artifactTypes, botHome, force = false, allowRoleMismatch = false }) {
+export async function planOrcaSeed({ bot, artifactTypes, botHome, force = false, allowRoleMismatch = false, repoRoot = adapterRepoRoot }) {
   const botJsonPath = path.join(botHome, 'bot.json');
   if (!(await exists(botJsonPath))) {
     throw new Error(
@@ -84,7 +112,9 @@ export async function planOrcaSeed({ bot, artifactTypes, botHome, force = false,
   }
   const markerRelative = '.orca-bots-install.json';
   const markerPath = path.join(botHome, markerRelative);
-  const markerCurrent = (await exists(markerPath)) ? await readFile(markerPath, 'utf8') : null;
+  const markerEntry = await lstatEntry(markerPath);
+  const markerSymlink = Boolean(markerEntry?.isSymbolicLink());
+  const markerCurrent = markerEntry && markerEntry.isFile() ? await readFile(markerPath, 'utf8') : null;
   let markerBotId = null;
   if (markerCurrent) {
     try {
@@ -100,22 +130,55 @@ export async function planOrcaSeed({ bot, artifactTypes, botHome, force = false,
       `Target bot home "${botHome}" (name "${target.name}") does not match role "${bot.id}" (${bot.name}). Refusing to overwrite another bot's SOUL.md or skills; pass --allow-role-mismatch only if you are certain this bot is dedicated to role ${bot.id}.`,
     );
   }
+  const references = await loadSkillReferences(repoRoot);
+  const workflows = [...references.entries()]
+    .filter(([relative]) => relative.startsWith('workflows/') && relative.endsWith('.json'))
+    .map(([, text]) => JSON.parse(text));
   const desired = new Map([
     ['SOUL.md', renderOrcaSoul(bot)],
-    [`skills/${bot.id}/SKILL.md`, renderSkill(bot, artifactTypes)],
+    [`skills/${bot.id}/SKILL.md`, renderSkill(bot, artifactTypes, workflows)],
   ]);
+  for (const [relative, content] of references) {
+    desired.set(`skills/${bot.id}/references/${relative}`, content);
+  }
   const files = [];
-  for (const [relative, content] of desired) {
-    const targetPath = path.join(botHome, relative);
-    let current = null;
-    if (await exists(targetPath)) {
-      const info = await lstat(targetPath);
-      if (info.isSymbolicLink()) {
-        files.push({ relative, action: 'conflict', reason: 'target is a symlink; Orca requires a real skill directory' });
-        continue;
-      }
-      current = await readFile(targetPath, 'utf8');
+  const conflictPaths = new Set();
+  const addConflict = (relative, reason) => {
+    if (conflictPaths.has(relative)) return;
+    conflictPaths.add(relative);
+    files.push({ relative, action: 'conflict', reason });
+  };
+  const findBadAncestor = async (relative) => {
+    const segments = relative.split('/').slice(0, -1);
+    let current = '';
+    for (const segment of segments) {
+      current = current ? `${current}/${segment}` : segment;
+      const entry = await lstatEntry(path.join(botHome, current));
+      if (!entry) return null;
+      if (entry.isSymbolicLink() || !entry.isDirectory()) return current;
     }
+    return null;
+  };
+  for (const [relative, content] of desired) {
+    const badAncestor = await findBadAncestor(relative);
+    if (badAncestor) {
+      addConflict(badAncestor, 'path is a symlink or not a real directory; refusing to write through it');
+      continue;
+    }
+    const targetPath = path.join(botHome, relative);
+    const entry = await lstatEntry(targetPath);
+    if (entry?.isSymbolicLink()) {
+      const reason = relative === 'SOUL.md'
+        ? 'target is a symlink; refusing to write through it'
+        : 'target is a symlink; Orca requires a real skill directory';
+      addConflict(relative, reason);
+      continue;
+    }
+    if (entry && !entry.isFile()) {
+      addConflict(relative, 'target exists but is not a regular file');
+      continue;
+    }
+    const current = entry ? await readFile(targetPath, 'utf8') : null;
     if (current === content) {
       files.push({ relative, action: 'unchanged', targetPath });
     } else if (current !== null && !force) {
@@ -124,23 +187,11 @@ export async function planOrcaSeed({ bot, artifactTypes, botHome, force = false,
       files.push({ relative, action: current === null ? 'create' : 'replace', targetPath, content, previous: current });
     }
   }
-  const skillsRoot = path.join(botHome, 'skills');
-  if (await exists(skillsRoot)) {
-    const info = await lstat(skillsRoot);
-    if (info.isSymbolicLink() || !info.isDirectory()) {
-      files.push({ relative: 'skills', action: 'conflict', reason: 'skills must be a real directory, not a symlink or file' });
-    }
-  }
-  const skillDir = path.join(botHome, 'skills', bot.id);
-  if (await exists(skillDir)) {
-    const info = await lstat(skillDir);
-    if (info.isSymbolicLink() || !info.isDirectory()) {
-      files.push({ relative: `skills/${bot.id}`, action: 'conflict', reason: 'skills/<id> exists but is not a real directory' });
-    }
-  }
+  if (markerSymlink) addConflict(markerRelative, 'target is a symlink; refusing to write through it');
+  else if (markerEntry && !markerEntry.isFile()) addConflict(markerRelative, 'target exists but is not a regular file');
   const markerFiles = Object.fromEntries([...desired.keys()].map((relative) => [relative, bot.version]));
   const markerContent = installMarker(bot, markerFiles);
-  if (markerCurrent !== markerContent) {
+  if (!markerSymlink && (!markerEntry || markerEntry.isFile()) && markerCurrent !== markerContent) {
     // Ignore timestamp differences when planning.
     let same = false;
     if (markerCurrent) {
@@ -184,13 +235,14 @@ export async function seedOrcaBot({
   dryRun = false,
   allowRoleMismatch = false,
   backupRoot = path.join(os.homedir(), '.orca', 'orca-bots-backups'),
+  repoRoot = adapterRepoRoot,
 }) {
-  const plan = await planOrcaSeed({ bot, artifactTypes, botHome, force, allowRoleMismatch });
+  const plan = await planOrcaSeed({ bot, artifactTypes, botHome, force, allowRoleMismatch, repoRoot });
+  if (dryRun) return { ...plan, dryRun: true, backups: [] };
   if (plan.hasConflicts) {
     const conflicts = plan.files.filter((file) => file.action === 'conflict').map((file) => `${file.relative}: ${file.reason ?? 'conflict'}`);
     throw new Error(`Seed conflicts in ${botHome}:\n${conflicts.join('\n')}`);
   }
-  if (dryRun) return { ...plan, dryRun: true, backups: [] };
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
   // target.id comes from Orca's bot.json; sanitize it before using as a path segment.
   const backupBotDir = plan.target.id.replace(/[^A-Za-z0-9._-]+/g, '-');

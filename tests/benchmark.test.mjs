@@ -24,8 +24,13 @@ const task = JSON.parse(await readFile(taskPath, 'utf8'));
 const now = new Date().toISOString();
 task.updatedAt = now;
 task.roles = ['product-manager'];
-task.status = 'awaiting_approval';
-task.outcome = 'awaiting_approval';
+if (process.env.MOCK_IN_PROGRESS === '1') {
+  task.status = 'in_progress';
+  delete task.outcome;
+} else {
+  task.status = 'awaiting_approval';
+  task.outcome = 'awaiting_approval';
+}
 task.artifactIds = [];
 task.approvalIds = [];
 for (const type of required) {
@@ -34,10 +39,10 @@ for (const type of required) {
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, 'meta.json'), JSON.stringify({
     schemaVersion: '1.0', id, taskId: task.id, type, title: 'Synthetic ' + type,
-    authorBot: 'product-manager', status: 'accepted', createdAt: now, updatedAt: now,
+    authorBot: 'product-manager', status: process.env.MOCK_DRAFT === '1' ? 'draft' : 'accepted', createdAt: now, updatedAt: now,
     summary: 'Synthetic benchmark artifact for ' + type + '.',
     inputArtifacts: [], decisions: [], risks: [], openQuestions: [],
-    evidence: [{ kind: 'inspection', description: 'Synthetic fixture evidence', reference: 'fixture' }]
+    evidence: process.env.MOCK_NO_EVIDENCE === '1' ? [] : [{ kind: 'inspection', description: 'Synthetic fixture evidence', reference: 'fixture' }]
   }, null, 2));
   const sections = byType.get(type).requiredSections.map((section) => '## ' + section + '\\n\\nSynthetic content.').join('\\n\\n');
   await writeFile(path.join(dir, 'content.md'), sections);
@@ -111,6 +116,42 @@ test('benchmark runner does not count rejected approvals as gate records', async
     });
     assert.equal(report.passed, false);
     assert.ok(report.assertions.some((item) => item.name === 'gate-records-present' && !item.pass));
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+
+test('benchmark runner rejects drafts, artifacts without evidence and unfinished tasks', async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), 'orca-bots-bench-test-'));
+  try {
+    const script = path.join(temp, 'mock-benchmark-agent.mjs');
+    await writeFile(script, mockBenchmarkAgent);
+    const draft = await runBenchmark({
+      root,
+      benchmarkId: 'bugfix',
+      command: `MOCK_DRAFT=1 node "${script}"`,
+    });
+    assert.equal(draft.passed, false);
+    assert.ok(draft.assertions.some((item) => item.name === 'required-artifacts-accepted' && !item.pass));
+    assert.equal(draft.metrics.acceptancePassRate, 0);
+
+    const noEvidence = await runBenchmark({
+      root,
+      benchmarkId: 'bugfix',
+      command: `MOCK_NO_EVIDENCE=1 node "${script}"`,
+    });
+    assert.equal(noEvidence.passed, false);
+    assert.ok(noEvidence.assertions.some((item) => item.name === 'required-artifacts-evidenced' && !item.pass));
+    assert.equal(noEvidence.metrics.evidenceCompletenessRate, 0);
+
+    const unfinished = await runBenchmark({
+      root,
+      benchmarkId: 'bugfix',
+      command: `MOCK_IN_PROGRESS=1 node "${script}"`,
+    });
+    assert.equal(unfinished.passed, false);
+    assert.ok(unfinished.assertions.some((item) => item.name === 'task-outcome-terminal' && !item.pass));
   } finally {
     await rm(temp, { recursive: true, force: true });
   }

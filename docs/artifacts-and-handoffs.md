@@ -36,11 +36,13 @@ Optional `outcome` records protocol-level evaluation results:
 `completed`, `needs_input`, `awaiting_approval`, `escalated`, `refused`,
 `handed_off`. Evaluation scenarios expect a matching outcome.
 
-If `strictTriggers` is non-empty, `profile` must be `strict`. `workflow`,
-`roles`, `productOwner` and `deliveryOwner` references must be known workflow
-or bot ids (or `human` where allowed). Optional `skippedRoles` entries
+If `strictTriggers` is non-empty, `profile` must be `strict` and every trigger
+must come from `config/profiles.json#strictTriggers`. `workflow`, `roles`,
+`productOwner` and `deliveryOwner` references must be known workflow or bot ids
+(or `human` where allowed). Optional `skippedRoles` entries
 `{ "role": "<bot-id>", "rationale": "..." }` document skipped planned roles in
-`balanced`/`fast`; `strict` tasks must not list `skippedRoles`.
+`balanced`/`fast`; `strict` tasks must not list `skippedRoles`. A skipped role
+must appear in `task.roles` and cannot be the owner of a required workflow step.
 
 ## Artifact metadata (`meta.json`)
 
@@ -90,9 +92,10 @@ Schema: `schemas/artifact.schema.json`.
 ```
 
 Artifact statuses: `draft`, `in_review`, `accepted`, `superseded`, `blocked`.
-Use `supersedes` when replacing an older accepted artifact. Every risk has
-`low|medium|high|critical` severity and a mitigation. Every open question names
-an owner and whether it blocks progress.
+Use `supersedes` when replacing an older accepted artifact: the target must
+exist in the same task, cannot be the artifact itself, and must have status
+`superseded`. Every risk has `low|medium|high|critical` severity and a
+mitigation. Every open question names an owner and whether it blocks progress.
 
 ### Artifact content (`content.md`)
 
@@ -172,18 +175,19 @@ hard-to-reverse action requires a record before execution.
 ```
 
 When approved or rejected, `approver`, `decidedAt`, `decisionScope` and
-`evidence` are required. `approver` must identify a named human (not the
-generic `human` actor, not a bot role id, and not the same as `requestedBy`);
-requesters and bots cannot self-approve. Approved records must state exactly
-what was approved; changed commands need a new approval. Action type keys come
-from `config/permissions.json` (`approvalActionTypes` and
-`humanOnlyDecisionTypes`).
+`evidence` are required. `approver` must use the named human identifier format
+`human:<name>` (not the generic `human` actor, not a bot role id, and not the
+same as `requestedBy`); requesters and bots cannot self-approve. Approved
+records must state exactly what was approved; changed commands need a new
+approval. Action type keys come from `config/permissions.json`
+(`approvalActionTypes` and `humanOnlyDecisionTypes`).
 
-Every artifact folder present under `artifacts/` must be listed in
-`task.json#artifactIds`; `inputArtifacts` and handoff `artifactRefs` may refer
-to any registered artifact regardless of alphabetical or listing order. Task
-`workflow`, `roles`, `productOwner`, `deliveryOwner`, artifact `authorBot` and
-handoff `from`/`to` values must reference known bot roles or `human`.
+Every artifact folder under `artifacts/`, and every handoff or approval file
+under `handoffs/` or `approvals/`, must be listed in `task.json#artifactIds`,
+`handoffIds` and `approvalIds`; `inputArtifacts` and handoff `artifactRefs` may
+refer to any registered artifact regardless of alphabetical or listing order.
+Task `workflow`, `roles`, `productOwner`, `deliveryOwner`, artifact `authorBot`
+and handoff `from`/`to` values must reference known bot roles or `human`.
 
 ## Validating a task
 
@@ -193,5 +197,8 @@ node bin/orca-bots.mjs task check .orca-bots/tasks/<task-id>
 
 The checker verifies task/artifact/handoff/approval schemas, IDs, required
 Markdown headings, artifact and handoff references, action type keys, pending
-approval counts and `done` invariants (accepted/superseded artifacts, no pending
-approvals, outcome consistency).
+approval counts and `done` invariants: accepted/superseded artifact statuses,
+no pending approvals, outcome consistency, every required workflow step output
+present as an `accepted` artifact, and every unconditional approval or
+human-decision gate on an active workflow step carrying an `approved` record
+with a `human:<name>` approver.

@@ -32,7 +32,7 @@ export function renderOrcaSoul(bot) {
   lines.push('## Orca runtime');
   lines.push('');
   lines.push('- I run as an Orca bot in my home folder. Code work belongs in Orca workers or worktrees; do not edit shared main branches directly.');
-  lines.push('- Task artifacts, handoffs and approvals live under `.orca-bots/tasks/<task-id>/` in the assigned project workspace, following the schemas in the orca-bots repository.');
+  lines.push(`- Task artifacts, handoffs and approvals live under \`.orca-bots/tasks/<task-id>/\` in the assigned project workspace, following the schemas, workspace guide and workflow templates bundled in \`skills/${bot.id}/references/\`.`);
   lines.push('- Other registered bots can be found with `orca bot list`. The product manager and delivery manager coordinate peers with `orca orchestration send --to bot:<name> --type handoff|question ...` and read responses through Orca mail; `status` never wakes the other bot.');
   lines.push('- Before any shared, external or hard-to-reverse action, request approval with command, impact and rollback, and wait for a recorded human decision.');
   lines.push('');

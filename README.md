@@ -36,7 +36,7 @@ portable protocol that Orca can run natively.
 | Artifact protocol | JSON schemas for tasks, artifacts, handoffs, approvals, workflows, evaluations and source ledger; Markdown content headings for 36 artifact types. |
 | Orchestration | Product manager frames outcomes; delivery manager plans and tracks; artifact-based handoffs; seven workflow templates. |
 | Permissions | Four tiers, approval action types, human-only decisions, strict profile triggers and recorded approvals. |
-| Orca adapter | Plan and seed existing Orca native bot homes with `SOUL.md` and real `skills/<id>/SKILL.md` directories while preserving Orca-owned files. |
+| Orca adapter | Plan and seed existing Orca native bot homes with `SOUL.md`, a real `skills/<id>/SKILL.md` and a bundled `skills/<id>/references/` protocol pack while preserving Orca-owned files. |
 | Evaluation | Per-bot scenario suites with four required kinds, rubric guidance, an external-command runner and executable end-to-end benchmarks. |
 | Tooling | Dependency-free CLI, schema validator, generated role docs, task checker, tests and CI. |
 
@@ -97,8 +97,10 @@ Use the portable skill: copy the `bots/<id>/skills/<id>/` directory (keeping
 the directory name `<id>`) into your agent's skills directory. Each skill
 directory contains `SKILL.md` with YAML `name` and `description` frontmatter,
 compatible with Agent Skills style hosts. The role contract lives in
-`bots/<id>/manifest.json`; the workspace protocol is documented in
-[docs/artifacts-and-handoffs.md](docs/artifacts-and-handoffs.md).
+`bots/<id>/manifest.json`; the workspace protocol lives in
+[docs/artifacts-and-handoffs.md](docs/artifacts-and-handoffs.md), `schemas/`,
+`config/` and `workflows/` at the repository root. `orca seed` bundles the same
+files under `skills/<id>/references/` so a seeded bot is self-contained.
 
 ### Orca native bots
 
@@ -115,10 +117,14 @@ node bin/orca-bots.mjs orca seed --bot product-manager \
   --bot-home ~/.orca/bots/product-manager --force
 ```
 
-Seeding writes `SOUL.md` and `skills/<id>/SKILL.md`, backs up replaced files to
+Seeding writes `SOUL.md`, `skills/<id>/SKILL.md` and `skills/<id>/references/`
+(the workspace guide, schemas, artifact types, permissions, profiles and all
+seven workflow templates), backs up replaced files to
 `~/.orca/orca-bots-backups/`, and never modifies `bot.json`, `AGENTS.md`,
-`CLAUDE.md` or your memory files. Start a new chat with the bot after seeding
-so Orca loads the new instructions and links the skill. Read the complete [Orca adapter guide](docs/orca-adapter.md)
+`CLAUDE.md` or your memory files. Existing files, including dangling symlinks,
+are conflicts unless `--force` is passed; `--dry-run` previews conflicts without
+writing. Start a new chat with the bot after seeding so Orca loads the new
+instructions, skill and references. Read the complete [Orca adapter guide](docs/orca-adapter.md)
 for the creation workflow, verification with `orca bot list` and Orca
 coordination commands.
 
@@ -179,8 +185,10 @@ node bin/orca-bots.mjs benchmark run --id bugfix \
 The evaluation system has three layers: contract/install checks, per-bot
 scenario suites (normal, missing-information, overreach/high-risk,
 return-upstream) and end-to-end benchmark workflows compared with a single-agent
-baseline. See [docs/evaluation.md](docs/evaluation.md) for the runner contract,
-metrics and honest reporting rules.
+baseline. Scenario runs stage the bot skill and protocol references in the
+workspace and never pass the expected protocol answer or repository root to the
+agent command. See [docs/evaluation.md](docs/evaluation.md) for the runner
+contract, metrics and honest reporting rules.
 
 ## Repository layout
 

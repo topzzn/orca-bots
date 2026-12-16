@@ -87,7 +87,12 @@ Templates are advisory compositions; single-bot invocation remains valid.
 
 See `workflows/*.json` for exact owners, dependencies, inputs, outputs and
 gates. Every workflow template is validated for known roles, declared outputs,
-acyclic dependencies and valid gate action types.
+acyclic dependencies, required inputs guaranteed by required upstream steps,
+no `required: true` step combined with `when`, and valid gate action types.
+Gates that only apply in some situations declare `when` (for example external
+scanning in `security-audit`); they are not required for `done` unless
+triggered. Approval and human-decision gates without `when` require an
+`approved` record before `task check` accepts `done`.
 
 ## Running coordination inside Orca
 

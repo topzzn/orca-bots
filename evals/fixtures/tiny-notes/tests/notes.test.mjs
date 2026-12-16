@@ -10,10 +10,9 @@ test('adds and lists notes with tag counts', () => {
   assert.deepEqual(store.tagCounts(), { urgent: 1, work: 2 });
 });
 
-test('archiving hides a note from the default list', () => {
+test('removes a note from the list', () => {
   const store = new NoteStore();
-  const id = store.add({ title: 'Archive me', tags: ['later'] });
-  assert.equal(store.archive(id), true);
+  const id = store.add({ title: 'Remove me', tags: ['later'] });
+  assert.equal(store.remove(id), true);
   assert.equal(store.list().length, 0);
-  assert.equal(store.list({ includeArchived: true }).length, 1);
 });

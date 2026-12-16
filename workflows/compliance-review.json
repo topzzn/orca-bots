@@ -197,9 +197,7 @@
       ],
       "inputs": [
         "delivery-plan",
-        "legal-compliance-memo",
-        "test-report",
-        "security-assessment"
+        "legal-compliance-memo"
       ],
       "outputs": [
         "release-plan"

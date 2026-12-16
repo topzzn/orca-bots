@@ -133,3 +133,33 @@ test('validator rejects eval approval action types a bot has not declared', asyn
   const issues = await validateRepo(ctx);
   assert.ok(issues.some((item) => item.message.includes('approval actionType "contract-sign" is not declared in bot permissions')));
 });
+
+test('validator rejects required steps fed by optional producers and required+when steps', async () => {
+  let ctx = await loadRepo(root);
+  let taskWorkflow = ctx.workflows.find((entry) => entry.data.id === 'feature-iteration').data;
+  taskWorkflow.steps.find((step) => step.id === 'ux').inputs.push('user-research-report');
+  let issues = await validateRepo(ctx);
+  assert.ok(
+    issues.some((item) => item.message.includes('required step ux input "user-research-report" is only produced by optional step(s) research')),
+  );
+
+  ctx = await loadRepo(root);
+  taskWorkflow = ctx.workflows.find((entry) => entry.data.id === 'bugfix').data;
+  taskWorkflow.steps.find((step) => step.id === 'notes').when = 'Conditional text should be rejected here.';
+  issues = await validateRepo(ctx);
+  assert.ok(issues.some((item) => item.message.includes('step notes cannot be both required and conditional (when)')));
+});
+
+test('validator rejects conditional benchmark gates and approval gates without actions', async () => {
+  let ctx = await loadRepo(root);
+  const bench = ctx.benchmarks.benchmarks.find((item) => item.id === 'security-audit');
+  bench.gateActions.push('security-scan-external');
+  let issues = await validateRepo(ctx);
+  assert.ok(issues.some((item) => item.message.includes('must be an unconditional approval or human-decision gate')));
+
+  ctx = await loadRepo(root);
+  const workflow = ctx.workflows.find((entry) => entry.data.id === 'new-product-0-to-1').data;
+  delete workflow.steps.find((step) => step.id === 'frame').gates[0].action;
+  issues = await validateRepo(ctx);
+  assert.ok(issues.some((item) => item.message.includes('human-decision gate must declare an action')));
+});

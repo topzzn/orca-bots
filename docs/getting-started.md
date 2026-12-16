@@ -112,7 +112,10 @@ node bin/orca-bots.mjs orca seed --bot product-manager \
 orca bot list
 ```
 
-See [orca-adapter.md](orca-adapter.md) for what is written, backups, limits and
+Seeding writes `SOUL.md`, `skills/<id>/SKILL.md` and a bundled
+`skills/<id>/references/` protocol pack (schemas, workspace guide, config and
+workflow templates). `--dry-run` previews conflicts without writing. See
+[orca-adapter.md](orca-adapter.md) for what is written, backups, limits and
 Orca coordination commands.
 
 ## 6. Run scenario evaluations
@@ -126,11 +129,13 @@ node bin/orca-bots.mjs eval run --bot product-manager \
   --command 'node /path/to/your-agent-runner.mjs'
 ```
 
-The runner sets `ORCA_BOTS_EVAL_PROMPT`, `ORCA_BOTS_EVAL_CONTEXT_FILE`,
-`ORCA_BOTS_TASK_DIR` and related environment variables in a temporary
-workspace. It asserts the expected outcome/status, artifact sections, handoff
-and pending approval records, then prints JSON with rubric items for manual or
-judge review. End-to-end benchmarks run through
+The runner stages the role skill and protocol references in a temporary
+workspace and sets `ORCA_BOTS_EVAL_PROMPT`, `ORCA_BOTS_EVAL_CONTEXT_FILE`,
+`ORCA_BOTS_TASK_DIR`, `ORCA_BOTS_EVAL_SKILL_DIR` and related environment
+variables; it does not expose the expected answer or repository root. It
+asserts the expected outcome/status, artifact sections, handoff and pending
+approval records, then prints JSON with rubric items for manual or judge
+review. End-to-end benchmarks run through
 `node bin/orca-bots.mjs benchmark run --id bugfix --command '<agent command>'`.
 See [evaluation.md](evaluation.md).
 

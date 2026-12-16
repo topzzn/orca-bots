@@ -25,7 +25,8 @@
         {
           "type": "approval",
           "description": "Active scanning or external target testing requires explicit human authorization.",
-          "action": "security-scan-external"
+          "action": "security-scan-external",
+          "when": "Active scanning or external target testing is requested; a local read-only review does not require it."
         }
       ]
     },

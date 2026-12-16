@@ -45,14 +45,19 @@ For each bot, from `bots/<id>/manifest.json` and the generated skill:
    summary and Orca runtime coordination notes. It tells the bot to load
    `skills/<id>/SKILL.md`.
 2. **`skills/<id>/SKILL.md`**: the same portable skill generated from the
-   manifest, as a real directory inside the Orca bot home.
-3. **`.orca-bots-install.json`**: adapter ownership marker recording bot id,
+   manifest, as a real directory inside the Orca bot home. It includes the
+   workflow template index and points to the bundled references.
+3. **`skills/<id>/references/`**: a self-contained protocol pack copied from
+   the repository: `docs/artifacts-and-handoffs.md`, every `schemas/*.schema.json`,
+   `config/artifact-types.json`, `config/permissions.json`,
+   `config/profiles.json` and every `workflows/*.json`. A seeded bot can follow
+   the task contract and workflow templates without access to this repository.
+4. **`.orca-bots-install.json`**: adapter ownership marker recording bot id,
    managed file paths and bot version. It is not used by Orca for bot operation
    and is restored from the same backup/rollback path as other replaced files.
 
-For each bot, the full role contract stays in this repository (`ROLE.md`,
-`manifest.json` and `evals.json`). The Orca bot can read it from a project or
-the repository checkout if deeper detail is needed.
+For each bot, the full role charter (`ROLE.md`), `manifest.json` and
+`evals.json` stay in this repository.
 
 ## Installation workflow
 
@@ -64,7 +69,9 @@ node bin/orca-bots.mjs orca plan
 
 `orca plan` scans `~/.orca/bots` for folders containing `bot.json` and matches
 by exact manifest role name (or folder equal to the bot id). It prints planned
-file changes, conflicts and seed commands. For unmatched roles it prints an
+file changes, conflicts and seed commands, and exits 0 whenever a plan is
+produced (conflicts are reported in the output). `orca seed` exits non-zero on
+conflicts unless `--force` is passed. For unmatched roles it prints an
 `orca bot create --offer ...` command that can be run from an existing Orca bot
 chat to ask the owner to create that bot; the owner can also create bots
 directly in Orca's GUI. Creation always requires owner acceptance.
@@ -117,8 +124,11 @@ Behavior:
   folder name alone is not enough. If you deliberately renamed or repurposed a
   dedicated bot home, pass `--allow-role-mismatch` after verifying that the
   target is safe to overwrite.
-- Writes `SOUL.md`, `skills/<id>/SKILL.md` and `.orca-bots-install.json` only if
-  changed.
+- `--dry-run` returns the complete plan (including conflicts) and writes
+  nothing; conflicts are reported in the output. A real seed still refuses to
+  write while conflicts exist.
+- Writes `SOUL.md`, `skills/<id>/SKILL.md`, `skills/<id>/references/` and
+  `.orca-bots-install.json` only if changed.
 - If a target file exists and differs, without `--force` the command reports a
   conflict and writes nothing; with `--force`, every replaced file (including
   the adapter marker) is first copied to
@@ -129,10 +139,13 @@ Behavior:
   from this run are removed or restored from backup, and newly created empty
   directories are cleaned up.
 - Never modifies `bot.json`, `AGENTS.md`, `CLAUDE.md`, `MEMORY.md`, `memory/`,
-  `import/` or existing symlinks. It does not delete user skills.
-- Re-running with unchanged content is a no-op. If `skills/` is a symlink or
-  non-directory, or a skill path is a symlink or non-directory, it fails with a
-  clear error instead of overwriting.
+  `import/` or existing symlinks, including dangling symlinks. Symlinks are
+  detected with `lstat`, and any symlink or non-directory on a target path or
+  its ancestor chain below the bot home is treated as a conflict even with
+  `--force`. It does not delete user skills.
+- Re-running with unchanged content is a no-op. If `skills/`, `skills/<id>/`,
+  `skills/<id>/references/`, any managed file or the marker is a symlink or
+  non-directory, it reports a conflict instead of writing through it.
 - Seeding updates files on disk. Orca starts a Home Chat automatically when
   the owner creates a bot, so that already-running Home Chat keeps the
   instructions and skill links from its session start. Reset it (or start a
@@ -194,6 +207,7 @@ orca bot item list --all
 | --- | --- |
 | `bots/<id>/manifest.json` | Source for generated `SOUL.md` and skill; not copied verbatim into bot home |
 | `bots/<id>/skills/<id>/SKILL.md` | `${botHome}/skills/<id>/SKILL.md` (real directory) |
+| `docs/`, `schemas/`, `config/`, `workflows/` protocol pack | `${botHome}/skills/<id>/references/` |
 | Task workspace | `.orca-bots/tasks/<task-id>/` in the project workspace or a worker worktree |
 | Handoff | `handoffs/<id>.json` + `orca orchestration send --type handoff|question` |
 | Approval | `approvals/<id>.json` + human confirmation; Orca permission rules where enforceable |

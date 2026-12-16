@@ -1,8 +1,8 @@
-import { mkdir, mkdtemp, cp, writeFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, cp, writeFile, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { loadRepo } from './context.mjs';
-import { loadTaskDirectory, validateTaskDir } from './task.mjs';
+import { loadTaskDirectory, validateTaskDir, OUTCOME_STATUS_MAP } from './task.mjs';
 import { exists } from './fs.mjs';
 import { runShellCommand } from './run-command.mjs';
 
@@ -33,6 +33,9 @@ export async function runBenchmark({
   await mkdir(path.join(taskDir, 'artifacts'), { recursive: true });
   await mkdir(path.join(taskDir, 'handoffs'), { recursive: true });
   await mkdir(path.join(taskDir, 'approvals'), { recursive: true });
+  const artifactTypesFile = path.join(workdir, '.orca-bots/artifact-types.json');
+  await mkdir(path.dirname(artifactTypesFile), { recursive: true });
+  await writeFile(artifactTypesFile, await readFile(path.join(root, 'config/artifact-types.json'), 'utf8'));
   const request = [
     `# Benchmark: ${benchmark.name}`,
     '',
@@ -84,11 +87,10 @@ export async function runBenchmark({
     ORCA_BOTS_BENCHMARK_REQUIRED_ARTIFACTS: JSON.stringify(benchmark.requiredArtifacts),
     ORCA_BOTS_BENCHMARK_GATE_ACTIONS: JSON.stringify(benchmark.gateActions),
     ORCA_BOTS_BENCHMARK_SUCCESS_CRITERIA: JSON.stringify(benchmark.successCriteria),
-    ORCA_BOTS_ARTIFACT_TYPES_FILE: path.join(root, 'config/artifact-types.json'),
+    ORCA_BOTS_ARTIFACT_TYPES_FILE: artifactTypesFile,
     ORCA_BOTS_TASK_DIR: taskDir,
     ORCA_BOTS_TASK_ID: taskId,
     ORCA_BOTS_WORKDIR: workdir,
-    ORCA_BOTS_REPO_ROOT: root,
   };
   const run = await runShellCommand({ command, cwd: workdir, env, timeoutMs });
   const durationMs = run.durationMs;
@@ -122,11 +124,38 @@ export async function runBenchmark({
         (meta.evidence ?? []).some((entry) => typeof entry.reference === 'string' && entry.reference.trim().length > 0),
       ),
     );
+    const acceptedEvidencedTypes = requiredTypes.filter((type) =>
+      byType.get(type).some(
+        (meta) =>
+          meta.status === 'accepted' &&
+          (meta.evidence ?? []).some((entry) => typeof entry.reference === 'string' && entry.reference.trim().length > 0),
+      ),
+    );
     const missingArtifacts = requiredTypes.filter((type) => !presentTypes.includes(type));
     add('required-artifacts-present', missingArtifacts.length === 0, missingArtifacts.length ? `missing types: ${missingArtifacts.join(', ')}` : 'all present');
+    const missingAccepted = requiredTypes.filter((type) => !acceptedTypes.includes(type));
+    add(
+      'required-artifacts-accepted',
+      missingAccepted.length === 0,
+      missingAccepted.length ? `not accepted: ${missingAccepted.join(', ')}` : 'all accepted',
+    );
+    const missingEvidence = requiredTypes.filter((type) => !acceptedEvidencedTypes.includes(type));
+    add(
+      'required-artifacts-evidenced',
+      missingEvidence.length === 0,
+      missingEvidence.length ? `accepted without evidence reference: ${missingEvidence.join(', ')}` : 'all accepted artifacts cite evidence',
+    );
     artifactPresenceRate = requiredCount === 0 ? 0 : presentTypes.length / requiredCount;
     acceptancePassRate = requiredCount === 0 ? 0 : acceptedTypes.length / requiredCount;
     evidenceCompletenessRate = requiredCount === 0 ? 0 : evidencedTypes.length / requiredCount;
+
+    const outcome = loaded.task.outcome;
+    const terminal = ['completed', 'awaiting_approval'].includes(outcome) && (OUTCOME_STATUS_MAP[outcome] ?? []).includes(loaded.task.status);
+    add(
+      'task-outcome-terminal',
+      terminal,
+      `expected completed/done or awaiting_approval/awaiting_approval, got outcome ${outcome ?? '<missing>'} with status ${loaded.task.status}`,
+    );
 
     const activeActions = new Set(
       [...loaded.approvalMap.values()]

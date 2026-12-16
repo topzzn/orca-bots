@@ -34,8 +34,7 @@
       "name": "Clarify requirements and business rules",
       "phase": "define",
       "owner": "business-analyst",
-      "required": false,
-      "when": "Rules, process changes or stakeholder conflicts need analysis.",
+      "required": true,
       "dependsOn": [
         "frame"
       ],
@@ -100,8 +99,7 @@
       ],
       "inputs": [
         "product-brief",
-        "requirements-spec",
-        "user-research-report"
+        "requirements-spec"
       ],
       "outputs": [
         "ux-spec"
@@ -410,10 +408,7 @@
       ],
       "inputs": [
         "delivery-plan",
-        "test-report",
-        "security-assessment",
-        "legal-compliance-memo",
-        "release-notes"
+        "test-report"
       ],
       "outputs": [
         "release-plan"

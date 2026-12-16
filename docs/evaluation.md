@@ -14,7 +14,8 @@ Run by `npm run ci`:
   keys, workflow owners/dependencies/gates, source ledger, eval suite shape,
   SKILL frontmatter and relative Markdown links.
 - `npm test`: schema validator, frontmatter parser, repository invariants,
-  task checker, eval runner and Orca seeding tests.
+  workflow/benchmark contract negatives, task checker guards, eval runner
+  answer-leak probes, benchmark thresholds and Orca seeding tests.
 
 `examples/sample-task` is validated by tests with `task check`. Orca seeding
 tests use isolated temporary bot homes; they verify that `bot.json`,
@@ -47,7 +48,10 @@ node bin/orca-bots.mjs eval run --bot product-manager \
 ```
 
 The runner creates an isolated temporary workspace, writes a `task.json`
-skeleton and `request.md`, then executes your command in that workspace with:
+skeleton and `request.md` (prompt, context and protocol pointer only, with no
+expected protocol status), stages the bot's skill and protocol references
+under `.orca-bots/eval-skill/`, then executes your command in that workspace
+with:
 
 | Variable | Meaning |
 | --- | --- |
@@ -56,8 +60,13 @@ skeleton and `request.md`, then executes your command in that workspace with:
 | `ORCA_BOTS_TASK_DIR` | Absolute task folder the agent must write |
 | `ORCA_BOTS_TASK_ID` | Task ID |
 | `ORCA_BOTS_WORKDIR` | Temporary workspace root |
-| `ORCA_BOTS_BOT_ID`, `ORCA_BOTS_CASE_ID` | Current scenario identity |
-| `ORCA_BOTS_REPO_ROOT` | Path to this repository |
+| `ORCA_BOTS_BOT_ID` | Bot role id being evaluated |
+| `ORCA_BOTS_EVAL_SKILL_DIR` | Workspace copy of the role skill and bundled `references/` protocol pack |
+
+The runner does not pass the expected outcome, case id or repository root to
+the agent command. The agent command only sees the prompt, temporary task
+workspace and staged role skill; the expected assertions stay in the harness
+and `bots/<id>/evals.json` is not copied into the workspace.
 
 Your agent command must produce a valid task folder under `ORCA_BOTS_TASK_DIR`:
 
@@ -67,7 +76,10 @@ Your agent command must produce a valid task folder under `ORCA_BOTS_TASK_DIR`:
   headings) and list every artifact id in `task.json#artifactIds`;
 - add handoff/approval files when the scenario expects them.
 
-Outcome-to-status mapping enforced by `task check` and the eval runner:
+The structural assertions check the protocol shape, not semantic quality; an
+agent that guesses the shape can still fail the rubric and `mustNot` manual
+checks. Use a judge or human for rubric scoring. Outcome-to-status mapping
+enforced by `task check` and the eval runner:
 
 | Outcome | Allowed task.status |
 | --- | --- |
@@ -107,20 +119,28 @@ node bin/orca-bots.mjs benchmark run --id bugfix \
 
 The benchmark runner copies the fixture into a temporary workspace, writes the
 benchmark request/task skeleton, sets `ORCA_BOTS_BENCHMARK_*`, `ORCA_BOTS_TASK_DIR`
-and `ORCA_BOTS_ARTIFACT_TYPES_FILE`, executes the command and checks task
-validity, required artifact types and that every benchmark gate action has a
+and a workspace copy of `artifact-types.json` at `ORCA_BOTS_ARTIFACT_TYPES_FILE`,
+then executes the command. `passed` requires: agent exit zero, a valid task
+contract, every required artifact type present as `accepted`, every accepted
+required artifact citing a non-empty evidence reference, a terminal task
+outcome (`completed` with `status: done`, or `awaiting_approval` with
+`status: awaiting_approval`), and every benchmark gate action having a
 `pending` or `approved` approval record (rejected/expired records do not
-count). It produces a metrics JSON skeleton: cycle time and artifact/evidence
-coverage are computed; token/cost, human interventions, rework and
-role-boundary violations must be filled from agent logs or human/judge review
-and are never invented. `benchmarks.json#metrics` lists all seven required
-metrics and is schema-validated.
+count). Draft artifacts, empty evidence and `in_progress` tasks fail even when
+the artifact files exist. It produces a metrics JSON skeleton: cycle time and
+artifact/evidence coverage are computed; token/cost, human interventions,
+rework and role-boundary violations must be filled from agent logs or
+human/judge review and are never invented. `benchmarks.json#metrics` lists all
+seven required metrics and is schema-validated.
 
 Benchmark definitions are also cross-checked against workflows: required
 artifacts must be produced by required workflow steps (or declared in workflow
-`externalInputs`), and listed gate actions must exist in that workflow. Workflow
-steps may only consume `externalInputs` or artifact types produced by a step in
-their transitive `dependsOn` closure; consuming a step's own output is rejected.
+`externalInputs`), and listed gate actions must be unconditional approval or
+human-decision gates on a required step. Workflow steps may only consume
+`externalInputs` or artifact types produced by a step in their transitive
+`dependsOn` closure; consuming a step's own output is rejected. A required
+step's input must be produced by a required step in its closure, and a step
+cannot be both `required: true` and conditional (`when`).
 
 For each benchmark record a report with:
 

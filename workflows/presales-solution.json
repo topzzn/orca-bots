@@ -130,9 +130,7 @@
       "inputs": [
         "task-brief",
         "presales-proposal",
-        "business-case",
-        "privacy-assessment",
-        "security-assessment"
+        "business-case"
       ],
       "outputs": [
         "legal-compliance-memo"
@@ -165,8 +163,6 @@
         "business-case",
         "architecture-decision-record",
         "delivery-plan",
-        "security-assessment",
-        "privacy-assessment",
         "legal-compliance-memo"
       ],
       "outputs": [

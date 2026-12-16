@@ -96,7 +96,7 @@ node bin/orca-bots.mjs orca seed --bot product-manager \
   --bot-home ~/.orca/bots/product-manager --force
 ```
 
-seed 会写 `SOUL.md` 和 `skills/<id>/SKILL.md`，覆盖前备份到 `~/.orca/orca-bots-backups/`，绝不修改 `bot.json`、`AGENTS.md`、`CLAUDE.md` 和你的记忆文件。seed 完成后请在 Orca 中与该 bot 开始一个新聊天，新的 SOUL 和技能才会被加载并建立技能链接；已有聊天会保留启动时的旧指令。创建步骤、验证方法和 Orca 协同命令见 [Orca 适配器指南](docs/orca-adapter.md)。
+seed 会写 `SOUL.md`、`skills/<id>/SKILL.md` 和 `skills/<id>/references/`（包含工作区协议、Schema、产物类型、权限、档位和 7 个流程模板），覆盖前备份到 `~/.orca/orca-bots-backups/`，绝不修改 `bot.json`、`AGENTS.md`、`CLAUDE.md` 和你的记忆文件。已有文件（包括悬空符号链接）默认报冲突，需显式 `--force` 才覆盖；`--dry-run` 只预览冲突不写入。seed 完成后请在 Orca 中与该 bot 开始一个新聊天，新的 SOUL、技能和参考文件才会被加载并建立技能链接；已有聊天会保留启动时的旧指令。创建步骤、验证方法和 Orca 协同命令见 [Orca 适配器指南](docs/orca-adapter.md)。
 
 ## 角色库概览
 
@@ -134,7 +134,7 @@ node bin/orca-bots.mjs benchmark run --id bugfix \
   --command "<你的 agent 命令>"
 ```
 
-评测分三层：契约与安装检查、每个 bot 的四类场景评测、端到端流程基准对比。基准运行器会检查必需产物与审批门禁记录，并生成指标骨架；周期、token／费用、人工介入、返工、接受通过率、职责越界次数和证据完整性共七项指标的口径与如实报告要求见 [评测体系](docs/evaluation.md)。
+评测分三层：契约与安装检查、每个 bot 的四类场景评测、端到端流程基准对比。场景评测把角色技能与协议参考文件放进工作区，不向被测命令暴露期望答案或仓库路径。基准运行器要求必需产物为 accepted、带证据引用且任务达到终态（completed/done 或 awaiting_approval/awaiting_approval），并检查 pending/approved 审批门禁记录，然后生成指标骨架；周期、token／费用、人工介入、返工、接受通过率、职责越界次数和证据完整性共七项指标的口径与如实报告要求见 [评测体系](docs/evaluation.md)。
 
 ## 已知边界
 

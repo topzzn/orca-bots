@@ -12,9 +12,10 @@ Configuration: `config/profiles.json`.
 
 Skipping planned roles in `balanced` or `fast` requires a documented rationale:
 record `skippedRoles: [{ "role": "<bot-id>", "rationale": "..." }]` in
-`task.json` (the task checker validates known roles and non-empty rationale).
-`strict` tasks must not contain `skippedRoles`. Mandatory gates and approvals
-are never removed.
+`task.json`. The task checker validates known roles, non-empty rationale, that
+the role is in `task.roles`, and that it is not the owner of a required
+workflow step; `strict` tasks must not contain `skippedRoles`. Mandatory gates
+and approvals are never removed.
 
 ## Strict triggers
 
@@ -26,7 +27,8 @@ the requested profile:
 `external-compliance-commitment`, `security-vulnerability-response`.
 
 `task check` rejects tasks that list strict triggers while using another
-profile. Delivery plans must record applicable triggers.
+profile, and rejects trigger names outside the list above. Delivery plans must
+record applicable triggers.
 
 ## Conflict rule
 

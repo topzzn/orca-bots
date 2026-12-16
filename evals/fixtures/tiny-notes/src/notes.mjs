@@ -11,7 +11,7 @@ export class NoteStore {
     const id = `note-${this.#nextId}`;
     this.#nextId += 1;
     const uniqueTags = [...new Set(tags.map((tag) => tag.trim()).filter(Boolean))];
-    this.#notes.set(id, { id, title: title.trim(), body, tags: uniqueTags, archived: false });
+    this.#notes.set(id, { id, title: title.trim(), body, tags: uniqueTags });
     for (const tag of uniqueTags) {
       this.#tags.set(tag, (this.#tags.get(tag) ?? 0) + 1);
     }
@@ -26,15 +26,8 @@ export class NoteStore {
     return true;
   }
 
-  archive(id, archived = true) {
-    const note = this.#notes.get(id);
-    if (!note) return false;
-    note.archived = Boolean(archived);
-    return true;
-  }
-
-  list({ includeArchived = false } = {}) {
-    return [...this.#notes.values()].filter((note) => includeArchived || !note.archived);
+  list() {
+    return [...this.#notes.values()];
   }
 
   tagCounts() {

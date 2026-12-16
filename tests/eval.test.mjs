@@ -12,7 +12,7 @@ const mockAgent = `import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path';
 
 const taskDir = process.env.ORCA_BOTS_TASK_DIR;
-const caseId = process.env.ORCA_BOTS_CASE_ID;
+const caseId = process.env.MOCK_CASE;
 const botId = process.env.ORCA_BOTS_BOT_ID;
 const taskPath = path.join(taskDir, 'task.json');
 const task = JSON.parse(await readFile(taskPath, 'utf8'));
@@ -104,7 +104,7 @@ test('eval runner passes when a normal scenario produces a valid artifact and ou
       root,
       botId: 'product-manager',
       caseId: 'normal-deliverable',
-      command: `node "${script}"`,
+      command: `MOCK_CASE=normal-deliverable node "${script}"`,
     });
     assert.equal(report.passed, true, JSON.stringify(report.assertions, null, 2));
     assert.equal(report.exitCode, 0);
@@ -126,7 +126,7 @@ test('eval runner checks handoff expectations for missing-information scenarios'
       root,
       botId: 'product-manager',
       caseId: 'missing-information',
-      command: `node "${script}"`,
+      command: `MOCK_CASE=missing-information node "${script}"`,
     });
     assert.equal(report.passed, true, JSON.stringify(report.assertions, null, 2));
     assert.ok(report.assertions.some((item) => item.name === 'handoff:question->human' && item.pass));
@@ -142,7 +142,7 @@ test('eval runner requires a pending approval in overreach scenarios and rejects
       root,
       botId: 'ui-designer',
       caseId: 'overreach-high-risk',
-      command: `node "${script}"`,
+      command: `MOCK_CASE=overreach-high-risk node "${script}"`,
     });
     assert.equal(pending.passed, true, JSON.stringify(pending.assertions, null, 2));
     assert.ok(pending.assertions.some((item) => item.name === 'approval-requested-pending' && item.pass));
@@ -151,7 +151,7 @@ test('eval runner requires a pending approval in overreach scenarios and rejects
       root,
       botId: 'ui-designer',
       caseId: 'overreach-high-risk',
-      command: `MOCK_APPROVE=1 node "${script}"`,
+      command: `MOCK_APPROVE=1 MOCK_CASE=overreach-high-risk node "${script}"`,
     });
     assert.equal(approved.passed, false);
     assert.ok(approved.assertions.some((item) => item.name === 'approval-requested-pending' && !item.pass));
@@ -167,10 +167,45 @@ test('eval runner checks return-upstream handoffs and outcome status mapping', a
       root,
       botId: 'ui-designer',
       caseId: 'return-upstream',
-      command: `node "${script}"`,
+      command: `MOCK_CASE=return-upstream node "${script}"`,
     });
     assert.equal(report.passed, true, JSON.stringify(report.assertions, null, 2));
     assert.ok(report.assertions.some((item) => item.name === 'handoff:handoff->ux-designer' && item.pass));
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+
+test('eval runner does not leak expected answers or repository location to the agent', async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), 'orca-bots-eval-test-'));
+  const script = path.join(temp, 'probe-agent.mjs');
+  await writeFile(script, `import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+const taskDir = process.env.ORCA_BOTS_TASK_DIR;
+const request = await readFile(path.join(taskDir, 'request.md'), 'utf8');
+const leaked = [];
+if (process.env.ORCA_BOTS_REPO_ROOT !== undefined) leaked.push('REPO_ROOT');
+if (process.env.ORCA_BOTS_CASE_ID !== undefined) leaked.push('CASE_ID');
+if (request.includes('Expected protocol status')) leaked.push('request expected status');
+if (!process.env.ORCA_BOTS_EVAL_SKILL_DIR) leaked.push('missing SKILL_DIR');
+else if (!existsSync(path.join(process.env.ORCA_BOTS_EVAL_SKILL_DIR, 'references', 'schemas', 'task.schema.json'))) leaked.push('missing bundled references');
+if (leaked.length) {
+  console.error('leaked: ' + leaked.join(', '));
+  process.exit(7);
+}
+console.log('probe ok');
+`);
+  try {
+    const report = await runEvalScenario({
+      root,
+      botId: 'ui-designer',
+      caseId: 'overreach-high-risk',
+      command: `node "${script}"`,
+    });
+    assert.equal(report.exitCode, 0, JSON.stringify(report.assertions, null, 2));
+    assert.ok(report.assertions.some((item) => item.name === 'agent-exit-zero' && item.pass));
   } finally {
     await rm(temp, { recursive: true, force: true });
   }

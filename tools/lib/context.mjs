@@ -60,9 +60,10 @@ export async function loadRepo(root) {
 export function expectedGenerated(ctx) {
   const files = new Map();
   const manifests = ctx.bots.map((entry) => entry.manifest);
+  const workflowData = ctx.workflows.map((entry) => entry.data);
   for (const bot of manifests) {
     files.set(`bots/${bot.id}/ROLE.md`, renderRole(bot, ctx.config.artifactTypes));
-    files.set(`bots/${bot.id}/skills/${bot.id}/SKILL.md`, renderSkill(bot, ctx.config.artifactTypes));
+    files.set(`bots/${bot.id}/skills/${bot.id}/SKILL.md`, renderSkill(bot, ctx.config.artifactTypes, workflowData));
   }
   files.set('docs/roles.md', renderCatalog(manifests, ctx.config.artifactTypes));
   return files;
@@ -298,12 +299,17 @@ export async function validateRepo(ctx) {
     const deps = new Map();
     const inputs = new Map();
     const producers = new Map();
-    let gateActionSet = new Set();
+    const stepById = new Map(workflow.steps.map((step) => [step.id, step]));
+    const gateActionSet = new Set();
+    const requiredGateActions = new Set();
     for (const externalType of workflow.externalInputs ?? []) {
       if (!artifactTypes.has(externalType)) issue(issues, file, `externalInputs references unknown artifact type "${externalType}"`);
     }
     for (const step of workflow.steps) {
       if (!botIds.includes(step.owner)) issue(issues, file, `step ${step.id} has unknown owner "${step.owner}"`);
+      if (step.required && step.when) {
+        issue(issues, file, `step ${step.id} cannot be both required and conditional (when)`);
+      }
       const owner = bots.find((entry) => entry.manifest.id === step.owner)?.manifest;
       if (owner) {
         const owned = new Set(owner.outputs.map((output) => output.artifactType));
@@ -326,10 +332,17 @@ export async function validateRepo(ctx) {
         if (dependency === step.id) issue(issues, file, `step ${step.id} depends on itself`);
       }
       for (const gate of step.gates ?? []) {
+        const requiresApproval = gate.type === 'approval' || gate.type === 'human-decision';
+        if (requiresApproval && !gate.action) {
+          issue(issues, file, `step ${step.id} ${gate.type} gate must declare an action`);
+        }
         if (gate.action) {
           gateActionSet.add(gate.action);
           if (!approvalActions.has(gate.action)) {
             issue(issues, file, `step ${step.id} gate action "${gate.action}" is unknown`);
+          }
+          if (requiresApproval && step.required && !gate.when) {
+            requiredGateActions.add(gate.action);
           }
         }
       }
@@ -373,10 +386,21 @@ export async function validateRepo(ctx) {
           issue(issues, file, `step ${step.id} input "${inputType}" has no producer in workflow and is not listed in externalInputs`);
         } else if (!candidates.some((producer) => upstream.has(producer))) {
           issue(issues, file, `step ${step.id} input "${inputType}" is produced by ${candidates.join(', ')} but none is in its dependsOn closure`);
+        } else if (step.required) {
+          const guaranteed = candidates.some((producer) => upstream.has(producer) && stepById.get(producer).required);
+          if (!guaranteed) {
+            const optionalProducers = candidates.filter((producer) => upstream.has(producer)).join(', ');
+            issue(issues, file, `required step ${step.id} input "${inputType}" is only produced by optional step(s) ${optionalProducers}`);
+          }
         }
       }
     }
-    workflow._validation = { requiredOutputs: new Set(workflow.steps.filter((step) => step.required).flatMap((step) => step.outputs)), externalInputs: external, gateActions: gateActionSet };
+    workflow._validation = {
+      requiredOutputs: new Set(workflow.steps.filter((step) => step.required).flatMap((step) => step.outputs)),
+      externalInputs: external,
+      gateActions: gateActionSet,
+      requiredGateActions,
+    };
   }
 
   // End-to-end benchmark definitions
@@ -404,6 +428,8 @@ export async function validateRepo(ctx) {
           if (!approvalActions.has(action)) issue(issues, benchFile, `${bench.id}: unknown gate action "${action}"`);
           else if (workflow && !workflow._validation.gateActions.has(action)) {
             issue(issues, benchFile, `${bench.id}: gate action "${action}" is not configured in workflow "${bench.workflow}"`);
+          } else if (workflow && !workflow._validation.requiredGateActions.has(action)) {
+            issue(issues, benchFile, `${bench.id}: gate action "${action}" must be an unconditional approval or human-decision gate on a required step of workflow "${bench.workflow}"`);
           }
         }
         if (bench.fixture) {

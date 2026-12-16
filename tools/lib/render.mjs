@@ -148,7 +148,7 @@ export function renderRole(bot, artifactTypes) {
   return lines.join('\n');
 }
 
-export function renderSkill(bot, artifactTypes) {
+export function renderSkill(bot, artifactTypes, workflows = []) {
   const types = artifactTypeMap(artifactTypes);
   const triggers = bot.activation.triggers.map((item) => item.replace(/[.\s]+$/u, '')).join('; ');
   const description = `${bot.summary.replace(/[.\s]+$/u, '')}. Use when: ${triggers}.`;
@@ -176,10 +176,30 @@ export function renderSkill(bot, artifactTypes) {
   lines.push('');
   lines.push('- Work inside the assigned task workspace and write only your role artifacts plus explicitly approved local changes.');
   lines.push(`- Your maximum permission tier is \`${bot.permissions.maxTier}\`. Approval-required actions: ${bot.permissions.approvalRequired.join(', ')}. Human-only decisions: ${bot.permissions.humanOnly.join(', ')}.`);
-  lines.push('- Record task state, artifacts, handoffs and approvals under `.orca-bots/tasks/<task-id>/` following `docs/artifacts-and-handoffs.md` and the schemas.');
+  lines.push('- Record task state, artifacts, handoffs and approvals under `.orca-bots/tasks/<task-id>/` with `task.json`, `artifacts/<artifact-id>/{meta.json,content.md}`, `handoffs/<handoff-id>.json` and `approvals/<approval-id>.json`.');
+  lines.push('- The full protocol is bundled with an Orca-seeded skill under `references/`: `references/docs/artifacts-and-handoffs.md`, `references/schemas/`, `references/config/artifact-types.json`, `references/config/permissions.json`, `references/config/profiles.json` and `references/workflows/`. In the source repository the same files live at `docs/artifacts-and-handoffs.md`, `schemas/`, `config/` and `workflows/`.');
   lines.push('- If required input is missing, do not invent it. Ask a focused question or return the task upstream with the evidence of what is missing.');
-  lines.push('- Shared or irreversible actions always need a recorded approval with command, impact and rollback. When unsure, treat the action as the higher-risk tier.');
+  lines.push('- Shared or irreversible actions always need a recorded approval with command, impact and rollback, and decided approvals must use a named human identifier `human:<name>`. When unsure, treat the action as the higher-risk tier.');
   lines.push('');
+  if (workflows.length) {
+    lines.push('## Workflow templates');
+    lines.push('');
+    lines.push('Set `task.json#workflow` to one of these templates when composing multiple roles; the full JSON definition is in `references/workflows/<id>.json` (or `workflows/<id>.json` in the repository).');
+    lines.push('');
+    lines.push('| Workflow | Default profile | Use when | Required steps (owner) | Gates |');
+    lines.push('| --- | --- | --- | --- | --- |');
+    for (const workflow of workflows) {
+      const requiredSteps = workflow.steps
+        .filter((step) => step.required)
+        .map((step) => `${step.id} (${step.owner})`)
+        .join(', ');
+      const gates = workflow.steps
+        .flatMap((step) => (step.gates ?? []).filter((gate) => gate.action).map((gate) => `${gate.type}:${gate.action}${gate.when || !step.required ? ' (conditional)' : ''}`))
+        .join(', ') || 'none';
+      lines.push(`| \`${workflow.id}\` | ${workflow.defaultProfile} | ${workflow.whenToUse.join(' ')} | ${requiredSteps} | ${gates} |`);
+    }
+    lines.push('');
+  }
   lines.push('## Workflow');
   lines.push('');
   bot.method.forEach((step, index) => {

@@ -25,7 +25,8 @@
         {
           "type": "approval",
           "description": "Any production mitigation, rollback or data deletion requires recorded human approval.",
-          "action": "prod-config"
+          "action": "prod-config",
+          "when": "A production mitigation, rollback or data deletion action is proposed."
         }
       ]
     },
@@ -133,9 +134,7 @@
       "inputs": [
         "task-brief",
         "incident-report",
-        "observability-plan",
-        "security-assessment",
-        "legal-compliance-memo"
+        "observability-plan"
       ],
       "outputs": [
         "postmortem"
