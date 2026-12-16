@@ -117,7 +117,8 @@ node bin/orca-bots.mjs orca seed --bot product-manager \
 
 Seeding writes `SOUL.md` and `skills/<id>/SKILL.md`, backs up replaced files to
 `~/.orca/orca-bots-backups/`, and never modifies `bot.json`, `AGENTS.md`,
-`CLAUDE.md` or your memory files. Read the complete [Orca adapter guide](docs/orca-adapter.md)
+`CLAUDE.md` or your memory files. Start a new chat with the bot after seeding
+so Orca loads the new instructions and links the skill. Read the complete [Orca adapter guide](docs/orca-adapter.md)
 for the creation workflow, verification with `orca bot list` and Orca
 coordination commands.
 

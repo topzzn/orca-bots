@@ -76,6 +76,16 @@ chat. Orca creates the bot home and registers its folder workspace. You can
 create only the roles you need; the core minimum for composed delivery is
 product manager, delivery manager, and the specialists for your workflow.
 
+In Orca's GUI creation dialog, select an installed and authenticated agent
+(for example **OpenCode**) instead of leaving an unconfigured chat default; a
+bot whose agent is not installed or signed in shows `Failed` in its first chat
+and cannot run. Offer commands printed by `orca plan` include `--agent opencode`
+by default. Orca derives the bot home folder from the display name (for example
+`Project & Delivery Manager` becomes `project-delivery-manager`, which differs
+from the role id `delivery-manager`); `orca plan` matches by exact manifest role
+name and prints the actual target folder. Use the `--bot-home` path that
+`orca plan` prints.
+
 To list offer commands for all unmatched roles:
 
 ```bash
@@ -121,6 +131,11 @@ Behavior:
 - Re-running with unchanged content is a no-op. If `skills/` is a symlink or
   non-directory, or a skill path is a symlink or non-directory, it fails with a
   clear error instead of overwriting.
+- Seeding updates files on disk. A chat that was already running before seeding
+  keeps the instructions and skill links from its session start; start a new
+  chat with the bot in Orca so the seeded `SOUL.md` and `skills/<id>/SKILL.md`
+  are loaded. Orca creates `.agents/skills/<id>` and `.claude/skills/<id>`
+  symlinks to the real skill directory when that new session starts.
 
 ### 4. Verify
 
@@ -130,10 +145,12 @@ orca bot list
 
 Because Orca reads the first non-heading paragraph of `SOUL.md` live, the bot
 description should update without restart. Actual skill loading by an agent
-happens when a chat session starts; verify by opening the bot chat and checking
-that `skills/<id>/SKILL.md` is linked by Orca and read by the agent. This last
-session-loading check is manual; CI tests cover file layout, frontmatter,
-conflict/backup behavior and preservation of Orca-owned files.
+happens when a new chat session starts; verify by starting a new chat with the
+bot and asking it to confirm it can read `skills/<id>/SKILL.md` and state its
+role constraints (for example its maximum permission tier and primary output
+artifact). Existing chats started before seeding will not show the new
+instructions. This session-loading check is manual; CI tests cover file layout,
+frontmatter, conflict/backup behavior and preservation of Orca-owned files.
 
 ## Runtime coordination in Orca
 

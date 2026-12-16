@@ -96,7 +96,7 @@ node bin/orca-bots.mjs orca seed --bot product-manager \
   --bot-home ~/.orca/bots/product-manager --force
 ```
 
-seed 会写 `SOUL.md` 和 `skills/<id>/SKILL.md`，覆盖前备份到 `~/.orca/orca-bots-backups/`，绝不修改 `bot.json`、`AGENTS.md`、`CLAUDE.md` 和你的记忆文件。创建步骤、验证方法和 Orca 协同命令见 [Orca 适配器指南](docs/orca-adapter.md)。
+seed 会写 `SOUL.md` 和 `skills/<id>/SKILL.md`，覆盖前备份到 `~/.orca/orca-bots-backups/`，绝不修改 `bot.json`、`AGENTS.md`、`CLAUDE.md` 和你的记忆文件。seed 完成后请在 Orca 中与该 bot 开始一个新聊天，新的 SOUL 和技能才会被加载并建立技能链接；已有聊天会保留启动时的旧指令。创建步骤、验证方法和 Orca 协同命令见 [Orca 适配器指南](docs/orca-adapter.md)。
 
 ## 角色库概览
 

@@ -244,6 +244,9 @@ async function main() {
         console.log(`${result.dryRun ? 'Dry run' : 'Seeded'} ${botId} into ${result.target.botHome} (${result.target.name}, id ${result.target.id})`);
         for (const file of result.files) console.log(`- ${file.action}: ${file.relative}`);
         if (result.backups.length) console.log(`Backups:\n${result.backups.map((item) => `- ${item}`).join('\n')}`);
+        if (!result.dryRun) {
+          console.log('Next: start a new chat with this bot in Orca so the seeded SOUL.md and skills/' + botId + '/SKILL.md are loaded; existing chats keep their session-start instructions.');
+        }
       }
       return 0;
     }
