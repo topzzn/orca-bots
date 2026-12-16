@@ -245,7 +245,8 @@ async function main() {
         for (const file of result.files) console.log(`- ${file.action}: ${file.relative}`);
         if (result.backups.length) console.log(`Backups:\n${result.backups.map((item) => `- ${item}`).join('\n')}`);
         if (!result.dryRun) {
-          console.log('Next: start a new chat with this bot in Orca so the seeded SOUL.md and skills/' + botId + '/SKILL.md are loaded; existing chats keep their session-start instructions.');
+          const targetName = result.target.name.replaceAll('"', '\\"');
+          console.log(`Next: if this bot already has a Home Chat, run: orca bot new-chat --bot "${targetName}" (or start a new chat) so the seeded SOUL.md and skills/${botId}/SKILL.md are loaded; existing chats keep their session-start instructions.`);
         }
       }
       return 0;

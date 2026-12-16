@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile, mkdir, copyFile, lstat, unlink } from 'node:fs/promises';
+import { readdir, readFile, writeFile, mkdir, copyFile, lstat, unlink, rmdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { exists } from './fs.mjs';
@@ -94,9 +94,8 @@ export async function planOrcaSeed({ bot, artifactTypes, botHome, force = false,
     }
   }
   const targetNameMatches = target.name.trim().toLowerCase() === bot.name.trim().toLowerCase();
-  const refusedByFolder = path.basename(botHome) === bot.id;
   const alreadyOwned = markerBotId === bot.id;
-  if (!targetNameMatches && !refusedByFolder && !alreadyOwned && !allowRoleMismatch) {
+  if (!targetNameMatches && !alreadyOwned && !allowRoleMismatch) {
     throw new Error(
       `Target bot home "${botHome}" (name "${target.name}") does not match role "${bot.id}" (${bot.name}). Refusing to overwrite another bot's SOUL.md or skills; pass --allow-role-mismatch only if you are certain this bot is dedicated to role ${bot.id}.`,
     );
@@ -208,14 +207,27 @@ export async function seedOrcaBot({
     }
   }
 
-  // Phase 2: write managed files; on failure restore backups and remove files
-  // created by this run.
+  // Phase 2: write managed files; on failure restore backups, remove files
+  // created by this run, and remove newly created empty directories.
   const written = [];
+  const createdDirs = new Set();
+  const ensureDir = async (dir) => {
+    const root = path.resolve(botHome);
+    let cursor = path.resolve(dir);
+    const missing = [];
+    while (cursor !== root && cursor.startsWith(`${root}${path.sep}`)) {
+      if (await exists(cursor)) break;
+      missing.push(cursor);
+      cursor = path.dirname(cursor);
+    }
+    for (const item of missing) createdDirs.add(item);
+    await mkdir(dir, { recursive: true });
+  };
   try {
     for (const file of changed) {
-      await mkdir(path.dirname(file.targetPath), { recursive: true });
-      await writeFile(file.targetPath, file.content);
+      await ensureDir(path.dirname(file.targetPath));
       written.push(file);
+      await writeFile(file.targetPath, file.content);
     }
   } catch (error) {
     for (const file of written.reverse()) {
@@ -225,6 +237,13 @@ export async function seedOrcaBot({
         else await unlink(file.targetPath);
       } catch {
         // Best-effort rollback; the original error is still reported.
+      }
+    }
+    for (const dir of [...createdDirs].sort((a, b) => b.length - a.length)) {
+      try {
+        await rmdir(dir);
+      } catch {
+        // Directory may be missing or not empty; leave it and report the original error.
       }
     }
     throw error;

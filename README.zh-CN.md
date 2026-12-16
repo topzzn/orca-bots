@@ -139,7 +139,8 @@ node bin/orca-bots.mjs benchmark run --id bugfix \
 ## 已知边界
 
 - 角色契约、Schema、流程、任务检查和 Orca seed 逻辑由 CI 机器校验。
-- Orca 原生 bot 必须由 owner 在 Orca 中创建，之后才能用 `orca seed` 写入；seed 后实际会话加载技能需要按适配器指南做一次人工验证。
+- Orca 原生 bot 必须由 owner 在 Orca 中创建，之后才能用 `orca seed` 写入。Orca 创建 bot 时会自动启动 Home Chat；对已启动过 Home Chat 的 bot，seed 后需要执行 `orca bot new-chat --bot "<名称>"`（或开新聊天）才会加载新的 SOUL 和技能。
+- **权限分级是角色规则声明，不是 Orca 运行时沙箱。** Orca 1.4.304 没有为 seed 的角色 bot 提供 per-bot 权限配置，bot 以配置的 agent（例如 opencode）宿主权限运行。需要依靠 Orca 权限规则、隔离 worktree 和人工审批门禁，不能把提示词里的 `read_only` 当成已强制隔离。
 - 评测器运行你提供的外部 agent 命令；仓库不内置模型凭据或默认模型供应商。结构化断言自动判定，评分表由人或 judge 评审。
 - 本仓库提供决策支持与流程约束，不构成法律意见、安全认证或最终审批；最终责任始终归具名人类。
 

@@ -111,11 +111,12 @@ node bin/orca-bots.mjs orca seed --bot product-manager \
 Behavior:
 
 - Requires `bot.json` with non-empty `id` and `name`; refuses arbitrary folders.
-- Refuses to seed a bot home whose Orca bot name, folder name and prior
-  adapter marker do not match the requested role (for example, seeding
-  `product-manager` into an unrelated `bug-investigation` bot). If you
-  deliberately renamed or repurposed a dedicated bot home, pass
-  `--allow-role-mismatch` after verifying that the target is safe to overwrite.
+- Refuses to seed a bot home whose Orca bot display name and prior adapter
+  marker do not match the requested role (for example, seeding
+  `product-manager` into an unrelated `bug-investigation` bot). A matching
+  folder name alone is not enough. If you deliberately renamed or repurposed a
+  dedicated bot home, pass `--allow-role-mismatch` after verifying that the
+  target is safe to overwrite.
 - Writes `SOUL.md`, `skills/<id>/SKILL.md` and `.orca-bots-install.json` only if
   changed.
 - If a target file exists and differs, without `--force` the command reports a
@@ -124,18 +125,27 @@ Behavior:
   `~/.orca/orca-bots-backups/<orca-bot-id>/<timestamp>/<relative-path>`, where
   `<orca-bot-id>` is the UUID from the target's `bot.json` (for example
   `a42d7737-81d0-4da9-b7f1-998574020c89`), not the role id. Backups finish
-  before writes begin; if a write fails, files created by this run are removed
-  and replaced files are restored from backup.
+  before writes begin; if a write fails, files or partially written targets
+  from this run are removed or restored from backup, and newly created empty
+  directories are cleaned up.
 - Never modifies `bot.json`, `AGENTS.md`, `CLAUDE.md`, `MEMORY.md`, `memory/`,
   `import/` or existing symlinks. It does not delete user skills.
 - Re-running with unchanged content is a no-op. If `skills/` is a symlink or
   non-directory, or a skill path is a symlink or non-directory, it fails with a
   clear error instead of overwriting.
-- Seeding updates files on disk. A chat that was already running before seeding
-  keeps the instructions and skill links from its session start; start a new
-  chat with the bot in Orca so the seeded `SOUL.md` and `skills/<id>/SKILL.md`
-  are loaded. Orca creates `.agents/skills/<id>` and `.claude/skills/<id>`
-  symlinks to the real skill directory when that new session starts.
+- Seeding updates files on disk. Orca starts a Home Chat automatically when
+  the owner creates a bot, so that already-running Home Chat keeps the
+  instructions and skill links from its session start. Reset it (or start a
+  new chat) after seeding so the seeded `SOUL.md` and `skills/<id>/SKILL.md`
+  are loaded:
+
+  ```bash
+  orca bot new-chat --bot "<Orca bot name>"
+  ```
+
+  The old chat stays in history. Orca creates `.agents/skills/<id>` and
+  `.claude/skills/<id>` symlinks to the real skill directory when the new
+  session starts.
 
 ### 4. Verify
 
@@ -189,10 +199,31 @@ orca bot item list --all
 | Approval | `approvals/<id>.json` + human confirmation; Orca permission rules where enforceable |
 | Bot identity and settings | Orca `bot.json` and profile store; never modified by adapter |
 
+## Troubleshooting
+
+- **`Unknown flag --force-device-scale-factor` from the local `orca` launcher.**
+  On some Linux Orca 1.4.304 launches, the launcher shim forwards an Electron
+  switch into the CLI argument parser for commands other than `--help` and
+  `--version`. This is an Orca launcher issue, not an orca-bots seed problem.
+  If it affects a bot's shell, invoke the bundled CLI entrypoint through system
+  Node as a workaround, for example
+  `node <orca-install>/resources/app.asar.unpacked/out/cli/index.js bot list`,
+  or update/fix the Orca launcher. During local smoke testing this caused some
+  bots to fail their first `orca orchestration reply` until they used the Node
+  entrypoint.
+
 ## Limitations
 
 - Native bot creation cannot be automated: Orca rejects agent-created bots and
   requires owner creation.
+- **Permission tiers are not a runtime sandbox in Orca 1.4.304.** Orca has no
+  per-bot permission profile for seeded role bots; `bot.json` carries agent,
+  avatar and identity fields, not permission rules. Role permissions in
+  `SOUL.md`/`SKILL.md` are instructions enforced only by the agent's compliance
+  and by Orca permission rules or worktree isolation where you configure them.
+  Treat each bot as running with your configured `opencode` agent's host
+  access; do not rely on a prompt-declared `read_only` tier as an OS or tool
+  boundary.
 - Seeding does not call Orca's internal write APIs for skills or profile state;
   it writes files Orca reads at session launch. Do not edit Orca's database.
 - Orca runtime versions may change the folder layout; re-run `orca plan` after

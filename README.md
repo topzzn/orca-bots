@@ -208,9 +208,16 @@ evals/fixtures/               synthetic benchmark fixtures
 - Role contracts, schemas, workflows, task checking and Orca seeding are
   machine-validated in CI.
 - Native Orca bot creation cannot be performed non-interactively: the owner
-  creates each bot in Orca, then `orca seed` populates it. Actual Orca session
-  loading of seeded skills is a manual verification step documented in the
-  adapter guide.
+  creates each bot in Orca, then `orca seed` populates it. Seeding existing
+  bots that already auto-started a Home Chat also needs `orca bot new-chat
+  --bot "<name>"` (or a new chat) before the seeded SOUL and skills load.
+  Actual Orca session loading of seeded skills is a manual verification step
+  documented in the adapter guide.
+- **Permission tiers are declared role policy, not an Orca runtime sandbox.**
+  In Orca 1.4.304 bots run with the configured agent's host access, and
+  Orca has no per-bot permission profile for seeded role bots. Configure Orca
+  permission rules, isolated worktrees and human approval gates, and do not
+  treat a prompt-declared `read_only` tier as enforced isolation.
 - The evaluation runner executes an external agent command supplied by you; this
   repository does not bundle model credentials or a default model provider.
   Per-bot rubrics require human or judge review; structural assertions are

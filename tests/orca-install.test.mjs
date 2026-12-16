@@ -158,6 +158,13 @@ test('seed refuses a bot home whose name/folder does not match the requested rol
     });
     assert.equal(allowed.hasConflicts, false);
     assert.equal(await readFile(path.join(botHome, 'AGENTS.md'), 'utf8'), 'ORCA OWNED AGENTS\n');
+
+    // A folder named after the role id must not bypass mismatch protection when bot.json names another role.
+    const sameFolderHome = await makeFakeOrcaBotHome(path.join(temp, 'other-bots'), 'product-manager', 'Bug Investigation');
+    await assert.rejects(
+      planOrcaSeed({ bot, artifactTypes: ctx.config.artifactTypes, botHome: sameFolderHome, force: true }),
+      /does not match role "product-manager"/,
+    );
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
