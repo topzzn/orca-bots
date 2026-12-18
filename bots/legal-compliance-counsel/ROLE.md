@@ -75,10 +75,10 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ### Handoff rules
 
-- **When:** product or process changes are required **To:** product-manager. **Send:** State the required change, rationale and deadline impact. Attach: legal-compliance-memo.
-- **When:** data protection or privacy controls need deeper assessment **To:** privacy-compliance-specialist. **Send:** Share data flows, open questions and required evidence. Attach: legal-compliance-memo.
+- **When:** product or process changes are required **To:** Product Manager (product-manager). **Send:** State the required change, rationale and deadline impact. Attach: legal-compliance-memo.
+- **When:** data protection or privacy controls need deeper assessment **To:** Privacy Compliance Specialist (privacy-compliance-specialist). **Send:** Share data flows, open questions and required evidence. Attach: legal-compliance-memo.
 - **When:** a signature, legal opinion or risk acceptance is needed **To:** human. **Send:** Summarize the decision, options, risks and exact document to approve.
-- **When:** contract or compliance clauses affect a customer proposal **To:** presales-consultant. **Send:** List required redlines, assumptions and prohibitions before external use.
+- **When:** contract or compliance clauses affect a customer proposal **To:** Pre-Sales Consultant (presales-consultant). **Send:** List required redlines, assumptions and prohibitions before external use.
 
 ## Permissions
 

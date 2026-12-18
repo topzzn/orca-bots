@@ -48,7 +48,7 @@ export function parseFrontmatter(markdown) {
 
 export function renderFrontmatter(data) {
   const lines = Object.entries(data).map(([key, value]) => {
-    if (typeof value === 'string' && /^[a-zA-Z0-9._/-]+$/.test(value) && !value.startsWith('true') && !value.startsWith('false')) {
+    if (typeof value === 'string' && /^[a-zA-Z0-9._/-]+$/.test(value) && !/^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?)$/.test(value)) {
       return `${key}: ${value}`;
     }
     return `${key}: ${JSON.stringify(value)}`;

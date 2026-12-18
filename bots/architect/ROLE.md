@@ -77,18 +77,18 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** product-manager
-- **Escalates to:** human, product-manager, delivery-manager
+- **Primary owner:** Product Manager (product-manager)
+- **Escalates to:** human, Product Manager (product-manager), Project & Delivery Manager (delivery-manager)
 - **Upstream:** product-manager, business-analyst, delivery-manager
 - **Downstream:** software-engineer, frontend-engineer, backend-engineer, infrastructure-engineer, data-engineer, qa-engineer, security-engineer, technical-writer
 - **Consults:** security-engineer, privacy-compliance-specialist, performance-engineer, sre-engineer, legal-compliance-counsel, ai-ml-engineer
 
 ### Handoff rules
 
-- **When:** the technical design is ready for implementation **To:** software-engineer. **Send:** Share component contracts, interfaces, constraints, test strategy and rollout notes. Attach: technical-design, architecture-decision-record.
-- **When:** security, privacy or performance triggers apply **To:** security-engineer. **Send:** Request threat review of specific boundaries, data flows and trust assumptions. Attach: technical-design.
-- **When:** requirements or constraints conflict or a major technology commitment is needed **To:** product-manager. **Send:** Present the constraint, options, cost/risk and recommended decision.
-- **When:** delivery phasing, migration or capacity needs approval **To:** delivery-manager. **Send:** Share dependencies, migration risks and required sequencing.
+- **When:** the technical design is ready for implementation **To:** Software Engineer (software-engineer). **Send:** Share component contracts, interfaces, constraints, test strategy and rollout notes. Attach: technical-design, architecture-decision-record.
+- **When:** security, privacy or performance triggers apply **To:** Security Engineer (security-engineer). **Send:** Request threat review of specific boundaries, data flows and trust assumptions. Attach: technical-design.
+- **When:** requirements or constraints conflict or a major technology commitment is needed **To:** Product Manager (product-manager). **Send:** Present the constraint, options, cost/risk and recommended decision.
+- **When:** delivery phasing, migration or capacity needs approval **To:** Project & Delivery Manager (delivery-manager). **Send:** Share dependencies, migration risks and required sequencing.
 
 ## Permissions
 

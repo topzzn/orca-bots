@@ -101,9 +101,11 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When ML design is ready for integration, hand off to **backend-engineer**: Share interfaces, latency constraints, evaluation expectations and rollout plan. Include artifacts: ml-system-design.
-- When data or privacy constraints need specialist review, hand off to **privacy-compliance-specialist**: Describe data categories, purpose, training use and retention.
-- When deployment and monitoring need operational design, hand off to **sre-engineer**: Share model metrics, drift signals, fallback and rollback triggers.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When ML design is ready for integration, hand off to **Backend Engineer (backend-engineer)**: Share interfaces, latency constraints, evaluation expectations and rollout plan. Include artifacts: ml-system-design.
+- When data or privacy constraints need specialist review, hand off to **Privacy Compliance Specialist (privacy-compliance-specialist)**: Describe data categories, purpose, training use and retention.
+- When deployment and monitoring need operational design, hand off to **SRE & Observability Engineer (sre-engineer)**: Share model metrics, drift signals, fallback and rollback triggers.
 - When production enablement or sensitive data use is requested, hand off to **human**: Request approval with dataset scope, model risk, impact and rollback.
 
 Escalate to a human when:

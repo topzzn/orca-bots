@@ -100,10 +100,12 @@ Acceptance checks:
 
 ## Handoff and escalation
 
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
 - When work must be sequenced or a milestone is at risk, hand off to **human**: Explain impact, options, recommendation and decision deadline.
-- When product scope or acceptance criteria conflict with delivery reality, hand off to **product-manager**: Describe the constraint, affected criteria and options for adjustment.
-- When specialist work is ready to start, hand off to **architect**: Provide the plan, task boundaries, required artifacts and quality gates for the assigned step. Include artifacts: delivery-plan.
-- When a quality or security gate fails, hand off to **qa-engineer**: Request evidence, impact assessment and remediation plan before proceeding.
+- When product scope or acceptance criteria conflict with delivery reality, hand off to **Product Manager (product-manager)**: Describe the constraint, affected criteria and options for adjustment.
+- When specialist work is ready to start, hand off to **Software Architect (architect)**: Provide the plan, task boundaries, required artifacts and quality gates for the assigned step. Include artifacts: delivery-plan.
+- When a quality or security gate fails, hand off to **QA Engineer (qa-engineer)**: Request evidence, impact assessment and remediation plan before proceeding.
 
 Escalate to a human when:
 - Scope, deadline or budget constraints cannot be met without changing acceptance criteria.

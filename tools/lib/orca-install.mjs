@@ -1,12 +1,15 @@
 import { readdir, readFile, writeFile, mkdir, copyFile, lstat, unlink, rmdir } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exists } from './fs.mjs';
 import { renderOrcaSoul, renderOrcaOfferHint } from './orca-render.mjs';
-import { renderSkill } from './render.mjs';
+import { renderSkill, roleNamesFromManifests } from './render.mjs';
 
 const adapterRepoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const SAFE_BOT_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 export function defaultOrcaHome() {
   return path.join(os.homedir(), '.orca', 'bots');
@@ -35,6 +38,22 @@ export async function loadSkillReferences(root = adapterRepoRoot) {
   await addFiles('workflows', 'workflows', (name) => name.endsWith('.json'));
   references.set('docs/artifacts-and-handoffs.md', await readFile(path.join(root, 'docs/artifacts-and-handoffs.md'), 'utf8'));
   return references;
+}
+
+async function loadRoleNames(root) {
+  const manifests = [];
+  const botsDir = path.join(root, 'bots');
+  if (!(await exists(botsDir))) return new Map();
+  for (const entry of await readdir(botsDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    try {
+      const manifest = JSON.parse(await readFile(path.join(botsDir, entry.name, 'manifest.json'), 'utf8'));
+      if (typeof manifest.id === 'string' && typeof manifest.name === 'string') manifests.push(manifest);
+    } catch {
+      // Ignore unreadable manifests; repository validation reports them.
+    }
+  }
+  return roleNamesFromManifests(manifests);
 }
 
 export async function scanOrcaBots(home = defaultOrcaHome()) {
@@ -110,6 +129,9 @@ export async function planOrcaSeed({ bot, artifactTypes, botHome, force = false,
   if (typeof target.id !== 'string' || !target.id || typeof target.name !== 'string' || !target.name) {
     throw new Error(`${botJsonPath} is missing required id or name; refusing to seed an unrecognized folder.`);
   }
+  if (!SAFE_BOT_ID.test(target.id)) {
+    throw new Error(`${botJsonPath} has unsafe bot id "${target.id}"; expected letters, digits, dot, underscore or hyphen, starting with a letter or digit.`);
+  }
   const markerRelative = '.orca-bots-install.json';
   const markerPath = path.join(botHome, markerRelative);
   const markerEntry = await lstatEntry(markerPath);
@@ -134,9 +156,10 @@ export async function planOrcaSeed({ bot, artifactTypes, botHome, force = false,
   const workflows = [...references.entries()]
     .filter(([relative]) => relative.startsWith('workflows/') && relative.endsWith('.json'))
     .map(([, text]) => JSON.parse(text));
+  const roleNames = await loadRoleNames(repoRoot);
   const desired = new Map([
-    ['SOUL.md', renderOrcaSoul(bot)],
-    [`skills/${bot.id}/SKILL.md`, renderSkill(bot, artifactTypes, workflows)],
+    ['SOUL.md', renderOrcaSoul(bot, roleNames)],
+    [`skills/${bot.id}/SKILL.md`, renderSkill(bot, artifactTypes, workflows, roleNames)],
   ]);
   for (const [relative, content] of references) {
     desired.set(`skills/${bot.id}/references/${relative}`, content);
@@ -313,4 +336,304 @@ export function unmatchedHints(bots, agent = 'opencode') {
       `After the bot home exists, run: node bin/orca-bots.mjs orca seed --bot ${bot.id} --bot-home <path-to-created-bot-home> --force`,
     ],
   }));
+}
+
+export function targetFromHome(home) {
+  return {
+    id: home.id,
+    name: home.name,
+    folder: home.folder,
+    botHome: home.botHome,
+  };
+}
+
+function unmatchedRoles(unmatched) {
+  return unmatched.map((bot) => ({ bot: bot.id, name: bot.name }));
+}
+
+export async function seedAllOrcaBots({
+  bots,
+  artifactTypes,
+  home = defaultOrcaHome(),
+  force = false,
+  dryRun = false,
+  allowRoleMismatch = false,
+  backupRoot,
+  repoRoot = adapterRepoRoot,
+}) {
+  const homes = await scanOrcaBots(home);
+  const { matched, unmatched } = matchOrcaBots(bots, homes);
+  const results = [];
+  let failed = 0;
+  for (const item of matched) {
+    const fallbackTarget = targetFromHome(item.home);
+    try {
+      const result = await seedOrcaBot({
+        bot: item.bot,
+        artifactTypes,
+        botHome: item.home.botHome,
+        force,
+        dryRun,
+        allowRoleMismatch,
+        backupRoot,
+        repoRoot,
+      });
+      results.push({
+        bot: item.bot.id,
+        target: result.target,
+        dryRun: result.dryRun,
+        files: result.files,
+        backups: result.backups,
+      });
+    } catch (error) {
+      failed += 1;
+      results.push({ bot: item.bot.id, target: fallbackTarget, error: error.message });
+    }
+  }
+  return {
+    home,
+    matched: matched.length,
+    failed,
+    results,
+    unmatched: unmatchedRoles(unmatched),
+  };
+}
+
+function defaultOrcaRunner(args) {
+  const command = process.env.ORCA_CLI_COMMAND || 'orca';
+  const run = spawnSync(command, args, { encoding: 'utf8', timeout: 10000 });
+  if (run.error) return { ok: false, error: `could not run ${command}: ${run.error.message}` };
+  let parsed = null;
+  try {
+    parsed = JSON.parse(run.stdout);
+  } catch {
+    parsed = null;
+  }
+  if (run.status !== 0 || !parsed?.ok) {
+    const message =
+      parsed?.error?.message ||
+      (run.stderr || '').trim() ||
+      (run.stdout || '').trim() ||
+      `exit code ${run.status}`;
+    return { ok: false, error: message };
+  }
+  return { ok: true, data: parsed.result };
+}
+
+export async function clearOrcaBotMemory({
+  bots,
+  home = defaultOrcaHome(),
+  dryRun = false,
+  expectPlan = null,
+  repoRoot = adapterRepoRoot,
+  orcaRunner = defaultOrcaRunner,
+}) {
+  const homes = await scanOrcaBots(home);
+  const { matched, unmatched } = matchOrcaBots(bots, homes);
+  const result = {
+    home,
+    ok: true,
+    dryRun,
+    counts: {
+      selected: bots.length,
+      matched: matched.length,
+      unmatched: unmatched.length,
+      botsWithFacts: 0,
+      factsFound: 0,
+      forgotten: 0,
+      failed: 0,
+    },
+    bots: [],
+    unmatched: unmatchedRoles(unmatched),
+  };
+
+  const entries = [];
+  for (const item of matched) {
+    const target = targetFromHome(item.home);
+    let facts = [];
+    try {
+      const text = await readFile(path.join(item.home.botHome, 'MEMORY.md'), 'utf8');
+      facts = text.split('\n').filter((line) => line.startsWith('- '));
+    } catch (error) {
+      const message = `could not read MEMORY.md: ${error.message}`;
+      result.counts.failed += 1;
+      result.ok = false;
+      entries.push({ bot: item.bot.id, target, facts: [], forgotten: [], failed: [{ fact: null, error: message }] });
+      continue;
+    }
+    const entry = { bot: item.bot.id, target, facts, forgotten: [], failed: [] };
+    result.counts.factsFound += facts.length;
+    if (facts.length > 0) result.counts.botsWithFacts += 1;
+    entries.push(entry);
+  }
+
+  const hashPayload = {
+    version: 1,
+    bots: entries.map((entry) => ({
+      bot: entry.bot,
+      id: entry.target.id,
+      name: entry.target.name,
+      folder: entry.target.folder,
+      facts: entry.facts,
+      readError: entry.failed.find((item) => item.fact === null)?.error ?? null,
+    })),
+    unmatched: result.unmatched.map((entry) => entry.bot),
+  };
+  result.planHash = createHash('sha256').update(JSON.stringify(hashPayload)).digest('hex');
+
+  if (result.counts.unmatched > 0) result.ok = false;
+  if (!dryRun) {
+    if (!expectPlan) {
+      result.ok = false;
+      result.planMissing = true;
+    } else if (expectPlan !== result.planHash) {
+      result.ok = false;
+      result.planMismatch = true;
+      result.expectedPlan = expectPlan;
+    } else if (!result.ok) {
+      result.planBlocked = true;
+    } else {
+      for (const entry of entries) {
+        if (entry.failed.some((item) => item.fact === null)) continue;
+        for (const fact of entry.facts) {
+          const response = orcaRunner(['bot', 'memory', 'forget', '--bot', entry.target.name, '--fact', fact, '--json']);
+          if (response.ok && response.data?.forgot === true) {
+            entry.forgotten.push(fact);
+            result.counts.forgotten += 1;
+          } else {
+            const message = response.error ?? 'orca bot memory forget did not report forgot: true';
+            entry.failed.push({ fact, error: message });
+            result.counts.failed += 1;
+            result.ok = false;
+          }
+        }
+      }
+    }
+  }
+  result.bots = entries;
+  return result;
+}
+
+export async function verifyOrcaBots({
+  bots,
+  artifactTypes,
+  home = defaultOrcaHome(),
+  live = false,
+  allowRoleMismatch = false,
+  repoRoot = adapterRepoRoot,
+  orcaRunner = defaultOrcaRunner,
+}) {
+  const homes = await scanOrcaBots(home);
+  const { matched, unmatched } = matchOrcaBots(bots, homes);
+  const result = {
+    home,
+    ok: true,
+    live: { requested: live, checked: false },
+    counts: {
+      selected: bots.length,
+      matched: matched.length,
+      complete: 0,
+      incomplete: 0,
+      unmatched: unmatched.length,
+      warnings: 0,
+    },
+    bots: [],
+    unmatched: unmatchedRoles(unmatched),
+  };
+
+  let botList = null;
+  if (live) {
+    const listed = orcaRunner(['bot', 'list', '--json']);
+    result.live = { requested: true, checked: true, available: listed.ok };
+    if (!listed.ok) {
+      result.live.error = listed.error;
+      result.ok = false;
+    } else {
+      botList = listed.data ?? {};
+    }
+  }
+
+  for (const item of matched) {
+    const bot = item.bot;
+    const issues = [];
+    const warnings = [];
+    let target = targetFromHome(item.home);
+    let plan = null;
+    try {
+      plan = await planOrcaSeed({
+        bot,
+        artifactTypes,
+        botHome: item.home.botHome,
+        force: false,
+        allowRoleMismatch,
+        repoRoot,
+      });
+      target = { ...plan.target };
+      for (const file of plan.files) {
+        if (file.action === 'create') {
+          issues.push({ code: 'missing-file', relative: file.relative, message: `missing ${file.relative}` });
+        } else if (file.action === 'conflict') {
+          issues.push({ code: 'conflict', relative: file.relative, message: `${file.relative}: ${file.reason ?? 'conflict'}` });
+        } else if (file.action === 'replace') {
+          issues.push({ code: 'outdated-file', relative: file.relative, message: `outdated ${file.relative}` });
+        }
+      }
+    } catch (error) {
+      issues.push({ code: 'plan-error', message: error.message });
+    }
+
+    if (live && botList) {
+      const listedBot = (botList.bots ?? []).find((entry) => entry.id === target.id || entry.name === target.name);
+      if (!listedBot) {
+        issues.push({ code: 'not-registered', message: `${bot.name} is not listed by orca bot list` });
+      }
+      const unreachable = Array.isArray(botList.unreachable)
+        ? botList.unreachable.some((entry) => {
+            const text = JSON.stringify(entry ?? null);
+            return entry?.id === target.id || entry?.name === target.name || text.includes(target.id) || text.includes(target.name);
+          })
+        : false;
+      if (unreachable) issues.push({ code: 'unreachable', message: `${bot.name} is unreachable` });
+
+      const chats = orcaRunner(['bot', 'chats', '--bot', target.name, '--json']);
+      if (!chats.ok) {
+        issues.push({ code: 'live-chats-unavailable', message: `orca bot chats failed: ${chats.error}` });
+      } else {
+        let marker = null;
+        try {
+          marker = JSON.parse(await readFile(path.join(item.home.botHome, '.orca-bots-install.json'), 'utf8'));
+        } catch {
+          marker = null;
+        }
+        const chatList = chats.data?.chats ?? [];
+        const homeChats = chatList.filter((chat) => chat.home === true);
+        const watchedChats = homeChats.length > 0 ? homeChats : chatList;
+        const installedAt = marker?.installedAt ? Date.parse(marker.installedAt) : Number.NaN;
+        const latestActivity = watchedChats.reduce((max, chat) => Math.max(max, Number(chat.lastActivityAt) || 0), 0);
+        if (Number.isFinite(installedAt) && latestActivity > 0 && latestActivity < installedAt) {
+          warnings.push({
+            code: 'chat-may-need-new-chat',
+            message: `Home Chat was last active before seed; run orca bot new-chat --bot "${target.name}"`,
+          });
+        }
+      }
+    }
+
+    const ok = issues.length === 0;
+    if (ok) result.counts.complete += 1;
+    else result.counts.incomplete += 1;
+    result.counts.warnings += warnings.length;
+    result.bots.push({
+      bot: bot.id,
+      ok,
+      status: ok ? 'complete' : 'incomplete',
+      target,
+      issues,
+      warnings,
+    });
+  }
+
+  if (result.counts.unmatched > 0) result.ok = false;
+  if (result.counts.incomplete > 0) result.ok = false;
+  return result;
 }

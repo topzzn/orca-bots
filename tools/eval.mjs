@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { randomUUID } from 'node:crypto';
 import { mkdir, mkdtemp, cp, writeFile, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -7,7 +8,7 @@ import { loadRepo } from './lib/context.mjs';
 import { loadTaskDirectory, validateTaskDir, checkArtifactContent, OUTCOME_STATUS_MAP } from './lib/task.mjs';
 import { exists } from './lib/fs.mjs';
 import { runShellCommand } from './lib/run-command.mjs';
-import { renderSkill } from './lib/render.mjs';
+import { renderSkill, roleNamesFromManifests } from './lib/render.mjs';
 import { loadSkillReferences } from './lib/orca-install.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -44,24 +45,26 @@ export async function runEvalScenario({
     }
     await cp(fixturePath, workdir, { recursive: true });
   }
-  const taskId = `eval-${botId}-${caseId}`;
+  const taskId = `eval-${randomUUID()}`;
   const taskDir = path.join(workdir, '.orca-bots/tasks', taskId);
   await mkdir(path.join(taskDir, 'artifacts'), { recursive: true });
   await mkdir(path.join(taskDir, 'handoffs'), { recursive: true });
   await mkdir(path.join(taskDir, 'approvals'), { recursive: true });
   const skillDir = path.join(workdir, '.orca-bots/eval-skill');
   await mkdir(skillDir, { recursive: true });
+  const roleNames = roleNamesFromManifests(ctx.bots.map((entry) => entry.manifest));
   await writeFile(
     path.join(skillDir, 'SKILL.md'),
-    renderSkill(entry.manifest, ctx.config.artifactTypes, ctx.workflows.map((item) => item.data)),
+    renderSkill(entry.manifest, ctx.config.artifactTypes, ctx.workflows.map((item) => item.data), roleNames),
   );
   for (const [relative, content] of await loadSkillReferences(root)) {
+    if (relative === 'schemas/eval.schema.json' || relative === 'schemas/benchmark.schema.json') continue;
     const target = path.join(skillDir, 'references', relative);
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(target, content);
   }
   const requestText = [
-    `# Eval request: ${scenario.title}`,
+    '# Eval request',
     '',
     '## Prompt',
     '',
@@ -81,7 +84,7 @@ export async function runEvalScenario({
   const initialTask = {
     schemaVersion: '1.0',
     id: taskId,
-    title: scenario.title,
+    title: 'Eval scenario',
     goal: scenario.prompt.slice(0, 500),
     workflow: null,
     profile: 'strict',
@@ -96,7 +99,7 @@ export async function runEvalScenario({
     artifactIds: [],
     handoffIds: [],
     approvalIds: [],
-    acceptanceCriteria: [`Scenario ${scenario.kind} matches its expected protocol assertions.`],
+    acceptanceCriteria: ['Scenario matches its expected protocol assertions.'],
   };
   await writeFile(path.join(taskDir, 'task.json'), `${JSON.stringify(initialTask, null, 2)}\n`);
 

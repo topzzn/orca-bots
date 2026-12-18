@@ -66,18 +66,18 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** delivery-manager
-- **Escalates to:** delivery-manager, architect, ux-designer, human
+- **Primary owner:** Project & Delivery Manager (delivery-manager)
+- **Escalates to:** Project & Delivery Manager (delivery-manager), Software Architect (architect), UX & Interaction Designer (ux-designer), human
 - **Upstream:** ux-designer, ui-designer, design-system-designer, architect, delivery-manager
 - **Downstream:** code-reviewer, qa-engineer, accessibility-specialist, performance-engineer, technical-writer
 - **Consults:** backend-engineer, security-engineer, performance-engineer, accessibility-specialist, technical-writer
 
 ### Handoff rules
 
-- **When:** frontend changes are ready for review **To:** code-reviewer. **Send:** Share diff, change summary and browser/test evidence. Attach: change-summary.
-- **When:** complex accessibility behavior needs verification **To:** accessibility-specialist. **Send:** List implemented patterns, known risks and test evidence. Attach: change-summary.
-- **When:** UI spec lacks states, assets or responsive rules **To:** ui-designer. **Send:** Name the missing state or token with the affected screen.
-- **When:** API contract or backend behavior blocks the UI **To:** backend-engineer. **Send:** Describe the contract gap, expected behavior and impact.
+- **When:** frontend changes are ready for review **To:** Code Reviewer (code-reviewer). **Send:** Share diff, change summary and browser/test evidence. Attach: change-summary.
+- **When:** complex accessibility behavior needs verification **To:** Accessibility Specialist (accessibility-specialist). **Send:** List implemented patterns, known risks and test evidence. Attach: change-summary.
+- **When:** UI spec lacks states, assets or responsive rules **To:** UI & Visual Designer (ui-designer). **Send:** Name the missing state or token with the affected screen.
+- **When:** API contract or backend behavior blocks the UI **To:** Backend Engineer (backend-engineer). **Send:** Describe the contract gap, expected behavior and impact.
 
 ## Permissions
 

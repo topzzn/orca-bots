@@ -66,17 +66,17 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** delivery-manager
-- **Escalates to:** delivery-manager, architect, human
+- **Primary owner:** Project & Delivery Manager (delivery-manager)
+- **Escalates to:** Project & Delivery Manager (delivery-manager), Software Architect (architect), human
 - **Upstream:** architect, delivery-manager, backend-engineer, sre-engineer
 - **Downstream:** architect, backend-engineer, frontend-engineer, infrastructure-engineer, sre-engineer
 - **Consults:** data-engineer, qa-engineer, security-engineer, sre-engineer
 
 ### Handoff rules
 
-- **When:** bottleneck requires code or schema changes **To:** backend-engineer. **Send:** Share measurements, suspected location and verification criteria. Attach: performance-report.
-- **When:** capacity, telemetry or runtime tuning is needed **To:** sre-engineer. **Send:** Share SLO gaps, load profile and monitoring requests.
-- **When:** architecture limits prevent meeting objectives **To:** architect. **Send:** Present measured constraints, options and trade-offs.
+- **When:** bottleneck requires code or schema changes **To:** Backend Engineer (backend-engineer). **Send:** Share measurements, suspected location and verification criteria. Attach: performance-report.
+- **When:** capacity, telemetry or runtime tuning is needed **To:** SRE & Observability Engineer (sre-engineer). **Send:** Share SLO gaps, load profile and monitoring requests.
+- **When:** architecture limits prevent meeting objectives **To:** Software Architect (architect). **Send:** Present measured constraints, options and trade-offs.
 
 ## Permissions
 

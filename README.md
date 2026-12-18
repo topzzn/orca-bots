@@ -115,6 +115,10 @@ node bin/orca-bots.mjs orca plan
 # Seed one role into an Orca bot home you created
 node bin/orca-bots.mjs orca seed --bot product-manager \
   --bot-home ~/.orca/bots/product-manager --force
+
+# Seed all matched bots (idempotent) and verify the install
+node bin/orca-bots.mjs orca seed --all --force
+node bin/orca-bots.mjs orca verify --live --json
 ```
 
 Seeding writes `SOUL.md`, `skills/<id>/SKILL.md` and `skills/<id>/references/`
@@ -124,7 +128,12 @@ seven workflow templates), backs up replaced files to
 `CLAUDE.md` or your memory files. Existing files, including dangling symlinks,
 are conflicts unless `--force` is passed; `--dry-run` previews conflicts without
 writing. Start a new chat with the bot after seeding so Orca loads the new
-instructions, skill and references. Read the complete [Orca adapter guide](docs/orca-adapter.md)
+instructions, skill and references. `orca verify` checks file completeness
+offline; add `--live` after seeding to check Orca registration and Home Chat
+staleness. Clear bot memory only through `orca bot memory forget`, exposed as
+`orca clear-memory`, so Orca's memory history does not restore removed facts;
+run it with `--dry-run` first and apply with the printed `--expect-plan <hash>`.
+Read the complete [Orca adapter guide](docs/orca-adapter.md)
 for the creation workflow, verification with `orca bot list` and Orca
 coordination commands.
 
@@ -222,7 +231,7 @@ evals/fixtures/               synthetic benchmark fixtures
   Actual Orca session loading of seeded skills is a manual verification step
   documented in the adapter guide.
 - **Permission tiers are declared role policy, not an Orca runtime sandbox.**
-  In Orca 1.4.304 bots run with the configured agent's host access, and
+  In tested Orca 1.4.313 bots run with the configured agent's host access, and
   Orca has no per-bot permission profile for seeded role bots. Configure Orca
   permission rules, isolated worktrees and human approval gates, and do not
   treat a prompt-declared `read_only` tier as enforced isolation.

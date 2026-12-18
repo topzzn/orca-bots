@@ -100,8 +100,10 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When a new or changed component contract is ready, hand off to **frontend-engineer**: Share tokens, states, accessibility behavior and migration notes. Include artifacts: design-system-spec.
-- When screen-level visual design must adopt or migrate, hand off to **ui-designer**: Explain required token/component usage and deprecated alternatives. Include artifacts: design-system-spec.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When a new or changed component contract is ready, hand off to **Frontend Engineer (frontend-engineer)**: Share tokens, states, accessibility behavior and migration notes. Include artifacts: design-system-spec.
+- When screen-level visual design must adopt or migrate, hand off to **UI & Visual Designer (ui-designer)**: Explain required token/component usage and deprecated alternatives. Include artifacts: design-system-spec.
 - When brand, licensing or breaking-change trade-offs need a decision, hand off to **human**: Present options, affected teams and migration cost.
 
 Escalate to a human when:

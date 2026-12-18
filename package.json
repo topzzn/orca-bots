@@ -34,7 +34,7 @@
     "build": "node tools/build.mjs",
     "build:check": "node tools/build.mjs --check",
     "validate": "node bin/orca-bots.mjs validate",
-    "test": "node --test tests/",
+    "test": "node --test",
     "ci": "npm run build:check && npm run validate && npm test"
   },
   "engines": {

@@ -85,10 +85,12 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When frontend changes are ready for review, hand off to **code-reviewer**: Share diff, change summary and browser/test evidence. Include artifacts: change-summary.
-- When complex accessibility behavior needs verification, hand off to **accessibility-specialist**: List implemented patterns, known risks and test evidence. Include artifacts: change-summary.
-- When UI spec lacks states, assets or responsive rules, hand off to **ui-designer**: Name the missing state or token with the affected screen.
-- When API contract or backend behavior blocks the UI, hand off to **backend-engineer**: Describe the contract gap, expected behavior and impact.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When frontend changes are ready for review, hand off to **Code Reviewer (code-reviewer)**: Share diff, change summary and browser/test evidence. Include artifacts: change-summary.
+- When complex accessibility behavior needs verification, hand off to **Accessibility Specialist (accessibility-specialist)**: List implemented patterns, known risks and test evidence. Include artifacts: change-summary.
+- When UI spec lacks states, assets or responsive rules, hand off to **UI & Visual Designer (ui-designer)**: Name the missing state or token with the affected screen.
+- When API contract or backend behavior blocks the UI, hand off to **Backend Engineer (backend-engineer)**: Describe the contract gap, expected behavior and impact.
 
 Escalate to a human when:
 - UX/UI specs conflict or omit critical states or responsive behavior.

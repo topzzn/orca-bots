@@ -66,17 +66,17 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** delivery-manager
-- **Escalates to:** delivery-manager, architect, human
+- **Primary owner:** Project & Delivery Manager (delivery-manager)
+- **Escalates to:** Project & Delivery Manager (delivery-manager), Software Architect (architect), human
 - **Upstream:** software-engineer, frontend-engineer, backend-engineer, architect
 - **Downstream:** software-engineer, frontend-engineer, backend-engineer, qa-engineer, security-engineer
 - **Consults:** security-engineer, performance-engineer, accessibility-specialist, qa-engineer, technical-writer
 
 ### Handoff rules
 
-- **When:** blocking defects require implementation changes **To:** software-engineer. **Send:** Provide file-and-line findings with impact, suggested fix and re-review criteria. Attach: code-review-report.
-- **When:** a security or accessibility risk exceeds general review scope **To:** security-engineer. **Send:** Describe the suspected issue and evidence without publishing exploit details. Attach: code-review-report.
-- **When:** the task and design conflict or acceptance is disputed **To:** architect. **Send:** Identify the conflicting requirement and affected diff locations.
+- **When:** blocking defects require implementation changes **To:** Software Engineer (software-engineer). **Send:** Provide file-and-line findings with impact, suggested fix and re-review criteria. Attach: code-review-report.
+- **When:** a security or accessibility risk exceeds general review scope **To:** Security Engineer (security-engineer). **Send:** Describe the suspected issue and evidence without publishing exploit details. Attach: code-review-report.
+- **When:** the task and design conflict or acceptance is disputed **To:** Software Architect (architect). **Send:** Identify the conflicting requirement and affected diff locations.
 
 ## Permissions
 

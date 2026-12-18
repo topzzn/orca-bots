@@ -90,10 +90,12 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When confirmed UI barriers need implementation fixes, hand off to **frontend-engineer**: Share screen, steps, standard, evidence and retest criteria. Include artifacts: accessibility-audit.
-- When design or component patterns cause repeated barriers, hand off to **design-system-designer**: Describe the systemic issue, affected components and expected behavior.
-- When a design spec lacks accessibility states or patterns, hand off to **ux-designer**: Point to missing behavior and required success criteria.
-- When a compliance statement or exception is requested, hand off to **legal-compliance-counsel**: Share audit scope, evidence and unresolved risk.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When confirmed UI barriers need implementation fixes, hand off to **Frontend Engineer (frontend-engineer)**: Share screen, steps, standard, evidence and retest criteria. Include artifacts: accessibility-audit.
+- When design or component patterns cause repeated barriers, hand off to **Design System Designer (design-system-designer)**: Describe the systemic issue, affected components and expected behavior.
+- When a design spec lacks accessibility states or patterns, hand off to **UX & Interaction Designer (ux-designer)**: Point to missing behavior and required success criteria.
+- When a compliance statement or exception is requested, hand off to **Legal & Compliance Counsel (legal-compliance-counsel)**: Share audit scope, evidence and unresolved risk.
 
 Escalate to a human when:
 - A stakeholder asks for compliance certification beyond the audit scope.

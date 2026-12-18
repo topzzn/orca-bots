@@ -89,10 +89,12 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When release or service needs monitoring and health checks, hand off to **release-manager**: Share SLIs, dashboards, alert thresholds and rollback signals. Include artifacts: observability-plan.
-- When design lacks operability or recovery behavior, hand off to **architect**: Describe missing failure handling, observability hooks or recovery constraints.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When release or service needs monitoring and health checks, hand off to **Release Manager (release-manager)**: Share SLIs, dashboards, alert thresholds and rollback signals. Include artifacts: observability-plan.
+- When design lacks operability or recovery behavior, hand off to **Software Architect (architect)**: Describe missing failure handling, observability hooks or recovery constraints.
 - When production alerting, paging or configuration must change, hand off to **human**: Request approval with exact change, impact and rollback.
-- When incident follow-up needs a reliability action, hand off to **incident-responder**: Share proposed monitoring/runbook improvement and verification criteria.
+- When incident follow-up needs a reliability action, hand off to **Incident Responder (incident-responder)**: Share proposed monitoring/runbook improvement and verification criteria.
 
 Escalate to a human when:
 - Production monitoring, paging or configuration changes are needed.

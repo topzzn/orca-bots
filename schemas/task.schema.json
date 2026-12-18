@@ -33,6 +33,11 @@
       "uniqueItems": true,
       "items": { "type": "string" }
     },
+    "triggeredGateActions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+    },
     "status": {
       "enum": ["planned", "in_progress", "blocked", "awaiting_input", "awaiting_approval", "in_review", "done", "cancelled"]
     },

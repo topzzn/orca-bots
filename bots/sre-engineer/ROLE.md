@@ -66,18 +66,18 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** delivery-manager
-- **Escalates to:** delivery-manager, human, architect
+- **Primary owner:** Project & Delivery Manager (delivery-manager)
+- **Escalates to:** Project & Delivery Manager (delivery-manager), human, Software Architect (architect)
 - **Upstream:** architect, infrastructure-engineer, backend-engineer, release-manager, delivery-manager
 - **Downstream:** release-manager, incident-responder, backend-engineer, infrastructure-engineer, technical-writer
 - **Consults:** security-engineer, performance-engineer, qa-engineer, data-analyst
 
 ### Handoff rules
 
-- **When:** release or service needs monitoring and health checks **To:** release-manager. **Send:** Share SLIs, dashboards, alert thresholds and rollback signals. Attach: observability-plan.
-- **When:** design lacks operability or recovery behavior **To:** architect. **Send:** Describe missing failure handling, observability hooks or recovery constraints.
+- **When:** release or service needs monitoring and health checks **To:** Release Manager (release-manager). **Send:** Share SLIs, dashboards, alert thresholds and rollback signals. Attach: observability-plan.
+- **When:** design lacks operability or recovery behavior **To:** Software Architect (architect). **Send:** Describe missing failure handling, observability hooks or recovery constraints.
 - **When:** production alerting, paging or configuration must change **To:** human. **Send:** Request approval with exact change, impact and rollback.
-- **When:** incident follow-up needs a reliability action **To:** incident-responder. **Send:** Share proposed monitoring/runbook improvement and verification criteria.
+- **When:** incident follow-up needs a reliability action **To:** Incident Responder (incident-responder). **Send:** Share proposed monitoring/runbook improvement and verification criteria.
 
 ## Permissions
 

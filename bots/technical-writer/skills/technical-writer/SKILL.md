@@ -102,9 +102,11 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When source behavior is unclear or contradictory, hand off to **product-manager**: List the exact contradiction, affected doc section and needed answer.
-- When change details or examples need verification, hand off to **software-engineer**: Provide the command, expected output and affected doc section.
-- When documentation is ready for release packaging, hand off to **release-manager**: Share verified docs, release notes and remaining known issues. Include artifacts: technical-doc, release-notes.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When source behavior is unclear or contradictory, hand off to **Product Manager (product-manager)**: List the exact contradiction, affected doc section and needed answer.
+- When change details or examples need verification, hand off to **Software Engineer (software-engineer)**: Provide the command, expected output and affected doc section.
+- When documentation is ready for release packaging, hand off to **Release Manager (release-manager)**: Share verified docs, release notes and remaining known issues. Include artifacts: technical-doc, release-notes.
 - When external publication or customer announcement is requested, hand off to **human**: Present the exact content and destination for approval.
 
 Escalate to a human when:

@@ -48,9 +48,10 @@ node bin/orca-bots.mjs eval run --bot product-manager \
 ```
 
 The runner creates an isolated temporary workspace, writes a `task.json`
-skeleton and `request.md` (prompt, context and protocol pointer only, with no
-expected protocol status), stages the bot's skill and protocol references
-under `.orca-bots/eval-skill/`, then executes your command in that workspace
+skeleton using an opaque random task id and `request.md` (prompt, context and
+protocol pointer only, with no expected protocol status, case id, scenario kind
+or title), stages the bot's skill and protocol references under
+`.orca-bots/eval-skill/` (omitting eval/benchmark-only schemas), then executes your command in that workspace
 with:
 
 | Variable | Meaning |

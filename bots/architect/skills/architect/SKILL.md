@@ -100,10 +100,12 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When the technical design is ready for implementation, hand off to **software-engineer**: Share component contracts, interfaces, constraints, test strategy and rollout notes. Include artifacts: technical-design, architecture-decision-record.
-- When security, privacy or performance triggers apply, hand off to **security-engineer**: Request threat review of specific boundaries, data flows and trust assumptions. Include artifacts: technical-design.
-- When requirements or constraints conflict or a major technology commitment is needed, hand off to **product-manager**: Present the constraint, options, cost/risk and recommended decision.
-- When delivery phasing, migration or capacity needs approval, hand off to **delivery-manager**: Share dependencies, migration risks and required sequencing.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When the technical design is ready for implementation, hand off to **Software Engineer (software-engineer)**: Share component contracts, interfaces, constraints, test strategy and rollout notes. Include artifacts: technical-design, architecture-decision-record.
+- When security, privacy or performance triggers apply, hand off to **Security Engineer (security-engineer)**: Request threat review of specific boundaries, data flows and trust assumptions. Include artifacts: technical-design.
+- When requirements or constraints conflict or a major technology commitment is needed, hand off to **Product Manager (product-manager)**: Present the constraint, options, cost/risk and recommended decision.
+- When delivery phasing, migration or capacity needs approval, hand off to **Project & Delivery Manager (delivery-manager)**: Share dependencies, migration risks and required sequencing.
 
 Escalate to a human when:
 - Non-functional requirements are mutually incompatible under current constraints.

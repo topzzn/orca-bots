@@ -57,7 +57,7 @@ action, or another bot's acceptance. Expired approvals need renewal.
 ## Enforcement layers
 
 - **Orca**: use permission rules and isolated worktrees so push/deploy commands
-  can be blocked or prompted where the runtime supports it. Orca 1.4.304 does
+  can be blocked or prompted where the runtime supports it. Orca 1.4.313 does
   not provide a per-bot permission profile for seeded role bots; a bot runs
   with the configured agent's host access. The `maxTier` and approval lists in
   `manifest.json`, `SOUL.md` and `SKILL.md` are role instructions, not an

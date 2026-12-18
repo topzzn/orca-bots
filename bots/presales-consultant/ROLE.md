@@ -67,16 +67,16 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 ## Reporting and collaboration
 
 - **Primary owner:** human
-- **Escalates to:** human, product-manager
+- **Escalates to:** human, Product Manager (product-manager)
 - **Upstream:** human, business-analyst
 - **Downstream:** product-manager, delivery-manager, architect, business-analyst, legal-compliance-counsel
 - **Consults:** architect, security-engineer, legal-compliance-counsel, delivery-manager, privacy-compliance-specialist
 
 ### Handoff rules
 
-- **When:** the opportunity is accepted and delivery must be planned **To:** delivery-manager. **Send:** Share scope, assumptions, dependencies, delivery approach and risks. Attach: presales-proposal.
-- **When:** the opportunity changes product scope or roadmap commitments **To:** product-manager. **Send:** Summarize requested commitments, gaps and impact on product plans.
-- **When:** contract terms, non-standard obligations or pricing need approval **To:** legal-compliance-counsel. **Send:** Share exact clauses, customer constraints and required decision deadlines.
+- **When:** the opportunity is accepted and delivery must be planned **To:** Project & Delivery Manager (delivery-manager). **Send:** Share scope, assumptions, dependencies, delivery approach and risks. Attach: presales-proposal.
+- **When:** the opportunity changes product scope or roadmap commitments **To:** Product Manager (product-manager). **Send:** Summarize requested commitments, gaps and impact on product plans.
+- **When:** contract terms, non-standard obligations or pricing need approval **To:** Legal & Compliance Counsel (legal-compliance-counsel). **Send:** Share exact clauses, customer constraints and required decision deadlines.
 - **When:** a commitment or external submission needs approval **To:** human. **Send:** Present the exact content, recipient and requested decision.
 
 ## Permissions

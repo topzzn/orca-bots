@@ -89,9 +89,11 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When bottleneck requires code or schema changes, hand off to **backend-engineer**: Share measurements, suspected location and verification criteria. Include artifacts: performance-report.
-- When capacity, telemetry or runtime tuning is needed, hand off to **sre-engineer**: Share SLO gaps, load profile and monitoring requests.
-- When architecture limits prevent meeting objectives, hand off to **architect**: Present measured constraints, options and trade-offs.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When bottleneck requires code or schema changes, hand off to **Backend Engineer (backend-engineer)**: Share measurements, suspected location and verification criteria. Include artifacts: performance-report.
+- When capacity, telemetry or runtime tuning is needed, hand off to **SRE & Observability Engineer (sre-engineer)**: Share SLO gaps, load profile and monitoring requests.
+- When architecture limits prevent meeting objectives, hand off to **Software Architect (architect)**: Present measured constraints, options and trade-offs.
 
 Escalate to a human when:
 - The requested load test would touch shared or production systems.

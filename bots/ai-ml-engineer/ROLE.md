@@ -78,17 +78,17 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** delivery-manager
-- **Escalates to:** architect, delivery-manager, human
+- **Primary owner:** Project & Delivery Manager (delivery-manager)
+- **Escalates to:** Software Architect (architect), Project & Delivery Manager (delivery-manager), human
 - **Upstream:** product-manager, architect, data-engineer, delivery-manager
 - **Downstream:** backend-engineer, frontend-engineer, qa-engineer, sre-engineer, infrastructure-engineer, security-engineer
 - **Consults:** privacy-compliance-specialist, security-engineer, legal-compliance-counsel, data-analyst, performance-engineer
 
 ### Handoff rules
 
-- **When:** ML design is ready for integration **To:** backend-engineer. **Send:** Share interfaces, latency constraints, evaluation expectations and rollout plan. Attach: ml-system-design.
-- **When:** data or privacy constraints need specialist review **To:** privacy-compliance-specialist. **Send:** Describe data categories, purpose, training use and retention.
-- **When:** deployment and monitoring need operational design **To:** sre-engineer. **Send:** Share model metrics, drift signals, fallback and rollback triggers.
+- **When:** ML design is ready for integration **To:** Backend Engineer (backend-engineer). **Send:** Share interfaces, latency constraints, evaluation expectations and rollout plan. Attach: ml-system-design.
+- **When:** data or privacy constraints need specialist review **To:** Privacy Compliance Specialist (privacy-compliance-specialist). **Send:** Describe data categories, purpose, training use and retention.
+- **When:** deployment and monitoring need operational design **To:** SRE & Observability Engineer (sre-engineer). **Send:** Share model metrics, drift signals, fallback and rollback triggers.
 - **When:** production enablement or sensitive data use is requested **To:** human. **Send:** Request approval with dataset scope, model risk, impact and rollback.
 
 ## Permissions

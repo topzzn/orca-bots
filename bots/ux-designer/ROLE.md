@@ -66,17 +66,17 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** product-manager
-- **Escalates to:** human, product-manager
+- **Primary owner:** Product Manager (product-manager)
+- **Escalates to:** human, Product Manager (product-manager)
 - **Upstream:** product-manager, user-researcher, business-analyst
 - **Downstream:** ui-designer, design-system-designer, frontend-engineer, architect, accessibility-specialist
 - **Consults:** accessibility-specialist, ui-designer, technical-writer, security-engineer, data-analyst
 
 ### Handoff rules
 
-- **When:** interaction flows and states are ready for visual treatment **To:** ui-designer. **Send:** Share flows, state requirements, content priorities and accessibility constraints. Attach: ux-spec.
-- **When:** a flow needs product scope or metric trade-offs **To:** product-manager. **Send:** Explain the trade-off, user impact and recommended option.
-- **When:** concepts need validation with users **To:** user-researcher. **Send:** Provide prototype tasks, risky assumptions and success criteria. Attach: ux-spec.
+- **When:** interaction flows and states are ready for visual treatment **To:** UI & Visual Designer (ui-designer). **Send:** Share flows, state requirements, content priorities and accessibility constraints. Attach: ux-spec.
+- **When:** a flow needs product scope or metric trade-offs **To:** Product Manager (product-manager). **Send:** Explain the trade-off, user impact and recommended option.
+- **When:** concepts need validation with users **To:** User Researcher (user-researcher). **Send:** Provide prototype tasks, risky assumptions and success criteria. Attach: ux-spec.
 
 ## Permissions
 

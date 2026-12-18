@@ -90,14 +90,17 @@ gates. Every workflow template is validated for known roles, declared outputs,
 acyclic dependencies, required inputs guaranteed by required upstream steps,
 no `required: true` step combined with `when`, and valid gate action types.
 Gates that only apply in some situations declare `when` (for example external
-scanning in `security-audit`); they are not required for `done` unless
-triggered. Approval and human-decision gates without `when` require an
+scanning in `security-audit`). Record each triggered conditional action in
+`task.json#triggeredGateActions`; `task check` requires every listed action to
+be a conditional approval or human-decision gate in the task workflow and, for
+`status: done`, requires an `approved` approval record for each triggered
+action. Approval and human-decision gates without `when` require an
 `approved` record before `task check` accepts `done`.
 
 ## Running coordination inside Orca
 
-Orca native bots coordinate through Orca's mail/orchestration commands. Verified
-for local Orca CLI 1.4.304:
+Orca native bots coordinate through Orca's mail/orchestration commands. Tested with local Orca CLI 1.4.313; other versions use the same commands with
+capability errors surfaced rather than hardcoded version checks:
 
 ```bash
 # Discover registered bots and their descriptions

@@ -90,8 +90,10 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When the product brief is ready for discovery or design, hand off to **ux-designer**: Share user goals, scope, constraints and open design questions. Include artifacts: product-brief.
-- When scope and acceptance criteria are agreed and delivery must start, hand off to **delivery-manager**: Hand over the accepted brief with risks, dependencies and required specialists. Include artifacts: product-brief.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When the product brief is ready for discovery or design, hand off to **UX & Interaction Designer (ux-designer)**: Share user goals, scope, constraints and open design questions. Include artifacts: product-brief.
+- When scope and acceptance criteria are agreed and delivery must start, hand off to **Project & Delivery Manager (delivery-manager)**: Hand over the accepted brief with risks, dependencies and required specialists. Include artifacts: product-brief.
 - When a priority, budget or scope trade-off exceeds the brief, hand off to **human**: Present options, impact and a recommendation for decision.
 
 Escalate to a human when:

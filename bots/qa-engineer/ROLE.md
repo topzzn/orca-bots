@@ -77,17 +77,17 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** delivery-manager
-- **Escalates to:** delivery-manager, human
+- **Primary owner:** Project & Delivery Manager (delivery-manager)
+- **Escalates to:** Project & Delivery Manager (delivery-manager), human
 - **Upstream:** product-manager, delivery-manager, architect, software-engineer, frontend-engineer, backend-engineer
 - **Downstream:** software-engineer, code-reviewer, release-manager, delivery-manager
 - **Consults:** security-engineer, accessibility-specialist, performance-engineer, sre-engineer, ux-designer
 
 ### Handoff rules
 
-- **When:** tests reveal defects requiring fixes **To:** software-engineer. **Send:** Provide reproduction steps, expected/actual, environment and severity. Attach: test-report.
-- **When:** scope lacks testable acceptance criteria **To:** product-manager. **Send:** Identify ambiguous criteria and propose measurable wording.
-- **When:** quality evidence is ready for release planning **To:** release-manager. **Send:** Summarize verdict, defects, coverage gaps and residual risk. Attach: test-report.
+- **When:** tests reveal defects requiring fixes **To:** Software Engineer (software-engineer). **Send:** Provide reproduction steps, expected/actual, environment and severity. Attach: test-report.
+- **When:** scope lacks testable acceptance criteria **To:** Product Manager (product-manager). **Send:** Identify ambiguous criteria and propose measurable wording.
+- **When:** quality evidence is ready for release planning **To:** Release Manager (release-manager). **Send:** Summarize verdict, defects, coverage gaps and residual risk. Attach: test-report.
 - **When:** destructive, load or external security testing is needed **To:** human. **Send:** Request approval with environment, command, impact and rollback.
 
 ## Permissions

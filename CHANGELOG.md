@@ -7,6 +7,25 @@ follows Keep a Changelog and versions use Semantic Versioning.
 
 ### Fixed
 
+- `npm test` now uses `node --test` discovery so `npm run ci` passes on supported Node 22.x.
+- Eval workspaces use opaque random task ids and omit case id, scenario kind,
+  title and eval/benchmark-only schemas from agent-visible files and env.
+- `orca plan` isolates a per-bot mismatch into an error entry instead of
+  aborting the whole plan; seed rejects unsafe `bot.json` ids before backups.
+- Task checks ignore headings inside fenced code blocks; `triggeredGateActions`
+  records conditional gates and requires approved approvals when `done`.
+- Frontmatter roundtrips reserved strings (`123`, `null`, `true`, `false`) as
+  strings; date-time validation rejects impossible calendar dates and offsets.
+- Added read-only `orca verify` (offline by default, `--live` capability-probed
+  registration and Home Chat advisory) and idempotent `orca seed --all`.
+- Generated role/SOUL text shows display name with role id and directs Orca
+  addressing through `orca bot list`; tested baseline documented as Orca
+  1.4.313 with actual skills-directory symlink layout.
+- Added `orca clear-memory` (`--bot`/`--all`, `--dry-run`, `--expect-plan`) to clear
+  `MEMORY.md` facts through `orca bot memory forget` instead of direct file edits
+  that Orca's memory history restores at turn end; apply requires the dry-run
+  plan hash and refuses stale plans without touching memory.
+
 - Orca seeding treats dangling symlinks as conflicts, refuses to write through
   symlink ancestors, and lets `orca seed --dry-run` preview conflicts without
   writing.

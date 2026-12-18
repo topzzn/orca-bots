@@ -77,16 +77,16 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** product-manager
-- **Escalates to:** human, product-manager
+- **Primary owner:** Product Manager (product-manager)
+- **Escalates to:** human, Product Manager (product-manager)
 - **Upstream:** ui-designer, ux-designer, frontend-engineer
 - **Downstream:** ui-designer, frontend-engineer, accessibility-specialist, technical-writer
 - **Consults:** accessibility-specialist, architect, frontend-engineer, technical-writer
 
 ### Handoff rules
 
-- **When:** a new or changed component contract is ready **To:** frontend-engineer. **Send:** Share tokens, states, accessibility behavior and migration notes. Attach: design-system-spec.
-- **When:** screen-level visual design must adopt or migrate **To:** ui-designer. **Send:** Explain required token/component usage and deprecated alternatives. Attach: design-system-spec.
+- **When:** a new or changed component contract is ready **To:** Frontend Engineer (frontend-engineer). **Send:** Share tokens, states, accessibility behavior and migration notes. Attach: design-system-spec.
+- **When:** screen-level visual design must adopt or migrate **To:** UI & Visual Designer (ui-designer). **Send:** Explain required token/component usage and deprecated alternatives. Attach: design-system-spec.
 - **When:** brand, licensing or breaking-change trade-offs need a decision **To:** human. **Send:** Present options, affected teams and migration cost.
 
 ## Permissions

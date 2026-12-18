@@ -94,9 +94,13 @@ node bin/orca-bots.mjs orca plan
 # 把角色写入你已经创建的 Orca bot home
 node bin/orca-bots.mjs orca seed --bot product-manager \
   --bot-home ~/.orca/bots/product-manager --force
+
+# 批量写入所有已匹配 bot 并校验安装完整性
+node bin/orca-bots.mjs orca seed --all --force
+node bin/orca-bots.mjs orca verify --live --json
 ```
 
-seed 会写 `SOUL.md`、`skills/<id>/SKILL.md` 和 `skills/<id>/references/`（包含工作区协议、Schema、产物类型、权限、档位和 7 个流程模板），覆盖前备份到 `~/.orca/orca-bots-backups/`，绝不修改 `bot.json`、`AGENTS.md`、`CLAUDE.md` 和你的记忆文件。已有文件（包括悬空符号链接）默认报冲突，需显式 `--force` 才覆盖；`--dry-run` 只预览冲突不写入。seed 完成后请在 Orca 中与该 bot 开始一个新聊天，新的 SOUL、技能和参考文件才会被加载并建立技能链接；已有聊天会保留启动时的旧指令。创建步骤、验证方法和 Orca 协同命令见 [Orca 适配器指南](docs/orca-adapter.md)。
+seed 会写 `SOUL.md`、`skills/<id>/SKILL.md` 和 `skills/<id>/references/`（包含工作区协议、Schema、产物类型、权限、档位和 7 个流程模板），覆盖前备份到 `~/.orca/orca-bots-backups/`，绝不修改 `bot.json`、`AGENTS.md`、`CLAUDE.md` 和你的记忆文件。已有文件（包括悬空符号链接）默认报冲突，需显式 `--force` 才覆盖；`--dry-run` 只预览冲突不写入。seed 完成后请在 Orca 中与该 bot 开始一个新聊天，新的 SOUL、技能和参考文件才会被加载并建立技能链接；已有聊天会保留启动时的旧指令。清空 bot 记忆只能通过 `orca bot memory forget`（适配命令为 `orca clear-memory`），不要直接覆盖 `MEMORY.md`，否则 Orca 会在回合结束时把旧事实写回；先跑 `--dry-run`，再用返回的 `--expect-plan <hash>` 应用，事实有变化时会拒绝执行。创建步骤、验证方法和 Orca 协同命令见 [Orca 适配器指南](docs/orca-adapter.md)。
 
 ## 角色库概览
 
@@ -140,7 +144,7 @@ node bin/orca-bots.mjs benchmark run --id bugfix \
 
 - 角色契约、Schema、流程、任务检查和 Orca seed 逻辑由 CI 机器校验。
 - Orca 原生 bot 必须由 owner 在 Orca 中创建，之后才能用 `orca seed` 写入。Orca 创建 bot 时会自动启动 Home Chat；对已启动过 Home Chat 的 bot，seed 后需要执行 `orca bot new-chat --bot "<名称>"`（或开新聊天）才会加载新的 SOUL 和技能。
-- **权限分级是角色规则声明，不是 Orca 运行时沙箱。** Orca 1.4.304 没有为 seed 的角色 bot 提供 per-bot 权限配置，bot 以配置的 agent（例如 opencode）宿主权限运行。需要依靠 Orca 权限规则、隔离 worktree 和人工审批门禁，不能把提示词里的 `read_only` 当成已强制隔离。
+- **权限分级是角色规则声明，不是 Orca 运行时沙箱。** 在实测 Orca 1.4.313 中没有为 seed 的角色 bot 提供 per-bot 权限配置，bot 以配置的 agent（例如 opencode）宿主权限运行。需要依靠 Orca 权限规则、隔离 worktree 和人工审批门禁，不能把提示词里的 `read_only` 当成已强制隔离。
 - 评测器运行你提供的外部 agent 命令；仓库不内置模型凭据或默认模型供应商。结构化断言自动判定，评分表由人或 judge 评审。
 - 本仓库提供决策支持与流程约束，不构成法律意见、安全认证或最终审批；最终责任始终归具名人类。
 

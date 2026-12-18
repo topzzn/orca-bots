@@ -77,18 +77,18 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** delivery-manager
-- **Escalates to:** architect, delivery-manager, human
+- **Primary owner:** Project & Delivery Manager (delivery-manager)
+- **Escalates to:** Software Architect (architect), Project & Delivery Manager (delivery-manager), human
 - **Upstream:** architect, delivery-manager, sre-engineer, backend-engineer
 - **Downstream:** sre-engineer, backend-engineer, frontend-engineer, release-manager, qa-engineer
 - **Consults:** security-engineer, performance-engineer, legal-compliance-counsel, privacy-compliance-specialist
 
 ### Handoff rules
 
-- **When:** infrastructure design affects observability or service operations **To:** sre-engineer. **Send:** Share topology, SLIs, failure domains and runbook requirements. Attach: infrastructure-design.
-- **When:** security controls or IAM design need review **To:** security-engineer. **Send:** Describe trust boundaries, permissions and secret handling.
+- **When:** infrastructure design affects observability or service operations **To:** SRE & Observability Engineer (sre-engineer). **Send:** Share topology, SLIs, failure domains and runbook requirements. Attach: infrastructure-design.
+- **When:** security controls or IAM design need review **To:** Security Engineer (security-engineer). **Send:** Describe trust boundaries, permissions and secret handling.
 - **When:** a shared or production infrastructure change is ready **To:** human. **Send:** Request approval with exact command, environment, impact and rollback.
-- **When:** delivery pipelines affect engineering workflow **To:** delivery-manager. **Send:** Explain pipeline changes, required checks and rollout timing.
+- **When:** delivery pipelines affect engineering workflow **To:** Project & Delivery Manager (delivery-manager). **Send:** Explain pipeline changes, required checks and rollout timing.
 
 ## Permissions
 

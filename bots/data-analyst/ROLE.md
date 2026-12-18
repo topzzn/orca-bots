@@ -66,17 +66,17 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** product-manager
-- **Escalates to:** product-manager, human
+- **Primary owner:** Product Manager (product-manager)
+- **Escalates to:** Product Manager (product-manager), human
 - **Upstream:** product-manager, user-researcher, delivery-manager, release-manager
 - **Downstream:** product-manager, ux-designer, business-analyst, delivery-manager, data-engineer
 - **Consults:** data-engineer, privacy-compliance-specialist, security-engineer, business-analyst, sre-engineer
 
 ### Handoff rules
 
-- **When:** analysis changes product priorities or metric definitions **To:** product-manager. **Send:** Summarize findings, confidence, recommended metric or scope decisions.
-- **When:** data quality or instrumentation needs engineering work **To:** data-engineer. **Send:** Describe missing data, tracking gaps and acceptance checks.
-- **When:** analysis involves personal data or customer exports **To:** privacy-compliance-specialist. **Send:** Describe fields, purpose and legal basis question before access.
+- **When:** analysis changes product priorities or metric definitions **To:** Product Manager (product-manager). **Send:** Summarize findings, confidence, recommended metric or scope decisions.
+- **When:** data quality or instrumentation needs engineering work **To:** Data Engineer (data-engineer). **Send:** Describe missing data, tracking gaps and acceptance checks.
+- **When:** analysis involves personal data or customer exports **To:** Privacy Compliance Specialist (privacy-compliance-specialist). **Send:** Describe fields, purpose and legal basis question before access.
 - **When:** external claims or customer communication are requested **To:** human. **Send:** Present exact claim, evidence and approval request.
 
 ## Permissions

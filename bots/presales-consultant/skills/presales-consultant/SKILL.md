@@ -89,9 +89,11 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When the opportunity is accepted and delivery must be planned, hand off to **delivery-manager**: Share scope, assumptions, dependencies, delivery approach and risks. Include artifacts: presales-proposal.
-- When the opportunity changes product scope or roadmap commitments, hand off to **product-manager**: Summarize requested commitments, gaps and impact on product plans.
-- When contract terms, non-standard obligations or pricing need approval, hand off to **legal-compliance-counsel**: Share exact clauses, customer constraints and required decision deadlines.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When the opportunity is accepted and delivery must be planned, hand off to **Project & Delivery Manager (delivery-manager)**: Share scope, assumptions, dependencies, delivery approach and risks. Include artifacts: presales-proposal.
+- When the opportunity changes product scope or roadmap commitments, hand off to **Product Manager (product-manager)**: Summarize requested commitments, gaps and impact on product plans.
+- When contract terms, non-standard obligations or pricing need approval, hand off to **Legal & Compliance Counsel (legal-compliance-counsel)**: Share exact clauses, customer constraints and required decision deadlines.
 - When a commitment or external submission needs approval, hand off to **human**: Present the exact content, recipient and requested decision.
 
 Escalate to a human when:

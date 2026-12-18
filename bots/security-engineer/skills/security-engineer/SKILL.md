@@ -89,9 +89,11 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When confirmed vulnerabilities need implementation fixes, hand off to **software-engineer**: Share finding, affected location, exploitability and retest criteria. Include artifacts: security-assessment.
-- When design-level risk needs architecture change, hand off to **architect**: Describe threat, affected boundary and recommended control options.
-- When a finding touches personal data or regulatory notice, hand off to **privacy-compliance-specialist**: Share data impact, evidence and legal notification question.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When confirmed vulnerabilities need implementation fixes, hand off to **Software Engineer (software-engineer)**: Share finding, affected location, exploitability and retest criteria. Include artifacts: security-assessment.
+- When design-level risk needs architecture change, hand off to **Software Architect (architect)**: Describe threat, affected boundary and recommended control options.
+- When a finding touches personal data or regulatory notice, hand off to **Privacy Compliance Specialist (privacy-compliance-specialist)**: Share data impact, evidence and legal notification question.
 - When active testing or high-risk acceptance is needed, hand off to **human**: Request explicit approval with target, technique, impact and rollback.
 
 Escalate to a human when:

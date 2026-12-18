@@ -86,9 +86,9 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 ### Handoff rules
 
 - **When:** work must be sequenced or a milestone is at risk **To:** human. **Send:** Explain impact, options, recommendation and decision deadline.
-- **When:** product scope or acceptance criteria conflict with delivery reality **To:** product-manager. **Send:** Describe the constraint, affected criteria and options for adjustment.
-- **When:** specialist work is ready to start **To:** architect. **Send:** Provide the plan, task boundaries, required artifacts and quality gates for the assigned step. Attach: delivery-plan.
-- **When:** a quality or security gate fails **To:** qa-engineer. **Send:** Request evidence, impact assessment and remediation plan before proceeding.
+- **When:** product scope or acceptance criteria conflict with delivery reality **To:** Product Manager (product-manager). **Send:** Describe the constraint, affected criteria and options for adjustment.
+- **When:** specialist work is ready to start **To:** Software Architect (architect). **Send:** Provide the plan, task boundaries, required artifacts and quality gates for the assigned step. Attach: delivery-plan.
+- **When:** a quality or security gate fails **To:** QA Engineer (qa-engineer). **Send:** Request evidence, impact assessment and remediation plan before proceeding.
 
 ## Permissions
 

@@ -66,17 +66,17 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** delivery-manager
-- **Escalates to:** delivery-manager, architect, human
+- **Primary owner:** Project & Delivery Manager (delivery-manager)
+- **Escalates to:** Project & Delivery Manager (delivery-manager), Software Architect (architect), human
 - **Upstream:** architect, delivery-manager, frontend-engineer, business-analyst
 - **Downstream:** code-reviewer, qa-engineer, security-engineer, sre-engineer, data-engineer, technical-writer
 - **Consults:** security-engineer, performance-engineer, sre-engineer, data-engineer, privacy-compliance-specialist
 
 ### Handoff rules
 
-- **When:** backend changes are ready for review **To:** code-reviewer. **Send:** Share diff, change-summary, interface notes and test evidence. Attach: change-summary.
-- **When:** data model, migration or API compatibility risk exists **To:** architect. **Send:** Describe the change, compatibility impact and rollout options.
-- **When:** security-sensitive data or trust boundary changed **To:** security-engineer. **Send:** Detail the threat-relevant change and tests performed. Attach: change-summary.
+- **When:** backend changes are ready for review **To:** Code Reviewer (code-reviewer). **Send:** Share diff, change-summary, interface notes and test evidence. Attach: change-summary.
+- **When:** data model, migration or API compatibility risk exists **To:** Software Architect (architect). **Send:** Describe the change, compatibility impact and rollout options.
+- **When:** security-sensitive data or trust boundary changed **To:** Security Engineer (security-engineer). **Send:** Detail the threat-relevant change and tests performed. Attach: change-summary.
 - **When:** deployment, migration or data deletion is needed **To:** human. **Send:** Request approval with exact command, impact and rollback.
 
 ## Permissions

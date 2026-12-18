@@ -109,8 +109,10 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When research findings change the problem framing or priorities, hand off to **product-manager**: Summarize decisions affected, confidence and recommended follow-ups. Include artifacts: user-research-report.
-- When usability issues require interaction redesign, hand off to **ux-designer**: Share severity-ranked issues with evidence and affected tasks. Include artifacts: usability-report.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When research findings change the problem framing or priorities, hand off to **Product Manager (product-manager)**: Summarize decisions affected, confidence and recommended follow-ups. Include artifacts: user-research-report.
+- When usability issues require interaction redesign, hand off to **UX & Interaction Designer (ux-designer)**: Share severity-ranked issues with evidence and affected tasks. Include artifacts: usability-report.
 - When research touches sensitive data or vulnerable participants, hand off to **human**: Describe protocol, risks and required privacy or legal review before recruiting.
 
 Escalate to a human when:

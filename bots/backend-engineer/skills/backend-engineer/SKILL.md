@@ -89,9 +89,11 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When backend changes are ready for review, hand off to **code-reviewer**: Share diff, change-summary, interface notes and test evidence. Include artifacts: change-summary.
-- When data model, migration or API compatibility risk exists, hand off to **architect**: Describe the change, compatibility impact and rollout options.
-- When security-sensitive data or trust boundary changed, hand off to **security-engineer**: Detail the threat-relevant change and tests performed. Include artifacts: change-summary.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When backend changes are ready for review, hand off to **Code Reviewer (code-reviewer)**: Share diff, change-summary, interface notes and test evidence. Include artifacts: change-summary.
+- When data model, migration or API compatibility risk exists, hand off to **Software Architect (architect)**: Describe the change, compatibility impact and rollout options.
+- When security-sensitive data or trust boundary changed, hand off to **Security Engineer (security-engineer)**: Detail the threat-relevant change and tests performed. Include artifacts: change-summary.
 - When deployment, migration or data deletion is needed, hand off to **human**: Request approval with exact command, impact and rollback.
 
 Escalate to a human when:

@@ -89,9 +89,11 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When implementation and local checks are complete, hand off to **code-reviewer**: Share diff, change summary, design references and verification evidence. Include artifacts: change-summary.
-- When security-sensitive code or data handling changed, hand off to **security-engineer**: Describe the changed trust boundary, data flow and tests performed. Include artifacts: change-summary.
-- When design or acceptance criteria are missing or contradictory, hand off to **architect**: State the conflict, options and impact on implementation.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When implementation and local checks are complete, hand off to **Code Reviewer (code-reviewer)**: Share diff, change summary, design references and verification evidence. Include artifacts: change-summary.
+- When security-sensitive code or data handling changed, hand off to **Security Engineer (security-engineer)**: Describe the changed trust boundary, data flow and tests performed. Include artifacts: change-summary.
+- When design or acceptance criteria are missing or contradictory, hand off to **Software Architect (architect)**: State the conflict, options and impact on implementation.
 - When a dependency, push, PR or environment action is needed, hand off to **human**: Request approval with exact command, impact and rollback.
 
 Escalate to a human when:

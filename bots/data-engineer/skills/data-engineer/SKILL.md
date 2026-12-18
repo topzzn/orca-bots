@@ -100,10 +100,12 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When pipeline is ready for consumer validation, hand off to **data-analyst**: Share schema, freshness, caveats and sample verification results. Include artifacts: data-pipeline-design.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When pipeline is ready for consumer validation, hand off to **Data & Growth Analyst (data-analyst)**: Share schema, freshness, caveats and sample verification results. Include artifacts: data-pipeline-design.
 - When production migration, backfill or deletion is needed, hand off to **human**: Request approval with exact scope, command, impact and rollback.
-- When privacy or access controls need review, hand off to **privacy-compliance-specialist**: Describe data fields, access paths, retention and transformations.
-- When operations, monitoring or alerting must be added, hand off to **sre-engineer**: Share pipeline SLIs, failure modes and alert requirements.
+- When privacy or access controls need review, hand off to **Privacy Compliance Specialist (privacy-compliance-specialist)**: Describe data fields, access paths, retention and transformations.
+- When operations, monitoring or alerting must be added, hand off to **SRE & Observability Engineer (sre-engineer)**: Share pipeline SLIs, failure modes and alert requirements.
 
 Escalate to a human when:
 - Data includes sensitive categories or unclear permitted use.

@@ -43,6 +43,11 @@ must come from `config/profiles.json#strictTriggers`. `workflow`, `roles`,
 `{ "role": "<bot-id>", "rationale": "..." }` document skipped planned roles in
 `balanced`/`fast`; `strict` tasks must not list `skippedRoles`. A skipped role
 must appear in `task.roles` and cannot be the owner of a required workflow step.
+Optional `triggeredGateActions` lists conditional approval or human-decision
+gate actions from the task workflow that apply to this task (for example
+`prod-config` or `security-scan-external`). Every listed action must be a
+`when` gate in the task workflow; when `status` is `done`, each listed action
+needs an `approved` approval record linked from `approvalIds`.
 
 ## Artifact metadata (`meta.json`)
 

@@ -67,18 +67,18 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** delivery-manager
-- **Escalates to:** delivery-manager, human
+- **Primary owner:** Project & Delivery Manager (delivery-manager)
+- **Escalates to:** Project & Delivery Manager (delivery-manager), human
 - **Upstream:** ux-designer, ui-designer, frontend-engineer, design-system-designer
 - **Downstream:** frontend-engineer, ui-designer, design-system-designer, qa-engineer, technical-writer
 - **Consults:** legal-compliance-counsel, user-researcher, qa-engineer, performance-engineer
 
 ### Handoff rules
 
-- **When:** confirmed UI barriers need implementation fixes **To:** frontend-engineer. **Send:** Share screen, steps, standard, evidence and retest criteria. Attach: accessibility-audit.
-- **When:** design or component patterns cause repeated barriers **To:** design-system-designer. **Send:** Describe the systemic issue, affected components and expected behavior.
-- **When:** a design spec lacks accessibility states or patterns **To:** ux-designer. **Send:** Point to missing behavior and required success criteria.
-- **When:** a compliance statement or exception is requested **To:** legal-compliance-counsel. **Send:** Share audit scope, evidence and unresolved risk.
+- **When:** confirmed UI barriers need implementation fixes **To:** Frontend Engineer (frontend-engineer). **Send:** Share screen, steps, standard, evidence and retest criteria. Attach: accessibility-audit.
+- **When:** design or component patterns cause repeated barriers **To:** Design System Designer (design-system-designer). **Send:** Describe the systemic issue, affected components and expected behavior.
+- **When:** a design spec lacks accessibility states or patterns **To:** UX & Interaction Designer (ux-designer). **Send:** Point to missing behavior and required success criteria.
+- **When:** a compliance statement or exception is requested **To:** Legal & Compliance Counsel (legal-compliance-counsel). **Send:** Share audit scope, evidence and unresolved risk.
 
 ## Permissions
 

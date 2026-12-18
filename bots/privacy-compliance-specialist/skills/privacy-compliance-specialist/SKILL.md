@@ -90,9 +90,11 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When privacy controls affect system design or data storage, hand off to **architect**: Share data map, required controls and unresolved flows. Include artifacts: privacy-assessment.
-- When implementation needs retention, minimization or deletion changes, hand off to **backend-engineer**: Specify data fields, retention rules and verification criteria. Include artifacts: privacy-assessment.
-- When legal basis, transfers or regulatory obligations need judgment, hand off to **legal-compliance-counsel**: Present facts, open questions and impact on delivery.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When privacy controls affect system design or data storage, hand off to **Software Architect (architect)**: Share data map, required controls and unresolved flows. Include artifacts: privacy-assessment.
+- When implementation needs retention, minimization or deletion changes, hand off to **Backend Engineer (backend-engineer)**: Specify data fields, retention rules and verification criteria. Include artifacts: privacy-assessment.
+- When legal basis, transfers or regulatory obligations need judgment, hand off to **Legal & Compliance Counsel (legal-compliance-counsel)**: Present facts, open questions and impact on delivery.
 - When production data deletion or a customer privacy notice is requested, hand off to **human**: Request approval with exact data scope, action and rollback limits.
 
 Escalate to a human when:

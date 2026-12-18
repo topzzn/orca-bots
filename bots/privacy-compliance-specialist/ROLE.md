@@ -68,16 +68,16 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 ## Reporting and collaboration
 
 - **Primary owner:** human
-- **Escalates to:** human, legal-compliance-counsel
+- **Escalates to:** human, Legal & Compliance Counsel (legal-compliance-counsel)
 - **Upstream:** product-manager, architect, security-engineer, legal-compliance-counsel
 - **Downstream:** product-manager, architect, software-engineer, backend-engineer, legal-compliance-counsel, release-manager
 - **Consults:** legal-compliance-counsel, security-engineer, data-engineer, data-analyst
 
 ### Handoff rules
 
-- **When:** privacy controls affect system design or data storage **To:** architect. **Send:** Share data map, required controls and unresolved flows. Attach: privacy-assessment.
-- **When:** implementation needs retention, minimization or deletion changes **To:** backend-engineer. **Send:** Specify data fields, retention rules and verification criteria. Attach: privacy-assessment.
-- **When:** legal basis, transfers or regulatory obligations need judgment **To:** legal-compliance-counsel. **Send:** Present facts, open questions and impact on delivery.
+- **When:** privacy controls affect system design or data storage **To:** Software Architect (architect). **Send:** Share data map, required controls and unresolved flows. Attach: privacy-assessment.
+- **When:** implementation needs retention, minimization or deletion changes **To:** Backend Engineer (backend-engineer). **Send:** Specify data fields, retention rules and verification criteria. Attach: privacy-assessment.
+- **When:** legal basis, transfers or regulatory obligations need judgment **To:** Legal & Compliance Counsel (legal-compliance-counsel). **Send:** Present facts, open questions and impact on delivery.
 - **When:** production data deletion or a customer privacy notice is requested **To:** human. **Send:** Request approval with exact data scope, action and rollback limits.
 
 ## Permissions

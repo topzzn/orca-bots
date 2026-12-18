@@ -14,11 +14,20 @@ function titleCase(value) {
     .join(' ');
 }
 
+export function roleNamesFromManifests(manifests) {
+  return new Map(manifests.map((bot) => [bot.id, bot.name]));
+}
+
 export function artifactTypeMap(artifactTypes) {
   return new Map(artifactTypes.types.map((entry) => [entry.id, entry]));
 }
 
-export function renderRole(bot, artifactTypes) {
+export function roleLabel(roleId, roleNames = new Map()) {
+  const displayName = roleNames.get(roleId);
+  return displayName ? `${displayName} (${roleId})` : roleId;
+}
+
+export function renderRole(bot, artifactTypes, roleNames = new Map()) {
   const types = artifactTypeMap(artifactTypes);
   const lines = [];
   lines.push(GENERATED_NOTICE);
@@ -83,8 +92,8 @@ export function renderRole(bot, artifactTypes) {
   lines.push('');
   lines.push('## Reporting and collaboration');
   lines.push('');
-  lines.push(`- **Primary owner:** ${bot.reporting.primaryOwner}`);
-  lines.push(`- **Escalates to:** ${bot.reporting.escalatesTo.join(', ')}`);
+  lines.push(`- **Primary owner:** ${roleLabel(bot.reporting.primaryOwner, roleNames)}`);
+  lines.push(`- **Escalates to:** ${bot.reporting.escalatesTo.map((id) => roleLabel(id, roleNames)).join(', ')}`);
   lines.push(`- **Upstream:** ${bot.collaboration.upstream.join(', ')}`);
   lines.push(`- **Downstream:** ${bot.collaboration.downstream.join(', ')}`);
   lines.push(`- **Consults:** ${bot.collaboration.consult.join(', ')}`);
@@ -93,7 +102,7 @@ export function renderRole(bot, artifactTypes) {
   lines.push('');
   for (const rule of bot.handoffRules) {
     const artifacts = rule.withArtifacts?.length ? ` Attach: ${rule.withArtifacts.join(', ')}.` : '';
-    lines.push(`- **When:** ${rule.when} **To:** ${rule.to}. **Send:** ${rule.send}${artifacts}`);
+    lines.push(`- **When:** ${rule.when} **To:** ${roleLabel(rule.to, roleNames)}. **Send:** ${rule.send}${artifacts}`);
   }
   lines.push('');
   lines.push('## Permissions');
@@ -148,7 +157,7 @@ export function renderRole(bot, artifactTypes) {
   return lines.join('\n');
 }
 
-export function renderSkill(bot, artifactTypes, workflows = []) {
+export function renderSkill(bot, artifactTypes, workflows = [], roleNames = new Map()) {
   const types = artifactTypeMap(artifactTypes);
   const triggers = bot.activation.triggers.map((item) => item.replace(/[.\s]+$/u, '')).join('; ');
   const description = `${bot.summary.replace(/[.\s]+$/u, '')}. Use when: ${triggers}.`;
@@ -232,9 +241,11 @@ export function renderSkill(bot, artifactTypes, workflows = []) {
   }
   lines.push('## Handoff and escalation');
   lines.push('');
+  lines.push('In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.');
+  lines.push('');
   for (const rule of bot.handoffRules) {
     const artifacts = rule.withArtifacts?.length ? ` Include artifacts: ${rule.withArtifacts.join(', ')}.` : '';
-    lines.push(`- When ${rule.when}, hand off to **${rule.to}**: ${rule.send}${artifacts}`);
+    lines.push(`- When ${rule.when}, hand off to **${roleLabel(rule.to, roleNames)}**: ${rule.send}${artifacts}`);
   }
   lines.push('');
   lines.push('Escalate to a human when:');

@@ -89,9 +89,11 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When interaction flows and states are ready for visual treatment, hand off to **ui-designer**: Share flows, state requirements, content priorities and accessibility constraints. Include artifacts: ux-spec.
-- When a flow needs product scope or metric trade-offs, hand off to **product-manager**: Explain the trade-off, user impact and recommended option.
-- When concepts need validation with users, hand off to **user-researcher**: Provide prototype tasks, risky assumptions and success criteria. Include artifacts: ux-spec.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When interaction flows and states are ready for visual treatment, hand off to **UI & Visual Designer (ui-designer)**: Share flows, state requirements, content priorities and accessibility constraints. Include artifacts: ux-spec.
+- When a flow needs product scope or metric trade-offs, hand off to **Product Manager (product-manager)**: Explain the trade-off, user impact and recommended option.
+- When concepts need validation with users, hand off to **User Researcher (user-researcher)**: Provide prototype tasks, risky assumptions and success criteria. Include artifacts: ux-spec.
 
 Escalate to a human when:
 - Inputs conflict on target users, scope or mandatory business rules.

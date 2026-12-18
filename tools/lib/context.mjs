@@ -3,7 +3,7 @@ import path from 'node:path';
 import { validate, formatErrors } from './schema.mjs';
 import { parseFrontmatter } from './frontmatter.mjs';
 import { listDirs, listFiles, readJson, toPosix, exists } from './fs.mjs';
-import { renderRole, renderSkill, renderCatalog } from './render.mjs';
+import { renderRole, renderSkill, renderCatalog, roleNamesFromManifests } from './render.mjs';
 
 export const REQUIRED_LISTED_SOURCES = [
   'obra/superpowers',
@@ -61,9 +61,10 @@ export function expectedGenerated(ctx) {
   const files = new Map();
   const manifests = ctx.bots.map((entry) => entry.manifest);
   const workflowData = ctx.workflows.map((entry) => entry.data);
+  const roleNames = roleNamesFromManifests(manifests);
   for (const bot of manifests) {
-    files.set(`bots/${bot.id}/ROLE.md`, renderRole(bot, ctx.config.artifactTypes));
-    files.set(`bots/${bot.id}/skills/${bot.id}/SKILL.md`, renderSkill(bot, ctx.config.artifactTypes, workflowData));
+    files.set(`bots/${bot.id}/ROLE.md`, renderRole(bot, ctx.config.artifactTypes, roleNames));
+    files.set(`bots/${bot.id}/skills/${bot.id}/SKILL.md`, renderSkill(bot, ctx.config.artifactTypes, workflowData, roleNames));
   }
   files.set('docs/roles.md', renderCatalog(manifests, ctx.config.artifactTypes));
   return files;

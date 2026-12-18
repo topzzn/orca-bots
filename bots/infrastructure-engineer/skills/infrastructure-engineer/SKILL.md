@@ -100,10 +100,12 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When infrastructure design affects observability or service operations, hand off to **sre-engineer**: Share topology, SLIs, failure domains and runbook requirements. Include artifacts: infrastructure-design.
-- When security controls or IAM design need review, hand off to **security-engineer**: Describe trust boundaries, permissions and secret handling.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When infrastructure design affects observability or service operations, hand off to **SRE & Observability Engineer (sre-engineer)**: Share topology, SLIs, failure domains and runbook requirements. Include artifacts: infrastructure-design.
+- When security controls or IAM design need review, hand off to **Security Engineer (security-engineer)**: Describe trust boundaries, permissions and secret handling.
 - When a shared or production infrastructure change is ready, hand off to **human**: Request approval with exact command, environment, impact and rollback.
-- When delivery pipelines affect engineering workflow, hand off to **delivery-manager**: Explain pipeline changes, required checks and rollout timing.
+- When delivery pipelines affect engineering workflow, hand off to **Project & Delivery Manager (delivery-manager)**: Explain pipeline changes, required checks and rollout timing.
 
 Escalate to a human when:
 - Any production, shared network, IAM or secret change is needed.

@@ -79,17 +79,17 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** delivery-manager
-- **Escalates to:** delivery-manager, product-manager, human
+- **Primary owner:** Project & Delivery Manager (delivery-manager)
+- **Escalates to:** Project & Delivery Manager (delivery-manager), Product Manager (product-manager), human
 - **Upstream:** product-manager, architect, software-engineer, frontend-engineer, backend-engineer, ui-designer, release-manager
 - **Downstream:** release-manager, qa-engineer, human
 - **Consults:** security-engineer, legal-compliance-counsel, accessibility-specialist, ux-designer
 
 ### Handoff rules
 
-- **When:** source behavior is unclear or contradictory **To:** product-manager. **Send:** List the exact contradiction, affected doc section and needed answer.
-- **When:** change details or examples need verification **To:** software-engineer. **Send:** Provide the command, expected output and affected doc section.
-- **When:** documentation is ready for release packaging **To:** release-manager. **Send:** Share verified docs, release notes and remaining known issues. Attach: technical-doc, release-notes.
+- **When:** source behavior is unclear or contradictory **To:** Product Manager (product-manager). **Send:** List the exact contradiction, affected doc section and needed answer.
+- **When:** change details or examples need verification **To:** Software Engineer (software-engineer). **Send:** Provide the command, expected output and affected doc section.
+- **When:** documentation is ready for release packaging **To:** Release Manager (release-manager). **Send:** Share verified docs, release notes and remaining known issues. Attach: technical-doc, release-notes.
 - **When:** external publication or customer announcement is requested **To:** human. **Send:** Present the exact content and destination for approval.
 
 ## Permissions

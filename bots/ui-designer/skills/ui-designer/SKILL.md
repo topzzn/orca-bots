@@ -99,8 +99,10 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When visual spec is ready for implementation, hand off to **frontend-engineer**: Share screens, states, tokens, assets and responsive rules. Include artifacts: ui-spec.
-- When new reusable tokens or components are required, hand off to **design-system-designer**: Describe the gap, proposed API/token and affected screens. Include artifacts: ui-spec.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When visual spec is ready for implementation, hand off to **Frontend Engineer (frontend-engineer)**: Share screens, states, tokens, assets and responsive rules. Include artifacts: ui-spec.
+- When new reusable tokens or components are required, hand off to **Design System Designer (design-system-designer)**: Describe the gap, proposed API/token and affected screens. Include artifacts: ui-spec.
 - When visual choices conflict with brand or legal constraints, hand off to **human**: Present alternatives, evidence and impact before proceeding.
 
 Escalate to a human when:

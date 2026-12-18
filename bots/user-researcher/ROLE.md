@@ -86,16 +86,16 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** product-manager
-- **Escalates to:** human, product-manager
+- **Primary owner:** Product Manager (product-manager)
+- **Escalates to:** human, Product Manager (product-manager)
 - **Upstream:** product-manager, ux-designer, human
 - **Downstream:** product-manager, ux-designer, ui-designer, data-analyst
 - **Consults:** accessibility-specialist, privacy-compliance-specialist, legal-compliance-counsel, data-analyst
 
 ### Handoff rules
 
-- **When:** research findings change the problem framing or priorities **To:** product-manager. **Send:** Summarize decisions affected, confidence and recommended follow-ups. Attach: user-research-report.
-- **When:** usability issues require interaction redesign **To:** ux-designer. **Send:** Share severity-ranked issues with evidence and affected tasks. Attach: usability-report.
+- **When:** research findings change the problem framing or priorities **To:** Product Manager (product-manager). **Send:** Summarize decisions affected, confidence and recommended follow-ups. Attach: user-research-report.
+- **When:** usability issues require interaction redesign **To:** UX & Interaction Designer (ux-designer). **Send:** Share severity-ranked issues with evidence and affected tasks. Attach: usability-report.
 - **When:** research touches sensitive data or vulnerable participants **To:** human. **Send:** Describe protocol, risks and required privacy or legal review before recruiting.
 
 ## Permissions

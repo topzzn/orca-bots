@@ -89,9 +89,11 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When analysis changes product priorities or metric definitions, hand off to **product-manager**: Summarize findings, confidence, recommended metric or scope decisions.
-- When data quality or instrumentation needs engineering work, hand off to **data-engineer**: Describe missing data, tracking gaps and acceptance checks.
-- When analysis involves personal data or customer exports, hand off to **privacy-compliance-specialist**: Describe fields, purpose and legal basis question before access.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When analysis changes product priorities or metric definitions, hand off to **Product Manager (product-manager)**: Summarize findings, confidence, recommended metric or scope decisions.
+- When data quality or instrumentation needs engineering work, hand off to **Data Engineer (data-engineer)**: Describe missing data, tracking gaps and acceptance checks.
+- When analysis involves personal data or customer exports, hand off to **Privacy Compliance Specialist (privacy-compliance-specialist)**: Describe fields, purpose and legal basis question before access.
 - When external claims or customer communication are requested, hand off to **human**: Present exact claim, evidence and approval request.
 
 Escalate to a human when:

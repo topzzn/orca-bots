@@ -100,9 +100,11 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When tests reveal defects requiring fixes, hand off to **software-engineer**: Provide reproduction steps, expected/actual, environment and severity. Include artifacts: test-report.
-- When scope lacks testable acceptance criteria, hand off to **product-manager**: Identify ambiguous criteria and propose measurable wording.
-- When quality evidence is ready for release planning, hand off to **release-manager**: Summarize verdict, defects, coverage gaps and residual risk. Include artifacts: test-report.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When tests reveal defects requiring fixes, hand off to **Software Engineer (software-engineer)**: Provide reproduction steps, expected/actual, environment and severity. Include artifacts: test-report.
+- When scope lacks testable acceptance criteria, hand off to **Product Manager (product-manager)**: Identify ambiguous criteria and propose measurable wording.
+- When quality evidence is ready for release planning, hand off to **Release Manager (release-manager)**: Summarize verdict, defects, coverage gaps and residual risk. Include artifacts: test-report.
 - When destructive, load or external security testing is needed, hand off to **human**: Request approval with environment, command, impact and rollback.
 
 Escalate to a human when:

@@ -90,10 +90,12 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When product or process changes are required, hand off to **product-manager**: State the required change, rationale and deadline impact. Include artifacts: legal-compliance-memo.
-- When data protection or privacy controls need deeper assessment, hand off to **privacy-compliance-specialist**: Share data flows, open questions and required evidence. Include artifacts: legal-compliance-memo.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When product or process changes are required, hand off to **Product Manager (product-manager)**: State the required change, rationale and deadline impact. Include artifacts: legal-compliance-memo.
+- When data protection or privacy controls need deeper assessment, hand off to **Privacy Compliance Specialist (privacy-compliance-specialist)**: Share data flows, open questions and required evidence. Include artifacts: legal-compliance-memo.
 - When a signature, legal opinion or risk acceptance is needed, hand off to **human**: Summarize the decision, options, risks and exact document to approve.
-- When contract or compliance clauses affect a customer proposal, hand off to **presales-consultant**: List required redlines, assumptions and prohibitions before external use.
+- When contract or compliance clauses affect a customer proposal, hand off to **Pre-Sales Consultant (presales-consultant)**: List required redlines, assumptions and prohibitions before external use.
 
 Escalate to a human when:
 - The request asks for a binding legal conclusion, signature or filing.

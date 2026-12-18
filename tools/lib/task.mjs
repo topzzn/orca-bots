@@ -16,11 +16,33 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function stripFencedCodeBlocks(markdown) {
+  const kept = [];
+  let openFence = null;
+  for (const line of markdown.split('\n')) {
+    const match = /^\s*(`{3,}|~{3,})/.exec(line);
+    if (match) {
+      const marker = match[1];
+      if (!openFence) {
+        openFence = { char: marker[0], length: marker.length };
+        continue;
+      }
+      if (marker[0] === openFence.char && marker.length >= openFence.length && /^\s*(?:`{3,}|~{3,})\s*$/.test(line)) {
+        openFence = null;
+        continue;
+      }
+    }
+    if (!openFence) kept.push(line);
+  }
+  return kept.join('\n');
+}
+
 export async function checkArtifactContent(content, requiredSections) {
   const missing = [];
+  const visible = stripFencedCodeBlocks(content);
   for (const section of requiredSections) {
     const heading = new RegExp(`^#{1,6}\\s+${escapeRegExp(section)}\\s*$`, 'm');
-    if (!heading.test(content)) missing.push(section);
+    if (!heading.test(visible)) missing.push(section);
   }
   return missing;
 }
@@ -87,6 +109,25 @@ export async function validateTaskDir(ctx, taskDir) {
   const actors = new Set([...botIds, 'human']);
   const workflowIds = new Set(ctx.workflows.map((entry) => entry.data.id));
   const workflow = task.workflow ? ctx.workflows.find((entry) => entry.data.id === task.workflow)?.data ?? null : null;
+  const conditionalGateActions = new Set();
+  if (workflow) {
+    for (const step of workflow.steps) {
+      for (const gate of step.gates ?? []) {
+        if ((gate.type === 'approval' || gate.type === 'human-decision') && gate.action && gate.when) {
+          conditionalGateActions.add(gate.action);
+        }
+      }
+    }
+  }
+  if (task.workflow && !workflowIds.has(task.workflow)) {
+    add('task.json', `workflow "${task.workflow}" is not a known workflow template`);
+  }
+  for (const action of task.triggeredGateActions ?? []) {
+    if (!task.workflow) add('task.json', `triggeredGateActions references "${action}" but task has no workflow`);
+    else if (workflow && !conditionalGateActions.has(action)) {
+      add('task.json', `triggeredGateActions "${action}" is not a conditional approval or human-decision gate of workflow "${task.workflow}"`);
+    }
+  }
   const checkActor = (file, label, value) => {
     if (!actors.has(value)) add(file, `${label} references unknown actor "${value}"`);
   };
@@ -99,9 +140,6 @@ export async function validateTaskDir(ctx, taskDir) {
     for (const trigger of task.strictTriggers) {
       if (!knownTriggers.has(trigger)) add('task.json', `strictTriggers contains unknown trigger "${trigger}"`);
     }
-  }
-  if (task.workflow && !workflowIds.has(task.workflow)) {
-    add('task.json', `workflow "${task.workflow}" is not a known workflow template`);
   }
   for (const role of task.roles) {
     if (!botIds.has(role)) add('task.json', `roles references unknown bot role "${role}"`);
@@ -290,6 +328,17 @@ export async function validateTaskDir(ctx, taskDir) {
               `task is done but required ${gate.type} gate "${gate.action}" on step "${step.id}" has no approved approval${found ? ` (found: ${found})` : ''}`,
             );
           }
+        }
+      }
+      for (const action of task.triggeredGateActions ?? []) {
+        if (!conditionalGateActions.has(action)) continue;
+        const records = validApprovals.filter((approval) => approval.actionType === action);
+        if (!records.some((approval) => approval.status === 'approved')) {
+          const found = [...new Set(records.map((approval) => approval.status))].join(', ');
+          add(
+            'task.json',
+            `task is done but triggered conditional gate "${action}" has no approved approval${found ? ` (found: ${found})` : ''}`,
+          );
         }
       }
     }

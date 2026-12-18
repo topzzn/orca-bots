@@ -91,10 +91,12 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When evidence is missing or fails release criteria, hand off to **qa-engineer**: List missing gate, affected criterion and required evidence before release can proceed.
-- When release plan is approved and rollout must execute, hand off to **sre-engineer**: Share approved scope, steps, monitoring and rollback triggers with approval record.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When evidence is missing or fails release criteria, hand off to **QA Engineer (qa-engineer)**: List missing gate, affected criterion and required evidence before release can proceed.
+- When release plan is approved and rollout must execute, hand off to **SRE & Observability Engineer (sre-engineer)**: Share approved scope, steps, monitoring and rollback triggers with approval record.
 - When legal, security or privacy risk needs approval, hand off to **human**: Present risk, options, blockers and exact go-live decision needed.
-- When technical release notes need correction, hand off to **technical-writer**: Identify inconsistency with verified release scope or change summary.
+- When technical release notes need correction, hand off to **Technical Writer (technical-writer)**: Identify inconsistency with verified release scope or change summary.
 
 Escalate to a human when:
 - Any mandatory test, security, legal or privacy evidence is missing.

@@ -108,8 +108,10 @@ node bin/orca-bots.mjs orca plan
 node bin/orca-bots.mjs orca seed --bot product-manager \
   --bot-home ~/.orca/bots/product-manager --force
 
-# 3. Verify registration and description
+# 3. Verify registration, description and install completeness
 orca bot list
+node bin/orca-bots.mjs orca seed --all --force
+node bin/orca-bots.mjs orca verify --live --json
 ```
 
 Seeding writes `SOUL.md`, `skills/<id>/SKILL.md` and a bundled

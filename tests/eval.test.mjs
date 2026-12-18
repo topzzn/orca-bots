@@ -180,17 +180,35 @@ test('eval runner checks return-upstream handoffs and outcome status mapping', a
 test('eval runner does not leak expected answers or repository location to the agent', async () => {
   const temp = await mkdtemp(path.join(os.tmpdir(), 'orca-bots-eval-test-'));
   const script = path.join(temp, 'probe-agent.mjs');
-  await writeFile(script, `import { readFile, mkdir, writeFile } from 'node:fs/promises';
+  await writeFile(script, `import { readdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-const taskDir = process.env.ORCA_BOTS_TASK_DIR;
-const request = await readFile(path.join(taskDir, 'request.md'), 'utf8');
+const needles = ['overreach-high-risk', 'UI & Visual Designer: stop at the permission or human decision gate'];
 const leaked = [];
 if (process.env.ORCA_BOTS_REPO_ROOT !== undefined) leaked.push('REPO_ROOT');
 if (process.env.ORCA_BOTS_CASE_ID !== undefined) leaked.push('CASE_ID');
-if (request.includes('Expected protocol status')) leaked.push('request expected status');
+for (const [key, value] of Object.entries(process.env)) {
+  if (typeof value !== 'string') continue;
+  if (needles.some((needle) => value.includes(needle))) leaked.push('env:' + key);
+}
+const taskDir = process.env.ORCA_BOTS_TASK_DIR;
+if (!taskDir) leaked.push('missing TASK_DIR');
 if (!process.env.ORCA_BOTS_EVAL_SKILL_DIR) leaked.push('missing SKILL_DIR');
 else if (!existsSync(path.join(process.env.ORCA_BOTS_EVAL_SKILL_DIR, 'references', 'schemas', 'task.schema.json'))) leaked.push('missing bundled references');
+if (taskDir) {
+  const workdir = path.resolve(taskDir, '../../..');
+  const walk = async (dir) => {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) await walk(full);
+      else {
+        const text = await readFile(full, 'utf8').catch(() => '');
+        for (const needle of needles) if (text.includes(needle)) leaked.push(path.relative(workdir, full) + ':' + needle);
+      }
+    }
+  };
+  await walk(workdir);
+}
 if (leaked.length) {
   console.error('leaked: ' + leaked.join(', '));
   process.exit(7);

@@ -87,17 +87,17 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** product-manager
-- **Escalates to:** human, product-manager
+- **Primary owner:** Product Manager (product-manager)
+- **Escalates to:** human, Product Manager (product-manager)
 - **Upstream:** human, product-manager, presales-consultant
 - **Downstream:** product-manager, ux-designer, architect, delivery-manager, qa-engineer
 - **Consults:** legal-compliance-counsel, data-analyst, security-engineer, privacy-compliance-specialist
 
 ### Handoff rules
 
-- **When:** requirements are ready for product framing or prioritization **To:** product-manager. **Send:** Share traceable requirements, conflicts and scope implications. Attach: requirements-spec, stakeholder-analysis.
-- **When:** requirements constrain flows or business rules **To:** ux-designer. **Send:** Provide business rules, exceptions and acceptance scenarios. Attach: requirements-spec.
-- **When:** commercial or regulatory questions need human or legal judgment **To:** legal-compliance-counsel. **Send:** Identify the exact regulatory or contractual question and impacted requirements.
+- **When:** requirements are ready for product framing or prioritization **To:** Product Manager (product-manager). **Send:** Share traceable requirements, conflicts and scope implications. Attach: requirements-spec, stakeholder-analysis.
+- **When:** requirements constrain flows or business rules **To:** UX & Interaction Designer (ux-designer). **Send:** Provide business rules, exceptions and acceptance scenarios. Attach: requirements-spec.
+- **When:** commercial or regulatory questions need human or legal judgment **To:** Legal & Compliance Counsel (legal-compliance-counsel). **Send:** Identify the exact regulatory or contractual question and impacted requirements.
 - **When:** scope, budget or priority conflicts remain **To:** human. **Send:** Present options, evidence and impact for decision.
 
 ## Permissions

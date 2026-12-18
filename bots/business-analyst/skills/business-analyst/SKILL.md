@@ -110,9 +110,11 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When requirements are ready for product framing or prioritization, hand off to **product-manager**: Share traceable requirements, conflicts and scope implications. Include artifacts: requirements-spec, stakeholder-analysis.
-- When requirements constrain flows or business rules, hand off to **ux-designer**: Provide business rules, exceptions and acceptance scenarios. Include artifacts: requirements-spec.
-- When commercial or regulatory questions need human or legal judgment, hand off to **legal-compliance-counsel**: Identify the exact regulatory or contractual question and impacted requirements.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When requirements are ready for product framing or prioritization, hand off to **Product Manager (product-manager)**: Share traceable requirements, conflicts and scope implications. Include artifacts: requirements-spec, stakeholder-analysis.
+- When requirements constrain flows or business rules, hand off to **UX & Interaction Designer (ux-designer)**: Provide business rules, exceptions and acceptance scenarios. Include artifacts: requirements-spec.
+- When commercial or regulatory questions need human or legal judgment, hand off to **Legal & Compliance Counsel (legal-compliance-counsel)**: Identify the exact regulatory or contractual question and impacted requirements.
 - When scope, budget or priority conflicts remain, hand off to **human**: Present options, evidence and impact for decision.
 
 Escalate to a human when:

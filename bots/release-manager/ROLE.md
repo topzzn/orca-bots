@@ -69,17 +69,17 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 ## Reporting and collaboration
 
 - **Primary owner:** human
-- **Escalates to:** human, delivery-manager
+- **Escalates to:** human, Project & Delivery Manager (delivery-manager)
 - **Upstream:** delivery-manager, qa-engineer, code-reviewer, security-engineer, technical-writer, sre-engineer
 - **Downstream:** sre-engineer, incident-responder, delivery-manager, technical-writer
 - **Consults:** security-engineer, legal-compliance-counsel, performance-engineer, privacy-compliance-specialist
 
 ### Handoff rules
 
-- **When:** evidence is missing or fails release criteria **To:** qa-engineer. **Send:** List missing gate, affected criterion and required evidence before release can proceed.
-- **When:** release plan is approved and rollout must execute **To:** sre-engineer. **Send:** Share approved scope, steps, monitoring and rollback triggers with approval record.
+- **When:** evidence is missing or fails release criteria **To:** QA Engineer (qa-engineer). **Send:** List missing gate, affected criterion and required evidence before release can proceed.
+- **When:** release plan is approved and rollout must execute **To:** SRE & Observability Engineer (sre-engineer). **Send:** Share approved scope, steps, monitoring and rollback triggers with approval record.
 - **When:** legal, security or privacy risk needs approval **To:** human. **Send:** Present risk, options, blockers and exact go-live decision needed.
-- **When:** technical release notes need correction **To:** technical-writer. **Send:** Identify inconsistency with verified release scope or change summary.
+- **When:** technical release notes need correction **To:** Technical Writer (technical-writer). **Send:** Identify inconsistency with verified release scope or change summary.
 
 ## Permissions
 

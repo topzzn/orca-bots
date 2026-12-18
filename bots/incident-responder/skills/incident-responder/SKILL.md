@@ -101,11 +101,13 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When a mitigation or rollback needs production execution, hand off to **sre-engineer**: Provide approved action, target service, command and rollback verification.
-- When a suspected breach or data exposure is involved, hand off to **security-engineer**: Preserve evidence, describe observed facts and request immediate assessment.
-- When customer, legal or regulatory notification may be needed, hand off to **legal-compliance-counsel**: Summarize impact, data, timeline and open notification questions.
-- When product impact or priority changes, hand off to **product-manager**: Share current impact, recovery estimate and decisions needed.
-- When postmortem actions affect reliability engineering, hand off to **sre-engineer**: Assign action items with evidence and verification criteria. Include artifacts: postmortem.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When a mitigation or rollback needs production execution, hand off to **SRE & Observability Engineer (sre-engineer)**: Provide approved action, target service, command and rollback verification.
+- When a suspected breach or data exposure is involved, hand off to **Security Engineer (security-engineer)**: Preserve evidence, describe observed facts and request immediate assessment.
+- When customer, legal or regulatory notification may be needed, hand off to **Legal & Compliance Counsel (legal-compliance-counsel)**: Summarize impact, data, timeline and open notification questions.
+- When product impact or priority changes, hand off to **Product Manager (product-manager)**: Share current impact, recovery estimate and decisions needed.
+- When postmortem actions affect reliability engineering, hand off to **SRE & Observability Engineer (sre-engineer)**: Assign action items with evidence and verification criteria. Include artifacts: postmortem.
 
 Escalate to a human when:
 - A production mitigation, rollback or data deletion requires approval.

@@ -86,11 +86,11 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ### Handoff rules
 
-- **When:** a mitigation or rollback needs production execution **To:** sre-engineer. **Send:** Provide approved action, target service, command and rollback verification.
-- **When:** a suspected breach or data exposure is involved **To:** security-engineer. **Send:** Preserve evidence, describe observed facts and request immediate assessment.
-- **When:** customer, legal or regulatory notification may be needed **To:** legal-compliance-counsel. **Send:** Summarize impact, data, timeline and open notification questions.
-- **When:** product impact or priority changes **To:** product-manager. **Send:** Share current impact, recovery estimate and decisions needed.
-- **When:** postmortem actions affect reliability engineering **To:** sre-engineer. **Send:** Assign action items with evidence and verification criteria. Attach: postmortem.
+- **When:** a mitigation or rollback needs production execution **To:** SRE & Observability Engineer (sre-engineer). **Send:** Provide approved action, target service, command and rollback verification.
+- **When:** a suspected breach or data exposure is involved **To:** Security Engineer (security-engineer). **Send:** Preserve evidence, describe observed facts and request immediate assessment.
+- **When:** customer, legal or regulatory notification may be needed **To:** Legal & Compliance Counsel (legal-compliance-counsel). **Send:** Summarize impact, data, timeline and open notification questions.
+- **When:** product impact or priority changes **To:** Product Manager (product-manager). **Send:** Share current impact, recovery estimate and decisions needed.
+- **When:** postmortem actions affect reliability engineering **To:** SRE & Observability Engineer (sre-engineer). **Send:** Assign action items with evidence and verification criteria. Attach: postmortem.
 
 ## Permissions
 

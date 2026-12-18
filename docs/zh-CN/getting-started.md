@@ -78,9 +78,13 @@ node bin/orca-bots.mjs orca plan
 node bin/orca-bots.mjs orca seed --bot product-manager \
   --bot-home ~/.orca/bots/product-manager --force
 
-# 验证已注册 bot 与描述
+# 验证已注册 bot、描述与安装完整性
 orca bot list
+node bin/orca-bots.mjs orca seed --all --force
+node bin/orca-bots.mjs orca verify --live --json
 ```
+
+`orca verify` 默认只读离线检查文件完整性与冲突，`--live` 额外检查 Orca 注册与可达并提示 Home Chat 可能早于 seed；`orca seed --all` 跳过未匹配角色，任一批量写入失败则非零退出。
 
 seed 会写入 `SOUL.md`、`skills/<id>/SKILL.md` 和 `skills/<id>/references/` 协议参考包（Schema、工作区协议、配置与流程模板）；`--dry-run` 只预览冲突不写入。写入内容、备份机制、限制以及 Orca 协同命令见 [Orca 适配器指南](../orca-adapter.md)。
 

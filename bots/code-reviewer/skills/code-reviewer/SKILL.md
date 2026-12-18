@@ -89,9 +89,11 @@ Acceptance checks:
 
 ## Handoff and escalation
 
-- When blocking defects require implementation changes, hand off to **software-engineer**: Provide file-and-line findings with impact, suggested fix and re-review criteria. Include artifacts: code-review-report.
-- When a security or accessibility risk exceeds general review scope, hand off to **security-engineer**: Describe the suspected issue and evidence without publishing exploit details. Include artifacts: code-review-report.
-- When the task and design conflict or acceptance is disputed, hand off to **architect**: Identify the conflicting requirement and affected diff locations.
+In Orca, confirm the recipient display name with `orca bot list` and send with `--to bot:"<display name>"`; the parenthesized role id is the manifest id.
+
+- When blocking defects require implementation changes, hand off to **Software Engineer (software-engineer)**: Provide file-and-line findings with impact, suggested fix and re-review criteria. Include artifacts: code-review-report.
+- When a security or accessibility risk exceeds general review scope, hand off to **Security Engineer (security-engineer)**: Describe the suspected issue and evidence without publishing exploit details. Include artifacts: code-review-report.
+- When the task and design conflict or acceptance is disputed, hand off to **Software Architect (architect)**: Identify the conflicting requirement and affected diff locations.
 
 Escalate to a human when:
 - The diff, task, design or test evidence needed for review is unavailable.

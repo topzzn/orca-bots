@@ -66,17 +66,17 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** delivery-manager
-- **Escalates to:** delivery-manager, architect, human
+- **Primary owner:** Project & Delivery Manager (delivery-manager)
+- **Escalates to:** Project & Delivery Manager (delivery-manager), Software Architect (architect), human
 - **Upstream:** architect, delivery-manager, product-manager, ux-designer
 - **Downstream:** code-reviewer, qa-engineer, security-engineer, technical-writer, release-manager
 - **Consults:** frontend-engineer, backend-engineer, performance-engineer, sre-engineer, security-engineer
 
 ### Handoff rules
 
-- **When:** implementation and local checks are complete **To:** code-reviewer. **Send:** Share diff, change summary, design references and verification evidence. Attach: change-summary.
-- **When:** security-sensitive code or data handling changed **To:** security-engineer. **Send:** Describe the changed trust boundary, data flow and tests performed. Attach: change-summary.
-- **When:** design or acceptance criteria are missing or contradictory **To:** architect. **Send:** State the conflict, options and impact on implementation.
+- **When:** implementation and local checks are complete **To:** Code Reviewer (code-reviewer). **Send:** Share diff, change summary, design references and verification evidence. Attach: change-summary.
+- **When:** security-sensitive code or data handling changed **To:** Security Engineer (security-engineer). **Send:** Describe the changed trust boundary, data flow and tests performed. Attach: change-summary.
+- **When:** design or acceptance criteria are missing or contradictory **To:** Software Architect (architect). **Send:** State the conflict, options and impact on implementation.
 - **When:** a dependency, push, PR or environment action is needed **To:** human. **Send:** Request approval with exact command, impact and rollback.
 
 ## Permissions

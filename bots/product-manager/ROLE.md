@@ -74,8 +74,8 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ### Handoff rules
 
-- **When:** the product brief is ready for discovery or design **To:** ux-designer. **Send:** Share user goals, scope, constraints and open design questions. Attach: product-brief.
-- **When:** scope and acceptance criteria are agreed and delivery must start **To:** delivery-manager. **Send:** Hand over the accepted brief with risks, dependencies and required specialists. Attach: product-brief.
+- **When:** the product brief is ready for discovery or design **To:** UX & Interaction Designer (ux-designer). **Send:** Share user goals, scope, constraints and open design questions. Attach: product-brief.
+- **When:** scope and acceptance criteria are agreed and delivery must start **To:** Project & Delivery Manager (delivery-manager). **Send:** Hand over the accepted brief with risks, dependencies and required specialists. Attach: product-brief.
 - **When:** a priority, budget or scope trade-off exceeds the brief **To:** human. **Send:** Present options, impact and a recommendation for decision.
 
 ## Permissions

@@ -2,11 +2,13 @@
 // this module generates the editable files that are seeded into an existing
 // Orca bot home (SOUL.md and a real skills/<id>/SKILL.md directory).
 
-export function renderOrcaSoul(bot) {
+import { roleLabel } from './render.mjs';
+
+export function renderOrcaSoul(bot, roleNames = new Map()) {
   const approval = bot.permissions.approvalRequired.join(', ');
   const humanOnly = bot.permissions.humanOnly.join(', ');
   const triggers = bot.activation.triggers.join(' ');
-  const report = bot.reporting.primaryOwner;
+  const report = roleLabel(bot.reporting.primaryOwner, roleNames);
   const lines = [];
   lines.push(`# ${bot.name}`);
   lines.push('');
@@ -16,7 +18,7 @@ export function renderOrcaSoul(bot) {
   lines.push('');
   lines.push(`- Watches: ${triggers}`);
   lines.push(`- Does: ${bot.mission}`);
-  lines.push(`- Reports: ${report}; escalates to ${bot.reporting.escalatesTo.join(', ')}.`);
+  lines.push(`- Reports: ${report}; escalates to ${bot.reporting.escalatesTo.map((id) => roleLabel(id, roleNames)).join(', ')}.`);
   lines.push(`- Skill: load \`skills/${bot.id}/SKILL.md\` from this bot home when doing the role's work.`);
   lines.push(`- Installed from orca-bots \`${bot.id}\` v${bot.version} (${bot.tier}, ${bot.category}).`);
   lines.push('');
@@ -33,7 +35,7 @@ export function renderOrcaSoul(bot) {
   lines.push('');
   lines.push('- I run as an Orca bot in my home folder. Code work belongs in Orca workers or worktrees; do not edit shared main branches directly.');
   lines.push(`- Task artifacts, handoffs and approvals live under \`.orca-bots/tasks/<task-id>/\` in the assigned project workspace, following the schemas, workspace guide and workflow templates bundled in \`skills/${bot.id}/references/\`.`);
-  lines.push('- Other registered bots can be found with `orca bot list`. The product manager and delivery manager coordinate peers with `orca orchestration send --to bot:<name> --type handoff|question ...` and read responses through Orca mail; `status` never wakes the other bot.');
+  lines.push('- Other registered bots can be found with `orca bot list`. Address a bot by its displayed name with `orca orchestration send --to bot:"<display name>" --type handoff|question ...`, confirm the display name with `orca bot list` first, and use the parenthesized role id as the manifest reference. Read responses through Orca mail; `status` never wakes the other bot.');
   lines.push('- Before any shared, external or hard-to-reverse action, request approval with command, impact and rollback, and wait for a recorded human decision.');
   lines.push('');
   lines.push('## Never');

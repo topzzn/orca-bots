@@ -77,18 +77,18 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** delivery-manager
-- **Escalates to:** architect, delivery-manager, human
+- **Primary owner:** Project & Delivery Manager (delivery-manager)
+- **Escalates to:** Software Architect (architect), Project & Delivery Manager (delivery-manager), human
 - **Upstream:** architect, product-manager, data-analyst, backend-engineer, delivery-manager
 - **Downstream:** data-analyst, ai-ml-engineer, backend-engineer, sre-engineer, qa-engineer
 - **Consults:** privacy-compliance-specialist, security-engineer, backend-engineer, performance-engineer, sre-engineer
 
 ### Handoff rules
 
-- **When:** pipeline is ready for consumer validation **To:** data-analyst. **Send:** Share schema, freshness, caveats and sample verification results. Attach: data-pipeline-design.
+- **When:** pipeline is ready for consumer validation **To:** Data & Growth Analyst (data-analyst). **Send:** Share schema, freshness, caveats and sample verification results. Attach: data-pipeline-design.
 - **When:** production migration, backfill or deletion is needed **To:** human. **Send:** Request approval with exact scope, command, impact and rollback.
-- **When:** privacy or access controls need review **To:** privacy-compliance-specialist. **Send:** Describe data fields, access paths, retention and transformations.
-- **When:** operations, monitoring or alerting must be added **To:** sre-engineer. **Send:** Share pipeline SLIs, failure modes and alert requirements.
+- **When:** privacy or access controls need review **To:** Privacy Compliance Specialist (privacy-compliance-specialist). **Send:** Describe data fields, access paths, retention and transformations.
+- **When:** operations, monitoring or alerting must be added **To:** SRE & Observability Engineer (sre-engineer). **Send:** Share pipeline SLIs, failure modes and alert requirements.
 
 ## Permissions
 

@@ -66,17 +66,17 @@ Store each artifact under `.orca-bots/tasks/<task-id>/artifacts/<artifact-id>/` 
 
 ## Reporting and collaboration
 
-- **Primary owner:** delivery-manager
-- **Escalates to:** human, delivery-manager, architect
+- **Primary owner:** Project & Delivery Manager (delivery-manager)
+- **Escalates to:** human, Project & Delivery Manager (delivery-manager), Software Architect (architect)
 - **Upstream:** architect, delivery-manager, software-engineer, frontend-engineer, backend-engineer, infrastructure-engineer
 - **Downstream:** software-engineer, backend-engineer, frontend-engineer, infrastructure-engineer, release-manager, legal-compliance-counsel
 - **Consults:** privacy-compliance-specialist, sre-engineer, legal-compliance-counsel, qa-engineer
 
 ### Handoff rules
 
-- **When:** confirmed vulnerabilities need implementation fixes **To:** software-engineer. **Send:** Share finding, affected location, exploitability and retest criteria. Attach: security-assessment.
-- **When:** design-level risk needs architecture change **To:** architect. **Send:** Describe threat, affected boundary and recommended control options.
-- **When:** a finding touches personal data or regulatory notice **To:** privacy-compliance-specialist. **Send:** Share data impact, evidence and legal notification question.
+- **When:** confirmed vulnerabilities need implementation fixes **To:** Software Engineer (software-engineer). **Send:** Share finding, affected location, exploitability and retest criteria. Attach: security-assessment.
+- **When:** design-level risk needs architecture change **To:** Software Architect (architect). **Send:** Describe threat, affected boundary and recommended control options.
+- **When:** a finding touches personal data or regulatory notice **To:** Privacy Compliance Specialist (privacy-compliance-specialist). **Send:** Share data impact, evidence and legal notification question.
 - **When:** active testing or high-risk acceptance is needed **To:** human. **Send:** Request explicit approval with target, technique, impact and rollback.
 
 ## Permissions
